@@ -83,11 +83,23 @@ class RuyiHostAPI:
     def call_subprocess_argv(
         self,
         argv: list[str],
-    ) -> int:
+        *,
+        capture_output: bool = False,
+    ) -> int | tuple[int, str]:
+        """Return exit status, or (status, combined stdout/stderr) on capture."""
         if "call-subprocess-v1" not in self._phctx.capabilities:
             raise RuntimeError(
                 "call_subprocess_argv is not available in this plugin context"
             )
+        if capture_output:
+            result = subprocess.run(
+                argv,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                errors="replace",
+            )
+            return result.returncode, result.stdout
         return subprocess.call(argv)
 
     def sleep(self, seconds: float, /) -> None:
