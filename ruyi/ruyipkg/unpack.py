@@ -259,11 +259,8 @@ def _wrap_decompressed(
         case UnpackMethod.XZ:
             import lzma
 
-            lzmaFile = lzma.LZMAFile(stream, "rb")  # type: ignore[arg-type]  # in fact only read() is used
-            try:
+            with lzma.LZMAFile(stream, "rb") as lzmaFile:  # type: ignore[arg-type]  # in fact only read() is used
                 yield lzmaFile
-            finally:
-                lzmaFile.close()
         case UnpackMethod.ZST:
             import zstandard
 
