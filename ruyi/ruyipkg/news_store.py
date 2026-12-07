@@ -4,8 +4,8 @@ from typing import Final, TypedDict
 
 from ..config.news import NewsReadStatusStore
 from ..utils import frontmatter
-from ..utils.porcelain import PorcelainEntity, PorcelainEntityType
 from ..utils.l10n import match_lang_code
+from ..utils.porcelain import PorcelainEntity, PorcelainEntityType
 
 NEWS_FILENAME_RE: Final = re.compile(r"^(\d+-\d{2}-\d{2}-.*?)(\.[0-9A-Za-z_-]+)?\.md$")
 

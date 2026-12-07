@@ -1,6 +1,6 @@
 from contextlib import AbstractContextManager
 import pathlib
-from typing import Self, TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
 if TYPE_CHECKING:
     from types import TracebackType
@@ -22,11 +22,10 @@ except ModuleNotFoundError:
 # for compatibility with <1.14.0, cannot `from pygit2.enums import MergeAnalysis`
 # see https://github.com/libgit2/pygit2/pull/1251
 from pygit2 import (
-    GIT_MERGE_ANALYSIS_UNBORN,
     GIT_MERGE_ANALYSIS_FASTFORWARD,
+    GIT_MERGE_ANALYSIS_UNBORN,
     GIT_MERGE_ANALYSIS_UP_TO_DATE,
 )
-
 from rich.progress import Progress, TaskID
 from rich.text import Text
 

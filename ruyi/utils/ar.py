@@ -1,5 +1,5 @@
 from contextlib import AbstractContextManager
-from typing import BinaryIO, Self, TYPE_CHECKING
+from typing import TYPE_CHECKING, BinaryIO, Self
 
 if TYPE_CHECKING:
     from types import TracebackType

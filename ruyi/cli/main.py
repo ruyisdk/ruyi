@@ -1,7 +1,7 @@
 import atexit
 import os
 import sys
-from typing import Final, TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from ..config import GlobalConfig
 from ..i18n import _
@@ -117,8 +117,9 @@ def main(gm: GlobalModeProvider, gc: GlobalConfig, argv: list[str]) -> int:
         return mux_main(gm, gc, argv)
 
     import ruyi
-    from .cmd import RootCommand
+
     from . import builtin_commands
+    from .cmd import RootCommand
 
     del builtin_commands
 
@@ -130,6 +131,7 @@ def main(gm: GlobalModeProvider, gc: GlobalConfig, argv: list[str]) -> int:
     # (which may not be the case for an out-of-the-box experience).
     if gm.is_cli_autocomplete:
         import argcomplete
+
         from .completer import NoneCompleter
 
         # Pass NoneCompleter as the default so argcomplete produces no

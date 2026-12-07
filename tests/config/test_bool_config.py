@@ -1,12 +1,12 @@
 """Tests for validation of boolean config values loaded from TOML."""
 
-from typing import Any, cast, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 from ruyi.config import GlobalConfig
 
 if TYPE_CHECKING:
-    from tests.fixtures import MockGlobalModeProvider
     from ruyi.log import RuyiLogger
+    from tests.fixtures import MockGlobalModeProvider
 
 
 def test_quoted_boolean_value_is_ignored(

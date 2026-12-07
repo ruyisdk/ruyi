@@ -4,8 +4,8 @@ import os
 import subprocess
 import sys
 import time
-import uuid
 from typing import Any, Callable, Final
+import uuid
 
 import requests
 from rich import progress

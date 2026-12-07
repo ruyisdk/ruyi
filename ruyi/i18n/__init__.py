@@ -1,5 +1,5 @@
-from io import BytesIO
 import gettext
+from io import BytesIO
 import os
 from typing import Final, LiteralString, Mapping, NewType
 

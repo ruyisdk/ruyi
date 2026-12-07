@@ -1,5 +1,5 @@
 import shlex
-from typing import Any, Final, Callable
+from typing import Any, Callable, Final
 
 from jinja2 import BaseLoader, Environment, TemplateNotFound
 

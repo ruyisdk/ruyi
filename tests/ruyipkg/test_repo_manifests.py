@@ -9,7 +9,6 @@ import pygit2
 from ruyi.config import GlobalConfig
 from ruyi.log import RuyiConsoleLogger
 from ruyi.ruyipkg.repo import MetadataRepo
-
 from tests.fixtures import MockGlobalModeProvider
 
 

@@ -7,7 +7,6 @@ from ruyi.ruyipkg.check import (
     parse_package_selector_args,
 )
 
-
 SHA_STUB = "0" * 64
 
 

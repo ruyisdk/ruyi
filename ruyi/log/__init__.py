@@ -4,7 +4,7 @@ from functools import cached_property
 import io
 import sys
 import time
-from typing import Any, Protocol, Self, TextIO, TYPE_CHECKING, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, Self, TextIO, runtime_checkable
 
 if TYPE_CHECKING:
     # too heavy at package import time

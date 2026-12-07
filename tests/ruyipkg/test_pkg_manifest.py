@@ -1,5 +1,8 @@
 import pathlib
 
+import pytest
+import tomlkit
+
 from ruyi.ruyipkg.pkg_manifest import (
     ALL_SERVICE_LEVEL_KINDS,
     BoundPackageManifest,
@@ -7,9 +10,6 @@ from ruyi.ruyipkg.pkg_manifest import (
     PackageManifest,
     PackageServiceLevel,
 )
-
-import tomlkit
-import pytest
 
 
 def _make_manifest(vendor: object) -> PackageManifest:

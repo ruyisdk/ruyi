@@ -7,11 +7,11 @@ from tomlkit import aot, document, inline_table, table
 from tomlkit.items import Table
 
 from .model import (
+    DEFAULT_MAX_SIDECAR_BYTES,
     ABIReport,
     ABIScanError,
     ABISummary,
     AttributeVendorBlob,
-    DEFAULT_MAX_SIDECAR_BYTES,
     ElfABIRecord,
     ElfType,
     GnuProperty,

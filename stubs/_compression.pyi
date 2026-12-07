@@ -1,6 +1,7 @@
-from _typeshed import ReadableBuffer
-from io import BufferedIOBase, RawIOBase
 from collections.abc import Callable
+from io import BufferedIOBase, RawIOBase
+
+from _typeshed import ReadableBuffer
 
 class BaseStream(BufferedIOBase): ...
 

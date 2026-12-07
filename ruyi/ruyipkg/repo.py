@@ -1,6 +1,6 @@
-import glob
 from dataclasses import dataclass
 from functools import cached_property
+import glob
 import itertools
 import os
 import os.path
@@ -8,6 +8,7 @@ import pathlib
 import re
 import tomllib
 from typing import (
+    TYPE_CHECKING,
     Any,
     Final,
     Iterable,
@@ -16,14 +17,12 @@ from typing import (
     Sequence,
     TypedDict,
     TypeGuard,
-    TYPE_CHECKING,
     cast,
 )
 from urllib import parse
 
 from pygit2 import GitError, clone_repository, discover_repository
 from pygit2.repository import Repository
-
 from rich.markup import escape as rich_escape
 
 if TYPE_CHECKING:
@@ -90,7 +89,7 @@ class RepoEntry:
     def from_legacy_config(cls, gc: "GlobalConfig") -> "RepoEntry":
         """Construct the default RepoEntry from the existing GlobalConfig
         repo fields (backward-compatible single-repo path)."""
-        from ..config import DEFAULT_REPO_URL, DEFAULT_REPO_BRANCH
+        from ..config import DEFAULT_REPO_BRANCH, DEFAULT_REPO_URL
 
         return cls(
             id=DEFAULT_REPO_ID,

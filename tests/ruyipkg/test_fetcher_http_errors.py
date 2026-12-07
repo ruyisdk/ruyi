@@ -10,7 +10,7 @@ server sent in that case.
 
 from contextlib import AbstractContextManager
 import os
-from typing import Any, Self, cast, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Self, cast
 
 if TYPE_CHECKING:
     from types import TracebackType

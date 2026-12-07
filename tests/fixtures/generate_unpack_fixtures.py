@@ -13,8 +13,8 @@ import os
 import pathlib
 import tarfile
 import tempfile
-import zipfile
 from typing import IO
+import zipfile
 
 import lz4.frame
 import zstandard

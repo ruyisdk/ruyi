@@ -10,7 +10,6 @@ from ruyi.ruyipkg.abi.aggregate import build_summary
 from ruyi.ruyipkg.abi.serialize import dump_abi_report_toml
 from ruyi.ruyipkg.distfile import Distfile
 from ruyi.ruyipkg.host import get_native_host
-
 from tests.fixtures import IntegrationTestHarness
 from tests.helpers import requires_linux_procfs, requires_supported_libc
 

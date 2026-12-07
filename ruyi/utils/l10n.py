@@ -1,5 +1,4 @@
 import locale
-
 from typing import Iterable, NamedTuple
 
 

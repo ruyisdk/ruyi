@@ -1,13 +1,13 @@
 """ELF ABI compatibility scanning."""
 
 from .model import (
+    DEFAULT_MAX_MEMBER_BYTES,
+    DEFAULT_MAX_RAW_ATTR_BYTES,
+    DEFAULT_MAX_SIDECAR_BYTES,
     ABIReport,
     ABIScanError,
     ABISummary,
     AttributeVendorBlob,
-    DEFAULT_MAX_MEMBER_BYTES,
-    DEFAULT_MAX_RAW_ATTR_BYTES,
-    DEFAULT_MAX_SIDECAR_BYTES,
     ElfABIRecord,
     ElfType,
     GnuProperty,

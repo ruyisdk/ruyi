@@ -12,9 +12,9 @@ from typing import Mapping, NamedTuple, Sequence, TypedDict, cast
 from ..i18n import DeferredI18nString, _
 from ..log import RuyiLogger
 from .abi import (
+    DEFAULT_MAX_SIDECAR_BYTES,
     ABIReport,
     ABIScanError,
-    DEFAULT_MAX_SIDECAR_BYTES,
     ElfABIRecord,
     load_abi_report_toml,
 )

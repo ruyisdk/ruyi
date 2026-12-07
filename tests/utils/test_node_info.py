@@ -1,7 +1,6 @@
-from unittest import mock
-
 import platform
 import sys
+from unittest import mock
 
 from ruyi.utils.node_info import gather_node_info
 

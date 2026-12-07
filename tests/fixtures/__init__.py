@@ -1,6 +1,6 @@
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
-from importlib import resources
 from dataclasses import dataclass
+from importlib import resources
 import io
 import os
 import pathlib

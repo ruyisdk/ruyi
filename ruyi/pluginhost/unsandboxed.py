@@ -77,13 +77,13 @@ import inspect
 import os
 import pathlib
 from types import CodeType
-from typing import Callable, Final, MutableMapping, NoReturn, TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable, Final, MutableMapping, NoReturn
 
 if TYPE_CHECKING:
     from typing_extensions import Buffer
 
 from .api import RuyiHostAPI
-from .ctx import PluginHostContext, BasePluginLoader, PluginLoadMode
+from .ctx import BasePluginLoader, PluginHostContext, PluginLoadMode
 
 
 class UnsandboxedModuleDict(dict[str, object]):

@@ -6,9 +6,9 @@ duration of one probe and never persisted to disk, so users may freely update
 their systems without anything our side becoming stale.
 """
 
-import pathlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+import pathlib
 
 from ...log import RuyiLogger
 from ..host import get_native_host

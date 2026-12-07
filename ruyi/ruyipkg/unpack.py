@@ -6,7 +6,6 @@ import shutil
 import subprocess
 from typing import Any, BinaryIO, NoReturn, Protocol
 
-
 from ..i18n import _
 from ..log import RuyiLogger
 from ..utils import ar, prereqs

@@ -213,10 +213,12 @@ ignore = [
   # migration
   "DTZ001",  # datetime
   "DTZ005",
-  "I001",  # import ordering
   "SIM117",  # nested with statements
   "TRY004",  # prefer TypeError for type errors
   "UP017",  # datetime.UTC
   "UP035",  # collections.abc instead of typing
   "UP040",  # type = instead of TypeAlias (Python 3.12+)
 ]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true

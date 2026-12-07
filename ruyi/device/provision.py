@@ -7,6 +7,7 @@ from ..config import GlobalConfig
 from ..i18n import _
 from ..log import RuyiLogger
 from ..ruyipkg.atom import Atom, ExprAtom, SlugAtom
+from ..ruyipkg.composite_repo import CompositeRepo
 from ..ruyipkg.entity_provider import BaseEntity
 from ..ruyipkg.host import get_native_host
 from ..ruyipkg.install import do_install_atoms
@@ -15,7 +16,6 @@ from ..ruyipkg.pkg_manifest import (
     PartitionKind,
     PartitionMapDecl,
 )
-from ..ruyipkg.composite_repo import CompositeRepo
 from ..utils import mounts, prereqs
 
 if TYPE_CHECKING:

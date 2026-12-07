@@ -2,7 +2,7 @@
 
 import os
 import sys
-from typing import Callable, Final, TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable, Final
 
 from ..i18n import _, d_
 

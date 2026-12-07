@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING
 from ruyi.config import GlobalConfig
 
 if TYPE_CHECKING:
-    from tests.fixtures import MockGlobalModeProvider
     from ruyi.log import RuyiLogger
+    from tests.fixtures import MockGlobalModeProvider
 
 
 class TestReposConfigParsing:

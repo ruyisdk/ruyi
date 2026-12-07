@@ -1,9 +1,9 @@
+from dataclasses import dataclass
 import datetime
 import json
 import os
 import pathlib
-from typing import Any, Iterable, Iterator, TypedDict, TYPE_CHECKING
-from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, Iterable, Iterator, TypedDict
 
 if TYPE_CHECKING:
     # for avoiding heavy import

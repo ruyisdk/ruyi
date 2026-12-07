@@ -13,8 +13,7 @@ from typing import (
 )
 
 from ..log import RuyiLogger
-from . import api
-from . import paths
+from . import api, paths
 from .build_api import ScheduledBuild
 from .traits import SupportsEvalFunction, SupportsGetOption, SupportsMessageStore
 

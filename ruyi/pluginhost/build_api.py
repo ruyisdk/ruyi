@@ -11,8 +11,8 @@ callable is invoked with a :class:`RecipeBuildCtx` that returns plans
 """
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Mapping, NamedTuple
 import pathlib
+from typing import TYPE_CHECKING, Mapping, NamedTuple
 
 from ..ruyipkg.recipe_project import RecipeProject, safe_join
 

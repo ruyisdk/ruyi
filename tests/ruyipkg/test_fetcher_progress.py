@@ -3,7 +3,7 @@
 from contextlib import AbstractContextManager
 import json
 import os
-from typing import Any, Self, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Self
 
 if TYPE_CHECKING:
     from types import TracebackType

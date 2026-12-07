@@ -4,6 +4,7 @@ import os
 import pathlib
 import re
 from typing import (
+    TYPE_CHECKING,
     Any,
     BinaryIO,
     Final,
@@ -13,7 +14,6 @@ from typing import (
     NotRequired,
     Self,
     TypedDict,
-    TYPE_CHECKING,
     cast,
 )
 

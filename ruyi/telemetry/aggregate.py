@@ -1,6 +1,5 @@
 from typing import Iterable, NotRequired, TypeAlias, TypedDict
 
-
 from ..utils.node_info import NodeInfo
 from .event import TelemetryEvent
 

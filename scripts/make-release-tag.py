@@ -9,7 +9,6 @@ from typing import NoReturn
 from pygit2 import Repository
 from tomlkit_extras import TOMLDocumentDescriptor, load_toml_file
 
-
 try:
     from semver.version import Version  # type: ignore[import-untyped,unused-ignore]
 except ModuleNotFoundError:

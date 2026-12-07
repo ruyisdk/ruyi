@@ -3,15 +3,15 @@
 import dataclasses
 import hashlib
 import io
-from typing import Any, BinaryIO, Sequence, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, BinaryIO, Sequence
 
 from ...i18n import _
 from ...log import RuyiLogger
 from .model import (
-    ABIReport,
-    ABIScanError,
     DEFAULT_MAX_MEMBER_BYTES,
     DEFAULT_MAX_RAW_ATTR_BYTES,
+    ABIReport,
+    ABIScanError,
     ElfABIRecord,
     ElfType,
     VersionNeed,

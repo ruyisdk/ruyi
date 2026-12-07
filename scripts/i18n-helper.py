@@ -8,7 +8,6 @@ import tomllib
 
 from babel.messages.frontend import CommandLineInterface
 
-
 DOMAINS = (
     "argparse",
     "ruyi",

@@ -1,6 +1,6 @@
 from contextlib import AbstractContextManager
 import pathlib
-from typing import Final, Self, Sequence, TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Final, Self, Sequence, cast
 
 if TYPE_CHECKING:
     from types import TracebackType
@@ -10,9 +10,9 @@ from tomlkit.items import AoT, Table
 
 from .errors import MalformedConfigFileError, ProtectedGlobalConfigError
 from .schema import (
+    KEY_REPOS_ID,
     SECTION_INSTALLATION,
     SECTION_REPOS,
-    KEY_REPOS_ID,
     ensure_valid_config_kv,
     parse_config_key,
     validate_section,

@@ -1,5 +1,5 @@
 import argparse
-from typing import Callable, ClassVar, IO, Protocol, TYPE_CHECKING
+from typing import IO, TYPE_CHECKING, Callable, ClassVar, Protocol
 
 from ..i18n import _
 from . import RUYI_ENTRYPOINT_NAME
@@ -203,8 +203,8 @@ class RootCommand(
         if sh not in SUPPORTED_SHELLS:
             raise ValueError(f"Unsupported shell: {sh}")
 
-        import sys
         from importlib import resources
+        import sys
 
         script = resources.files("ruyi.resources") / "_ruyi_completion"
         try:
