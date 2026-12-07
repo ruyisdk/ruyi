@@ -96,7 +96,7 @@ class HostABIProber:
                     ABISource.from_paths(provider_paths),
                     logger=self._logger,
                 )
-            except Exception as exc:  # noqa: BLE001 - degrade, never raise
+            except Exception as exc:
                 if self._logger is not None:
                     self._logger.D(f"provider library ABI scan failed: {exc}")
                 providers = None
@@ -109,7 +109,7 @@ class HostABIProber:
                 continue
             try:
                 attrs[str(m)] = interp.host_attrs()
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 if self._logger is not None:
                     self._logger.D(
                         f"host attribute probe for e_machine {m} failed: {exc}"

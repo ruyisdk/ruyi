@@ -362,7 +362,7 @@ class AdminRescanPackageAbiCommand(
                 exclude=exclude,
                 strip_components=strip_components,
             )
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.F(
                 _("failed to scan {path}: {err}").format(path=str(target), err=str(e))
             )
@@ -438,7 +438,7 @@ class AdminCheckAbiCommand(
 
         try:
             package_abi = load_abi_report_toml(text)
-        except Exception as e:  # noqa: BLE001 - report malformed sidecar, do not raise
+        except Exception as e:
             logger.F(
                 _("failed to parse sidecar {path}: {err}").format(
                     path=str(sidecar),
@@ -450,7 +450,7 @@ class AdminCheckAbiCommand(
         prober = HostABIProber(logger=logger)
         try:
             host_abi = prober.probe(package_abi)
-        except Exception as e:  # noqa: BLE001 - degrade to a fatal error, not a crash
+        except Exception as e:
             logger.F(_("failed to probe host ABI: {err}").format(err=str(e)))
             return 1
 

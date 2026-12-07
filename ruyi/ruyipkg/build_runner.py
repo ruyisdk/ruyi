@@ -321,7 +321,7 @@ def _resolve_artifacts(
                         )
                         sidecar = sidecar_path_for(match)
                         write_sidecar(report, sidecar)
-                    except Exception as e:  # noqa: BLE001
+                    except Exception as e:
                         # A sidecar left over from a previous build would now
                         # describe different content, so drop it instead of
                         # letting stale metadata linger next to the artifact.

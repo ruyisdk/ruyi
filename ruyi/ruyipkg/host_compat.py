@@ -157,7 +157,7 @@ class HostCompatChecker:
             merged = _merge_reports(reports)
             host_abi = self._prober.probe(merged)
             compat = check_host_compatibility(merged, host_abi)
-        except Exception as exc:  # noqa: BLE001 - never break list/install
+        except Exception as exc:
             self._logger.W(
                 _("failed to merge or check ABI sidecars: {err}").format(err=str(exc))
             )
@@ -203,7 +203,7 @@ class HostCompatChecker:
             # cached as None and never reaches the merge guard.
             _merge_reports((loaded,))
             report = loaded
-        except Exception as exc:  # noqa: BLE001 - sidecars are optional metadata
+        except Exception as exc:
             self._logger.W(
                 _("failed to load ABI sidecar {path}: {err}").format(
                     path=str(path),

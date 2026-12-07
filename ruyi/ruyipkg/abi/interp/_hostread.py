@@ -37,6 +37,6 @@ def read_auxv() -> dict[int, int]:
     for at in (16, 26):  # AT_HWCAP, AT_HWCAP2
         try:
             out[at] = int(getauxval(ctypes.c_ulong(at)))
-        except Exception:  # noqa: BLE001, S110
+        except Exception:
             pass
     return out
