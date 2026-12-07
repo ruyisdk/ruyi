@@ -1,14 +1,8 @@
 from typing import Callable, Mapping
 
-from .exceptions import (
-    JsonSchemaDefinitionException as JsonSchemaDefinitionException,
-)
-from .exceptions import (
-    JsonSchemaException as JsonSchemaException,
-)
-from .exceptions import (
-    JsonSchemaValueException as JsonSchemaValueException,
-)
+from .exceptions import JsonSchemaDefinitionException as JsonSchemaDefinitionException
+from .exceptions import JsonSchemaException as JsonSchemaException
+from .exceptions import JsonSchemaValueException as JsonSchemaValueException
 from .version import VERSION as VERSION
 
 __all__ = [

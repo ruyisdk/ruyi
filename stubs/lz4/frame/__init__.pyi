@@ -6,51 +6,21 @@ from typing import IO, Literal, Protocol, Self, overload
 
 from _typeshed import ReadableBuffer
 
-from ._frame import (
-    BLOCKSIZE_DEFAULT as BLOCKSIZE_DEFAULT,
-)
-from ._frame import (
-    BLOCKSIZE_MAX1MB as BLOCKSIZE_MAX1MB,
-)
-from ._frame import (
-    BLOCKSIZE_MAX4MB as BLOCKSIZE_MAX4MB,
-)
-from ._frame import (
-    BLOCKSIZE_MAX64KB as BLOCKSIZE_MAX64KB,
-)
-from ._frame import (
-    BLOCKSIZE_MAX256KB as BLOCKSIZE_MAX256KB,
-)
-from ._frame import (
-    compress as compress,
-)
-from ._frame import (
-    compress_begin as compress_begin,
-)
-from ._frame import (
-    compress_chunk as compress_chunk,
-)
-from ._frame import (
-    compress_flush as compress_flush,
-)
-from ._frame import (
-    create_compression_context as create_compression_context,
-)
-from ._frame import (
-    create_decompression_context as create_decompression_context,
-)
-from ._frame import (
-    decompress as decompress,
-)
-from ._frame import (
-    decompress_chunk as decompress_chunk,
-)
-from ._frame import (
-    get_frame_info as get_frame_info,
-)
-from ._frame import (
-    reset_decompression_context as reset_decompression_context,
-)
+from ._frame import BLOCKSIZE_DEFAULT as BLOCKSIZE_DEFAULT
+from ._frame import BLOCKSIZE_MAX1MB as BLOCKSIZE_MAX1MB
+from ._frame import BLOCKSIZE_MAX4MB as BLOCKSIZE_MAX4MB
+from ._frame import BLOCKSIZE_MAX64KB as BLOCKSIZE_MAX64KB
+from ._frame import BLOCKSIZE_MAX256KB as BLOCKSIZE_MAX256KB
+from ._frame import compress as compress
+from ._frame import compress_begin as compress_begin
+from ._frame import compress_chunk as compress_chunk
+from ._frame import compress_flush as compress_flush
+from ._frame import create_compression_context as create_compression_context
+from ._frame import create_decompression_context as create_decompression_context
+from ._frame import decompress as decompress
+from ._frame import decompress_chunk as decompress_chunk
+from ._frame import get_frame_info as get_frame_info
+from ._frame import reset_decompression_context as reset_decompression_context
 
 class _HasRead(Protocol):
     def read(self, n: int = -1, /) -> bytes: ...
