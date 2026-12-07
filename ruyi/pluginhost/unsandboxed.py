@@ -237,7 +237,7 @@ class UnsandboxedRuyiPluginLoader(BasePluginLoader[UnsandboxedModuleDict]):
             "ruyi_plugin_rev": ruyi_host_bridge,
         }
         # pylint: disable-next=exec-used
-        exec(code, mod_globals)
+        exec(code, mod_globals)  # noqa: S102  # intentional, see the module doc for rationale
         return UnsandboxedModuleDict(mod_globals)
 
     # intentionally follows the importlib.abc.InspectLoader protocol, for
