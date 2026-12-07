@@ -239,7 +239,7 @@ def _probe_for_wsl() -> bool:
     for path in ("/proc/sys/kernel/osrelease", "/proc/version"):
         try:
             ver = pathlib.Path(path).read_text(encoding="utf-8")
-        except Exception:
+        except Exception:  # noqa: S112  # no way to reach a logger for logging the error
             continue
         return "Microsoft" in ver or "WSL" in ver
     return False
