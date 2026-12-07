@@ -2,6 +2,7 @@
 
 import io
 import pathlib
+from typing import Final
 
 import pygit2
 
@@ -24,28 +25,25 @@ def _make_repo(root: pathlib.Path) -> MetadataRepo:
     )
 
 
+_TEST_STUB_MANIFEST: Final = """\
+format = "v1"
+kind = ["source"]
+distfiles = []
+
+[metadata]
+desc = "test package"
+
+[metadata.vendor]
+name = "test-vendor"
+"""
+
+
 def _write_manifest(root: pathlib.Path, ver: str) -> pathlib.Path:
     pkg_dir = root / "packages" / "toolchain" / "gcc"
     pkg_dir.mkdir(parents=True, exist_ok=True)
 
     path = pkg_dir / f"{ver}.toml"
-    path.write_text(
-        "\n".join(
-            [
-                'format = "v1"',
-                'kind = ["source"]',
-                "distfiles = []",
-                "",
-                "[metadata]",
-                'desc = "test package"',
-                "",
-                "[metadata.vendor]",
-                'name = "test-vendor"',
-                "",
-            ]
-        ),
-        encoding="utf-8",
-    )
+    path.write_text(_TEST_STUB_MANIFEST, encoding="utf-8")
     return path
 
 
