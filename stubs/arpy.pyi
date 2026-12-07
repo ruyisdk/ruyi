@@ -54,7 +54,7 @@ class Archive:
     file: BinaryIO
     position: int
     reached_eof: bool
-    file_data_class: type[ArchiveFileData] | type[ArchiveFileDataThin]
+    file_data_class: type[ArchiveFileData | ArchiveFileDataThin]
     next_header_offset: int
     gnu_table: dict[int, bytes]
     archived_files: dict[bytes, ArchiveFileData]
