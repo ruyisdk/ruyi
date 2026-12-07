@@ -1,3 +1,4 @@
+# ruff: disable[F401]  # these are intentional side-effect-only imports
 from ..device import provision_cli
 from ..mux.venv import venv_cli
 from ..pluginhost import plugin_cli
