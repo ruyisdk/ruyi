@@ -20,7 +20,9 @@ RE_RAW_EVENT_FILENAME: Final = re.compile(
 )
 
 
-def get_time_bucket(timestamp: int | float | time.struct_time | None = None) -> str:
+def get_time_bucket(
+    timestamp: int | float | time.struct_time | None = None,  # noqa: PYI041  # having "int" is more readable
+) -> str:
     if timestamp is None:
         return time.strftime("%Y%m%d%H%M")
     elif isinstance(timestamp, (float, int)):
