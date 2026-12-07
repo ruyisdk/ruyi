@@ -3,8 +3,14 @@
 import pathlib
 import shutil
 
+import pytest
+
 from tests.fixtures import IntegrationTestHarness, RuyiFileFixtureFactory
-from tests.helpers import requires_linux_procfs, requires_supported_libc
+from tests.helpers import (
+    requires_linux_procfs,
+    requires_supported_host_arch,
+    requires_supported_libc,
+)
 
 
 def _build_sidecar(
@@ -33,6 +39,7 @@ def _build_sidecar(
 
 @requires_linux_procfs
 @requires_supported_libc
+@requires_supported_host_arch
 def test_check_abi_cross_arch_reports_problem(
     tmp_path: pathlib.Path,
     ruyi_cli_runner: IntegrationTestHarness,
@@ -64,7 +71,7 @@ def test_check_abi_matching_arch_is_clean(
 
     host_arch = get_native_host().arch
     if host_arch not in ("riscv64", "aarch64", "x86_64"):
-        return
+        pytest.skip("no matching-arch ABI fixture for this host")
 
     sidecar = _build_sidecar(tmp_path, ruyi_cli_runner, ruyi_file, arch=host_arch)
 

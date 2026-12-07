@@ -11,7 +11,11 @@ from ruyi.ruyipkg.abi.serialize import dump_abi_report_toml
 from ruyi.ruyipkg.distfile import Distfile
 from ruyi.ruyipkg.host import get_native_host
 from tests.fixtures import IntegrationTestHarness
-from tests.helpers import requires_linux_procfs, requires_supported_libc
+from tests.helpers import (
+    requires_linux_procfs,
+    requires_supported_host_arch,
+    requires_supported_libc,
+)
 
 
 def _record(e_machine: int) -> ElfABIRecord:
@@ -97,6 +101,7 @@ def _other_e_machine() -> int:
 
 @requires_linux_procfs
 @requires_supported_libc
+@requires_supported_host_arch
 def test_list_shows_incompatible_status_when_probing_is_allowed(
     ruyi_cli_runner: IntegrationTestHarness,
 ) -> None:
@@ -118,6 +123,7 @@ def test_list_shows_incompatible_status_when_probing_is_allowed(
 
 @requires_linux_procfs
 @requires_supported_libc
+@requires_supported_host_arch
 def test_porcelain_reports_unchecked_without_flag_and_status_with_flag(
     ruyi_cli_runner: IntegrationTestHarness,
 ) -> None:
@@ -160,6 +166,7 @@ def test_porcelain_reports_unchecked_without_flag_and_status_with_flag(
 
 @requires_linux_procfs
 @requires_supported_libc
+@requires_supported_host_arch
 def test_install_warns_but_continues_on_incompatible_package(
     ruyi_cli_runner: IntegrationTestHarness,
     monkeypatch: MonkeyPatch,
