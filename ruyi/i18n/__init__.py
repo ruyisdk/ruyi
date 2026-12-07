@@ -1,7 +1,8 @@
+from collections.abc import Mapping
 import gettext
 from io import BytesIO
 import os
-from typing import Final, LiteralString, Mapping, NewType
+from typing import Final, LiteralString, NewType
 
 
 def _probe_lang(environ: Mapping[str, str]) -> list[str]:

@@ -1,5 +1,6 @@
+from collections.abc import Iterable
 import hashlib
-from typing import BinaryIO, Final, Iterable
+from typing import BinaryIO, Final
 
 from ..i18n import _
 

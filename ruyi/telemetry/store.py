@@ -1,10 +1,11 @@
+from collections.abc import Callable, Iterable
 from functools import cached_property
 import json
 import os
 import pathlib
 import re
 import time
-from typing import Callable, Final, Iterable
+from typing import Final
 import uuid
 
 from ..log import RuyiLogger

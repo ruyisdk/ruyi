@@ -1,8 +1,9 @@
 """First-run (Out-of-the-box) experience for ``ruyi``."""
 
+from collections.abc import Callable
 import os
 import sys
-from typing import TYPE_CHECKING, Callable, Final
+from typing import TYPE_CHECKING, Final
 
 from ..i18n import _, d_
 

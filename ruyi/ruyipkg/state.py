@@ -1,9 +1,10 @@
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 import datetime
 import json
 import os
 import pathlib
-from typing import TYPE_CHECKING, Any, Iterable, Iterator, TypedDict
+from typing import TYPE_CHECKING, Any, TypedDict
 
 if TYPE_CHECKING:
     # for avoiding heavy import

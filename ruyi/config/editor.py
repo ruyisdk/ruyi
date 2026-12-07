@@ -1,6 +1,7 @@
+from collections.abc import Sequence
 from contextlib import AbstractContextManager
 import pathlib
-from typing import TYPE_CHECKING, Final, Self, Sequence, cast
+from typing import TYPE_CHECKING, Final, Self, cast
 
 if TYPE_CHECKING:
     from types import TracebackType

@@ -5,7 +5,8 @@ see https://github.com/kislyuk/argcomplete/issues/443 for why this is needed
 """
 
 import argparse
-from typing import Any, Callable, Final, Sequence, cast
+from collections.abc import Callable, Sequence
+from typing import Any, Final, cast
 
 SUPPORTED_SHELLS: Final[set[str]] = {"bash", "zsh"}
 

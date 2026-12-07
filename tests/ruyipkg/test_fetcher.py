@@ -5,8 +5,8 @@ complete-but-wrong file (e.g. an HTTP 200 error page) used to abort the whole
 fetch instead of falling through to the next mirror in the list.
 """
 
+from collections.abc import Callable
 import os
-from typing import Callable
 
 import pytest
 

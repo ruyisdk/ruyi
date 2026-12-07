@@ -1,3 +1,4 @@
+from collections.abc import Iterable, Iterator
 from copy import deepcopy
 from functools import cached_property
 import os
@@ -8,8 +9,6 @@ from typing import (
     Any,
     BinaryIO,
     Final,
-    Iterable,
-    Iterator,
     Literal,
     NotRequired,
     Self,

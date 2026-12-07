@@ -1,8 +1,9 @@
+from collections.abc import Iterable, Sequence
 import dataclasses
 import enum
 import pathlib
 import tomllib
-from typing import Iterable, Literal, NotRequired, Sequence
+from typing import Literal, NotRequired
 
 import tomlkit
 from tomlkit.exceptions import ParseError

@@ -1,5 +1,6 @@
+from collections.abc import Iterable, Sequence
 import pathlib
-from typing import TYPE_CHECKING, Iterable, NotRequired, Sequence
+from typing import TYPE_CHECKING, NotRequired
 
 from ..utils.porcelain import PorcelainEntity, PorcelainOutput
 from .check import (

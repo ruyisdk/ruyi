@@ -1,6 +1,7 @@
+from collections.abc import Iterable
 import shutil
 import sys
-from typing import Final, Iterable, NoReturn
+from typing import Final, NoReturn
 
 from ..cli.user_input import pause_before_continuing
 from ..i18n import _

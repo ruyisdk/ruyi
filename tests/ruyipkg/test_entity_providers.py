@@ -1,4 +1,5 @@
-from typing import Any, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from ruyi.log import RuyiLogger
 from ruyi.ruyipkg.entity import EntityStore

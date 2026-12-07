@@ -73,11 +73,12 @@ Starlark runtime -- should the project-level policy above ever shift
 
 import ast
 import builtins
+from collections.abc import Callable, MutableMapping
 import inspect
 import os
 import pathlib
 from types import CodeType
-from typing import TYPE_CHECKING, Callable, Final, MutableMapping, NoReturn
+from typing import TYPE_CHECKING, Final, NoReturn
 
 if TYPE_CHECKING:
     from typing_extensions import Buffer

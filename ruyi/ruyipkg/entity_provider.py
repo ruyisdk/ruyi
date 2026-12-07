@@ -1,9 +1,10 @@
 import abc
+from collections.abc import Mapping, Sequence
 import json
 import os
 import pathlib
 import tomllib
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 from ..i18n import _
 from ..log import RuyiLogger

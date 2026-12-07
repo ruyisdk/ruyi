@@ -1,5 +1,6 @@
+from collections.abc import Iterable
 import locale
-from typing import Iterable, NamedTuple
+from typing import NamedTuple
 
 
 class LangAndRegion(NamedTuple):

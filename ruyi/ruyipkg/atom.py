@@ -1,6 +1,7 @@
 import abc
+from collections.abc import Iterator
 import re
-from typing import Final, Iterator, Literal
+from typing import Final, Literal
 
 import semver
 

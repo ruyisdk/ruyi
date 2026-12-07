@@ -1,5 +1,6 @@
 import argparse
-from typing import IO, TYPE_CHECKING, Callable, ClassVar, Protocol
+from collections.abc import Callable
+from typing import IO, TYPE_CHECKING, ClassVar, Protocol
 
 from ..i18n import _
 from . import RUYI_ENTRYPOINT_NAME

@@ -5,9 +5,10 @@ AttributeVendorBlob structures and emit a flat key-value map. A machine with no
 registered interpreter still gets full raw capture, just no decoded keys.
 """
 
+from collections.abc import Mapping, Sequence
 import platform
 import sys
-from typing import Mapping, NamedTuple, Protocol, Sequence, runtime_checkable
+from typing import NamedTuple, Protocol, runtime_checkable
 
 from ..model import AttributeVendorBlob, GnuProperty
 

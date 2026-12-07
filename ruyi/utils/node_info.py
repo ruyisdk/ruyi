@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 import glob
 import os
 import pathlib
@@ -5,7 +6,7 @@ import platform
 import re
 import subprocess
 import sys
-from typing import Final, Mapping, NotRequired, TypedDict
+from typing import Final, NotRequired, TypedDict
 import uuid
 
 from .ci import probe_for_ci

@@ -1,3 +1,4 @@
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cached_property
 import glob
@@ -11,10 +12,7 @@ from typing import (
     TYPE_CHECKING,
     Any,
     Final,
-    Iterable,
-    Mapping,
     NotRequired,
-    Sequence,
     TypedDict,
     TypeGuard,
     cast,

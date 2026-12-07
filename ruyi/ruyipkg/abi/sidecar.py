@@ -4,8 +4,9 @@ Shared by ``ruyi admin rescan-package-abi`` and the ``build-package``
 executor. Heavy imports stay inside functions to keep CLI startup light.
 """
 
+from collections.abc import Sequence
 import pathlib
-from typing import TYPE_CHECKING, Sequence
+from typing import TYPE_CHECKING
 
 from ..unpack_method import UnpackMethod, determine_unpack_method
 

@@ -1,10 +1,11 @@
 import abc
+from collections.abc import Callable
 import mmap
 import os
 import subprocess
 import sys
 import time
-from typing import Any, Callable, Final
+from typing import Any, Final
 import uuid
 
 import requests

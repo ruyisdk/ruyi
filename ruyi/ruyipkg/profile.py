@@ -1,11 +1,9 @@
+from collections.abc import Iterable, Mapping, Sequence
 from os import PathLike
 from typing import (
     Any,
-    Iterable,
-    Mapping,
     NotRequired,
     Protocol,
-    Sequence,
     TypedDict,
     TypeGuard,
     cast,

@@ -1,10 +1,11 @@
+from collections.abc import Callable
 from contextlib import AbstractContextManager
 from functools import cached_property
 import pathlib
 import subprocess
 import time
 import tomllib
-from typing import TYPE_CHECKING, Any, Callable, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from rich.console import Console, RenderableType
 

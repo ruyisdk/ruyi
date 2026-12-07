@@ -1,5 +1,6 @@
+from collections.abc import Iterable
 import enum
-from typing import Iterable, Self, TypedDict
+from typing import Self, TypedDict
 
 from ..config import GlobalConfig
 from ..i18n import _

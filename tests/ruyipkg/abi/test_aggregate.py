@@ -1,4 +1,4 @@
-from typing import Mapping
+from collections.abc import Mapping
 
 from ruyi.ruyipkg.abi.aggregate import build_summary
 from ruyi.ruyipkg.abi.model import (

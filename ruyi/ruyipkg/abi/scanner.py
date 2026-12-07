@@ -1,9 +1,10 @@
 """Per-ELF fact extraction, combining raw capture and interpretation."""
 
+from collections.abc import Sequence
 import dataclasses
 import hashlib
 import io
-from typing import TYPE_CHECKING, Any, BinaryIO, Sequence
+from typing import TYPE_CHECKING, Any, BinaryIO
 
 from ...i18n import _
 from ...log import RuyiLogger

@@ -1,13 +1,12 @@
 import abc
+from collections.abc import Callable, MutableMapping
 import enum
 from functools import cached_property
 import os
 import pathlib
 from typing import (
-    Callable,
     Final,
     Generic,
-    MutableMapping,
     Self,
     TypeVar,
 )

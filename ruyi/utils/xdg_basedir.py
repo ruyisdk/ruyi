@@ -2,10 +2,11 @@
 # without pyxdg, which is under LGPL and not updated for the latest spec
 # revision (0.6 vs 0.8 released in 2021).
 
+from collections.abc import Iterable, Mapping
 import os
 import pathlib
 import sys
-from typing import Iterable, Mapping, NamedTuple
+from typing import NamedTuple
 
 
 class XDGPathEntry(NamedTuple):

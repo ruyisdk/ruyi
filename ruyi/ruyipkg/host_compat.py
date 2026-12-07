@@ -5,9 +5,10 @@ This module owns the user-facing status vocabulary, the porcelain shape, and
 the sidecar/probe session shared by `ruyi list` and `ruyi install`.
 """
 
+from collections.abc import Mapping, Sequence
 import enum
 import pathlib
-from typing import Mapping, NamedTuple, Sequence, TypedDict, cast
+from typing import NamedTuple, TypedDict, cast
 
 from ..i18n import DeferredI18nString, _
 from ..log import RuyiLogger

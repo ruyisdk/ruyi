@@ -1,8 +1,8 @@
 """Data model for ELF ABI compatibility scanning."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Mapping
 
 DEFAULT_MAX_MEMBER_BYTES = 256 * 1024 * 1024
 DEFAULT_MAX_RAW_ATTR_BYTES = 4096

@@ -1,3 +1,4 @@
+from collections.abc import Iterable, Sequence
 import datetime
 from functools import cached_property
 import locale
@@ -9,10 +10,8 @@ from typing import (
     TYPE_CHECKING,
     Any,
     Final,
-    Iterable,
     NotRequired,
     Self,
-    Sequence,
     TypedDict,
 )
 

@@ -1,4 +1,4 @@
-from typing import Callable, Mapping
+from collections.abc import Callable, Mapping
 
 from .exceptions import JsonSchemaDefinitionException as JsonSchemaDefinitionException
 from .exceptions import JsonSchemaException as JsonSchemaException

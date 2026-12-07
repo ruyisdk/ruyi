@@ -1,3 +1,4 @@
+from collections.abc import Generator
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from dataclasses import dataclass
 from importlib import resources
@@ -5,7 +6,7 @@ import io
 import os
 import pathlib
 import sys
-from typing import Generator, cast
+from typing import cast
 
 from pygit2 import Repository
 import pytest

@@ -1,6 +1,6 @@
+from collections.abc import Iterable
 from contextlib import AbstractContextManager
 from types import TracebackType
-from typing import Iterable
 
 import tomlkit
 from tomlkit.container import Container

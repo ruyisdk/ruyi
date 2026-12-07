@@ -1,6 +1,7 @@
 """Deterministic canonical TOML serialization of an ABI report."""
 
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import tomlkit
 from tomlkit import aot, document, inline_table, table

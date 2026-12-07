@@ -1,10 +1,11 @@
 """Source abstraction yielding ELF-candidate members from dirs or archives."""
 
 import abc
+from collections.abc import Callable, Iterable, Iterator
 import functools
 import pathlib
 import tarfile
-from typing import BinaryIO, Callable, Iterable, Iterator, cast
+from typing import BinaryIO, cast
 import zipfile
 
 from ...utils.ar import ArpyArchiveWrapper
