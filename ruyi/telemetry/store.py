@@ -23,7 +23,7 @@ RE_RAW_EVENT_FILENAME: Final = re.compile(
 def get_time_bucket(timestamp: int | float | time.struct_time | None = None) -> str:
     if timestamp is None:
         return time.strftime("%Y%m%d%H%M")
-    elif isinstance(timestamp, float) or isinstance(timestamp, int):
+    elif isinstance(timestamp, (float, int)):
         timestamp = time.localtime(timestamp)
     return time.strftime("%Y%m%d%H%M", timestamp)
 
