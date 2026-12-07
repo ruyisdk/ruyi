@@ -93,11 +93,11 @@ def _query_linux_system_ssl_default_cert_paths(
         # newer than the bundled one, the system libssl will depend on the
         # bundled libcrypto that may lack newer ELF symbol version(s). The
         # functions actually reside in libcrypto, after all.
-        for soname in ("libcrypto.so", "libcrypto.so.3", "libcrypto.so.1.1"):
+        for s in ("libcrypto.so", "libcrypto.so.3", "libcrypto.so.1.1"):
             try:
-                return _query_linux_system_ssl_default_cert_paths(logger, soname)
+                return _query_linux_system_ssl_default_cert_paths(logger, s)
             except OSError as e:
-                logger.D(f"soname {soname} not working: {e}")
+                logger.D(f"soname {s} not working: {e}")
                 continue
 
         return None
