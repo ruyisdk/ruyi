@@ -1,9 +1,9 @@
-import io
 import hashlib
+import io
 
 import pytest
 
-from ruyi.ruyipkg.checksum import get_hash_instance, Checksummer
+from ruyi.ruyipkg.checksum import Checksummer, get_hash_instance
 
 
 def test_get_hash_instance_supported() -> None:

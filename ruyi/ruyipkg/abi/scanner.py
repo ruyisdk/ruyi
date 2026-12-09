@@ -1,19 +1,18 @@
 """Per-ELF fact extraction, combining raw capture and interpretation."""
 
-from __future__ import annotations
-
+from collections.abc import Sequence
 import dataclasses
 import hashlib
 import io
-from typing import Any, BinaryIO, Sequence, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, BinaryIO
 
 from ...i18n import _
 from ...log import RuyiLogger
 from .model import (
-    ABIReport,
-    ABIScanError,
     DEFAULT_MAX_MEMBER_BYTES,
     DEFAULT_MAX_RAW_ATTR_BYTES,
+    ABIReport,
+    ABIScanError,
     ElfABIRecord,
     ElfType,
     VersionNeed,
@@ -68,7 +67,7 @@ def scan_elf_stream(
 
     try:
         elf = ELFFile(stream)
-    except Exception as exc:  # noqa: BLE001  - any parse failure is non-fatal
+    except Exception as exc:
         return None, [ABIScanError(paths[0], f"not a valid ELF: {exc}")]
 
     e_machine = _e_machine_int(elf.header["e_machine"])
@@ -137,7 +136,7 @@ def scan_elf_stream(
             parsed_attrs = impl.interpret(
                 gnu_properties, elf_attributes, little_endian=little_endian
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             errors.append(
                 ABIScanError(paths[0], f"attribute interpretation failed: {exc}")
             )
@@ -221,7 +220,7 @@ def scan_source(
 
         try:
             data = reader()
-        except Exception as exc:  # noqa: BLE001 - a bad member must not abort
+        except Exception as exc:
             _D(f"failed to read member {path}: {exc}")
             errors.append(ABIScanError(path, f"failed to read member: {exc}"))
             continue
@@ -249,7 +248,7 @@ def scan_source(
                 sha256=sha,
                 max_raw_attr_bytes=max_raw_attr_bytes,
             )
-        except Exception as exc:  # noqa: BLE001 - a malformed ELF must not abort
+        except Exception as exc:
             _D(f"failed to scan member {path}: {exc}")
             errors.append(ABIScanError(path, f"failed to scan member: {exc}"))
             continue

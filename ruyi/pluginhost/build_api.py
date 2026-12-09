@@ -10,11 +10,10 @@ callable is invoked with a :class:`RecipeBuildCtx` that returns plans
 (:class:`Invocation`, :class:`Artifact`) rather than executing anything.
 """
 
-from __future__ import annotations
-
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Mapping, NamedTuple
 import pathlib
+from typing import TYPE_CHECKING, NamedTuple
 
 from ..ruyipkg.recipe_project import RecipeProject, safe_join
 

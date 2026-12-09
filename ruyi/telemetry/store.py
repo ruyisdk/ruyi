@@ -1,10 +1,11 @@
+from collections.abc import Callable, Iterable
 from functools import cached_property
 import json
 import os
 import pathlib
 import re
 import time
-from typing import Callable, Final, Iterable
+from typing import Final
 import uuid
 
 from ..log import RuyiLogger
@@ -20,10 +21,12 @@ RE_RAW_EVENT_FILENAME: Final = re.compile(
 )
 
 
-def get_time_bucket(timestamp: int | float | time.struct_time | None = None) -> str:
+def get_time_bucket(
+    timestamp: int | float | time.struct_time | None = None,  # noqa: PYI041  # having "int" is more readable
+) -> str:
     if timestamp is None:
         return time.strftime("%Y%m%d%H%M")
-    elif isinstance(timestamp, float) or isinstance(timestamp, int):
+    elif isinstance(timestamp, (float, int)):
         timestamp = time.localtime(timestamp)
     return time.strftime("%Y%m%d%H%M", timestamp)
 

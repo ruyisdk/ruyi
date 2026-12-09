@@ -1,6 +1,6 @@
 import os
-import sys
 from pathlib import Path
+import sys
 from typing import Any, TypeGuard
 
 from tomlkit import document, table

@@ -5,18 +5,17 @@ This module owns the user-facing status vocabulary, the porcelain shape, and
 the sidecar/probe session shared by `ruyi list` and `ruyi install`.
 """
 
-from __future__ import annotations
-
+from collections.abc import Mapping, Sequence
 import enum
 import pathlib
-from typing import Mapping, NamedTuple, Sequence, TypedDict, cast
+from typing import NamedTuple, TypedDict, cast
 
 from ..i18n import DeferredI18nString, _
 from ..log import RuyiLogger
 from .abi import (
+    DEFAULT_MAX_SIDECAR_BYTES,
     ABIReport,
     ABIScanError,
-    DEFAULT_MAX_SIDECAR_BYTES,
     ElfABIRecord,
     load_abi_report_toml,
 )
@@ -159,7 +158,7 @@ class HostCompatChecker:
             merged = _merge_reports(reports)
             host_abi = self._prober.probe(merged)
             compat = check_host_compatibility(merged, host_abi)
-        except Exception as exc:  # noqa: BLE001 - never break list/install
+        except Exception as exc:
             self._logger.W(
                 _("failed to merge or check ABI sidecars: {err}").format(err=str(exc))
             )
@@ -205,7 +204,7 @@ class HostCompatChecker:
             # cached as None and never reaches the merge guard.
             _merge_reports((loaded,))
             report = loaded
-        except Exception as exc:  # noqa: BLE001 - sidecars are optional metadata
+        except Exception as exc:
             self._logger.W(
                 _("failed to load ABI sidecar {path}: {err}").format(
                     path=str(path),

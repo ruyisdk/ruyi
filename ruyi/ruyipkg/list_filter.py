@@ -1,6 +1,7 @@
 import argparse
+from collections.abc import Callable, Iterable, Sequence
 import enum
-from typing import Any, Callable, Iterable, NamedTuple, Sequence, TypeVar, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, NamedTuple, TypeVar
 
 from ..cli.completion import ArgcompleteAction
 from ..utils.global_mode import TRUTHY_ENV_VAR_VALUES

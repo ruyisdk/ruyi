@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 from pytest import MonkeyPatch
 
-import ruyi.ruyipkg.host_compat as host_compat
+from ruyi.ruyipkg import host_compat
 from ruyi.ruyipkg.abi import (
     ABIReport,
     ElfABIRecord,

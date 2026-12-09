@@ -1,20 +1,18 @@
-from typing import Callable, Mapping
+from collections.abc import Callable, Mapping
 
-from .exceptions import (
-    JsonSchemaDefinitionException as JsonSchemaDefinitionException,
-    JsonSchemaException as JsonSchemaException,
-    JsonSchemaValueException as JsonSchemaValueException,
-)
+from .exceptions import JsonSchemaDefinitionException as JsonSchemaDefinitionException
+from .exceptions import JsonSchemaException as JsonSchemaException
+from .exceptions import JsonSchemaValueException as JsonSchemaValueException
 from .version import VERSION as VERSION
 
 __all__ = [
     "VERSION",
+    "JsonSchemaDefinitionException",
     "JsonSchemaException",
     "JsonSchemaValueException",
-    "JsonSchemaDefinitionException",
-    "validate",
     "compile",
     "compile_to_code",
+    "validate",
 ]
 
 def validate(

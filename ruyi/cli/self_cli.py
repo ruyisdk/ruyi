@@ -2,14 +2,14 @@ import argparse
 import os
 import pathlib
 import shutil
-from typing import Final, TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from ..i18n import _, d_
 from .cmd import RootCommand
 
 if TYPE_CHECKING:
-    from .completion import ArgumentParser
     from .. import config
+    from .completion import ArgumentParser
 
 
 UNINSTALL_NOTICE: Final = d_(

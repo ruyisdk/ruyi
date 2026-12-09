@@ -3,7 +3,7 @@ helper functions for CLI completions
 """
 
 import argparse
-from typing import Protocol, Any, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Protocol
 
 if TYPE_CHECKING:
     # A "lie" for type checking purposes. This is a known and wont fix issue for mypy.
@@ -15,7 +15,7 @@ else:
         from argcomplete.completers import BaseCompleter
     except ImportError:
         # Fallback for environments where argcomplete is less than 2.0.0
-        class BaseCompleter(object):
+        class BaseCompleter:
             def __call__(
                 self,
                 *,

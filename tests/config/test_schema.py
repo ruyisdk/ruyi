@@ -3,7 +3,7 @@ import datetime
 import pytest
 
 from ruyi.config.errors import InvalidConfigValueError
-from ruyi.config.schema import decode_value, encode_value, _decode_single_type_value
+from ruyi.config.schema import _decode_single_type_value, decode_value, encode_value
 from ruyi.utils.toml import NoneValue
 
 

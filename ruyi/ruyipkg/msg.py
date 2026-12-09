@@ -1,9 +1,9 @@
-from typing import Callable, TypedDict, TypeGuard, cast
+from collections.abc import Callable
+from typing import TypedDict, TypeGuard, cast
 
 from jinja2 import BaseLoader, Environment, TemplateNotFound
 
 from ..utils.l10n import match_lang_code
-
 
 RepoMessagesV1Type = TypedDict(
     "RepoMessagesV1Type",

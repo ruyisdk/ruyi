@@ -1,14 +1,14 @@
 import abc
+from collections.abc import Iterator
 import re
-from typing import Final, Iterator, Literal, Tuple
+from typing import Final, Literal
 
 import semver
 
 from .pkg_manifest import BoundPackageManifest, is_prerelease
 from .protocols import ProvidesPackageManifests
 
-
-AtomKind = Literal["name"] | Literal["expr"] | Literal["slug"]
+AtomKind = Literal["name", "expr", "slug"]
 
 RE_ATOM_EXPR: Final = re.compile(r"^([^:(]+)\((.+)\)$")
 RE_ATOM_NAME: Final = re.compile(r"^[^:()]+$")
@@ -61,7 +61,7 @@ class Atom(abc.ABC):
         raise NotImplementedError
 
 
-def split_category(name: str) -> Tuple[str | None, str]:
+def split_category(name: str) -> tuple[str | None, str]:
     fragments = name.split("/", 1)
     if len(fragments) == 2:
         return (fragments[0], fragments[1])

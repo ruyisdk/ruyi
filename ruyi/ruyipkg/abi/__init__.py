@@ -1,15 +1,13 @@
 """ELF ABI compatibility scanning."""
 
-from __future__ import annotations
-
 from .model import (
+    DEFAULT_MAX_MEMBER_BYTES,
+    DEFAULT_MAX_RAW_ATTR_BYTES,
+    DEFAULT_MAX_SIDECAR_BYTES,
     ABIReport,
     ABIScanError,
     ABISummary,
     AttributeVendorBlob,
-    DEFAULT_MAX_MEMBER_BYTES,
-    DEFAULT_MAX_RAW_ATTR_BYTES,
-    DEFAULT_MAX_SIDECAR_BYTES,
     ElfABIRecord,
     ElfType,
     GnuProperty,
@@ -20,14 +18,14 @@ from .serialize import dump_abi_report_toml, load_abi_report_toml
 from .sources import ABISource
 
 __all__ = [
-    "ABIReport",
-    "ABIScanError",
-    "ABISummary",
-    "ABISource",
-    "AttributeVendorBlob",
     "DEFAULT_MAX_MEMBER_BYTES",
     "DEFAULT_MAX_RAW_ATTR_BYTES",
     "DEFAULT_MAX_SIDECAR_BYTES",
+    "ABIReport",
+    "ABIScanError",
+    "ABISource",
+    "ABISummary",
+    "AttributeVendorBlob",
     "ElfABIRecord",
     "ElfType",
     "GnuProperty",

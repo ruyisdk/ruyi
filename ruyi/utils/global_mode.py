@@ -1,6 +1,7 @@
 import abc
+from collections.abc import Mapping, Sequence
 import os
-from typing import Final, Mapping, Protocol, Sequence, runtime_checkable
+from typing import Final, Protocol, runtime_checkable
 
 import ruyi
 

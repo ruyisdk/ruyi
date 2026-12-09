@@ -1,4 +1,4 @@
-from typing import Mapping
+from collections.abc import Mapping
 
 
 def is_running_in_ci(os_environ: Mapping[str, str]) -> bool:

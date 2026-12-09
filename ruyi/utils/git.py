@@ -1,6 +1,9 @@
 from contextlib import AbstractContextManager
 import pathlib
-from typing import Any, Self
+from typing import TYPE_CHECKING, Self
+
+if TYPE_CHECKING:
+    from types import TracebackType
 
 from pygit2 import GitError, Oid
 from pygit2.callbacks import RemoteCallbacks
@@ -19,11 +22,10 @@ except ModuleNotFoundError:
 # for compatibility with <1.14.0, cannot `from pygit2.enums import MergeAnalysis`
 # see https://github.com/libgit2/pygit2/pull/1251
 from pygit2 import (
-    GIT_MERGE_ANALYSIS_UNBORN,
     GIT_MERGE_ANALYSIS_FASTFORWARD,
+    GIT_MERGE_ANALYSIS_UNBORN,
     GIT_MERGE_ANALYSIS_UP_TO_DATE,
 )
-
 from rich.progress import Progress, TaskID
 from rich.text import Text
 
@@ -55,7 +57,12 @@ class RemoteGitProgressIndicator(
         self.p.__enter__()
         return self
 
-    def __exit__(self, exc_type: Any, exc_value: Any, tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        tb: "TracebackType | None",
+    ) -> None:
         return self.p.__exit__(exc_type, exc_value, tb)
 
     # Compatibility with pygit2 < 1.8.0.

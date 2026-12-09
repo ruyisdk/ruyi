@@ -12,6 +12,7 @@ from ..i18n import _
 from ..log import RuyiLogger
 from ..telemetry.scope import TelemetryScope
 from .atom import Atom
+from .composite_repo import CompositeRepo
 from .distfile import Distfile
 from .host import RuyiHost
 from .host_compat import (
@@ -21,7 +22,6 @@ from .host_compat import (
     format_problem,
 )
 from .pkg_manifest import BoundPackageManifest
-from .composite_repo import CompositeRepo
 from .unpack import ensure_unpack_cmd_for_method
 
 

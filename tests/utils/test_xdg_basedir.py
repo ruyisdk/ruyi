@@ -1,8 +1,7 @@
 import os
 import pathlib
-from unittest import mock
-
 import sys
+from unittest import mock
 
 from ruyi.utils.xdg_basedir import XDGBaseDir, XDGPathEntry
 

@@ -1,4 +1,4 @@
-from ruyi.utils.l10n import lang_code_to_lang_region, LangAndRegion, match_lang_code
+from ruyi.utils.l10n import LangAndRegion, lang_code_to_lang_region, match_lang_code
 
 
 def test_embedded_zh_cn_translations_are_available() -> None:

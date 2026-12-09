@@ -45,11 +45,13 @@ def test_starred_in_call_and_rhs_passes() -> None:
         ("def g():\n    yield from [1]\n", "yield from"),
         ("def g():\n    global x\n", "global"),
         (
-            "def outer():\n"
-            "    x = 1\n"
-            "    def inner():\n"
-            "        nonlocal x\n"
-            "    return inner\n",
+            (
+                "def outer():\n"
+                "    x = 1\n"
+                "    def inner():\n"
+                "        nonlocal x\n"
+                "    return inner\n"
+            ),
             "nonlocal",
         ),
         ("class C:\n    pass\n", "class"),

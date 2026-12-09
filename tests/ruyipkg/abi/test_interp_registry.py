@@ -1,4 +1,4 @@
-from typing import Mapping, Sequence
+from collections.abc import Mapping, Sequence
 
 from ruyi.ruyipkg.abi.interp.base import (
     ArchMetadata,

@@ -5,8 +5,8 @@ from ..i18n import _
 from .cmd import RootCommand
 
 if TYPE_CHECKING:
-    from .completion import ArgumentParser
     from ..config import GlobalConfig
+    from .completion import ArgumentParser
 
 
 class VersionCommand(
@@ -25,6 +25,7 @@ class VersionCommand(
 
 def cli_version(cfg: "GlobalConfig", args: argparse.Namespace) -> int:
     import ruyi
+
     from ..ruyipkg.host import get_native_host
     from ..version import COPYRIGHT_NOTICE, MPL_REDIST_NOTICE, RUYI_SEMVER
 

@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 import datetime
-from typing import Final, Sequence, TypeGuard
+from typing import Final, TypeGuard
 
 from .errors import (
     InvalidConfigKeyError,

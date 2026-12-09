@@ -11,13 +11,12 @@ import io
 import pathlib
 from typing import cast
 
-import pytest
 from pygit2 import Repository
+import pytest
 
 from ruyi.config import GlobalConfig
 from ruyi.log import RuyiConsoleLogger
 from ruyi.ruyipkg.repo import MetadataRepo
-
 from tests.fixtures import MockGlobalModeProvider, MockRepository
 
 

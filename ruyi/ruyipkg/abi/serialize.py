@@ -1,19 +1,18 @@
 """Deterministic canonical TOML serialization of an ABI report."""
 
-from __future__ import annotations
-
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import tomlkit
 from tomlkit import aot, document, inline_table, table
 from tomlkit.items import Table
 
 from .model import (
+    DEFAULT_MAX_SIDECAR_BYTES,
     ABIReport,
     ABIScanError,
     ABISummary,
     AttributeVendorBlob,
-    DEFAULT_MAX_SIDECAR_BYTES,
     ElfABIRecord,
     ElfType,
     GnuProperty,

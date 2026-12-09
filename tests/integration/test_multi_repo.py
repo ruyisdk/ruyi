@@ -11,7 +11,6 @@ import pytest
 
 from tests.fixtures import IntegrationTestHarness
 
-
 SHA_STUB = "0" * 64
 
 

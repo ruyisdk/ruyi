@@ -1,10 +1,11 @@
 import calendar
+from collections.abc import Callable
 import datetime
 import functools
 import json
 import pathlib
 import time
-from typing import Callable, TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, cast
 import uuid
 
 from ..i18n import _, d_
@@ -75,8 +76,8 @@ def set_telemetry_mode(
 ) -> None:
     """Set telemetry mode and consent time (if applicable) in the user preference."""
 
-    from ..config.editor import ConfigEditor
     from ..config import schema
+    from ..config.editor import ConfigEditor
 
     logger = gc.logger
 

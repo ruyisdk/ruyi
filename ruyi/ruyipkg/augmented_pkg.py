@@ -1,9 +1,11 @@
+from collections.abc import Iterable
 import enum
-from typing import Iterable, Self, TypedDict
+from typing import Self, TypedDict
 
 from ..config import GlobalConfig
 from ..i18n import _
 from ..utils.porcelain import PorcelainEntity, PorcelainEntityType
+from .composite_repo import CompositeRepo
 from .distfile import Distfile
 from .host import canonicalize_host_str, get_native_host
 from .host_compat import (
@@ -13,7 +15,6 @@ from .host_compat import (
 )
 from .list_filter import ListFilter
 from .pkg_manifest import BoundPackageManifest, PackageManifestType
-from .composite_repo import CompositeRepo
 
 
 class PkgRemark(enum.StrEnum):

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+from collections.abc import Iterable
 import os
 import pathlib
 import platform
@@ -8,7 +9,7 @@ import subprocess
 import sys
 import time
 import tomllib
-from typing import Iterable, cast
+from typing import cast
 
 from pygit2.repository import Repository
 from rich.console import Console

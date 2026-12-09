@@ -19,11 +19,10 @@ at the module top level so that the CLI startup-flow lint stays happy;
 all subprocess/hashlib/tomllib usage is inside :func:`run_recipe`.
 """
 
-from __future__ import annotations
-
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 import pathlib
-from typing import TYPE_CHECKING, Any, Iterable, Mapping, Sequence
+from typing import TYPE_CHECKING, Any
 
 from ..log import RuyiLogger
 from ..pluginhost.build_api import (
@@ -323,7 +322,7 @@ def _resolve_artifacts(
                         )
                         sidecar = sidecar_path_for(match)
                         write_sidecar(report, sidecar)
-                    except Exception as e:  # noqa: BLE001
+                    except Exception as e:
                         # A sidecar left over from a previous build would now
                         # describe different content, so drop it instead of
                         # letting stale metadata linger next to the artifact.

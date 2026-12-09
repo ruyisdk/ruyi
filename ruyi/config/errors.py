@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from os import PathLike
-from typing import Any, Sequence
+from typing import Any
 
 from ..i18n import _
 

@@ -1,19 +1,18 @@
+from collections.abc import Iterable, Sequence
 import datetime
 from functools import cached_property
 import locale
-import os.path
 from os import PathLike
+import os.path
 import pathlib
 import sys
 from typing import (
+    TYPE_CHECKING,
     Any,
     Final,
-    Iterable,
     NotRequired,
     Self,
-    Sequence,
     TypedDict,
-    TYPE_CHECKING,
 )
 
 if TYPE_CHECKING:
@@ -34,8 +33,7 @@ import babel
 from babel.core import UnknownLocaleError
 
 from ..i18n import _
-from . import errors
-from . import schema
+from . import errors, schema
 
 if sys.platform == "linux":
     PRESET_GLOBAL_CONFIG_LOCATIONS: Final[list[str]] = [
@@ -190,7 +188,7 @@ class GlobalConfig:
 
         self.is_default_repo_active = True
         self.repo_priority = 0
-        self._extra_repo_entries: list["RepoEntry"] = []
+        self._extra_repo_entries: list[RepoEntry] = []
 
     @property
     def logger(self) -> "RuyiLogger":

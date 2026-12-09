@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 import glob
 import os
 import pathlib
@@ -5,7 +6,7 @@ import platform
 import re
 import subprocess
 import sys
-from typing import Final, Mapping, NotRequired, TypedDict
+from typing import Final, NotRequired, TypedDict
 import uuid
 
 from .ci import probe_for_ci
@@ -93,7 +94,11 @@ _MUSL_VERSION_RE: Final = re.compile(rb"(?m)^Version ([0-9.]+)$")
 
 
 def _try_get_musl_ver(ldso_path: str) -> str | None:
-    res = subprocess.run([ldso_path], stderr=subprocess.PIPE)
+    res = subprocess.run(
+        [ldso_path],
+        check=False,
+        stderr=subprocess.PIPE,
+    )
     if m := _MUSL_VERSION_RE.search(res.stderr):
         return m.group(1).decode("ascii", "ignore")
     return None
@@ -235,7 +240,7 @@ def _probe_for_wsl() -> bool:
     for path in ("/proc/sys/kernel/osrelease", "/proc/version"):
         try:
             ver = pathlib.Path(path).read_text(encoding="utf-8")
-        except Exception:
+        except Exception:  # noqa: S112  # no way to reach a logger for logging the error
             continue
         return "Microsoft" in ver or "WSL" in ver
     return False

@@ -4,9 +4,7 @@ Named `pathmatch` (not `pathspec`) to avoid shadowing the third-party
 `pathspec` package it wraps.
 """
 
-from __future__ import annotations
-
-from typing import Sequence
+from collections.abc import Sequence
 
 
 class PathMatcher:

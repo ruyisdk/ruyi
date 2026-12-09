@@ -1,6 +1,6 @@
+from collections.abc import Iterator
 import pathlib
 import struct
-from typing import Iterator
 
 from ruyi.log import RuyiLogger
 from ruyi.ruyipkg.abi import scan_source

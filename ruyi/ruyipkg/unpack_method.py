@@ -29,14 +29,57 @@ class UnpackMethod(enum.StrEnum):
     ZIP = "zip"
     DEB = "deb"
 
+    @property
+    def is_tar(self) -> bool:
+        return self.startswith("tar")
+
+    @property
+    def underlying_stream_format(self) -> "UnpackMethod":
+        S = type(self)
+        match self:
+            case S.RAW | S.TAR | S.TAR_AUTO:
+                return S.RAW
+            case S.GZ | S.TAR_GZ:
+                return S.GZ
+            case S.BZ2 | S.TAR_BZ2:
+                return S.BZ2
+            case S.LZ4 | S.TAR_LZ4:
+                return S.LZ4
+            case S.XZ | S.TAR_XZ:
+                return S.XZ
+            case S.ZST | S.TAR_ZST:
+                return S.ZST
+            case _:
+                # either truly unknown, or not single-stream
+                return S.UNKNOWN
+
 
 class UnrecognizedPackFormatError(Exception):
-    def __init__(self, filename: str) -> None:
+    def __init__(
+        self,
+        *,
+        filename: str | None = None,
+        fmt: UnpackMethod | None = None,
+    ) -> None:
+        if filename is None and fmt is None:
+            raise ValueError("either filename or format must be provided")
         self.filename = filename
+        self.fmt = fmt
 
     def __str__(self) -> str:
-        return _("don't know how to unpack file {filename}").format(
-            filename=self.filename,
+        if self.filename is not None:
+            if self.fmt is not None:
+                return _(
+                    "don't know how to unpack file '{filename}' using format '{fmt}'"
+                ).format(
+                    filename=self.filename,
+                    fmt=self.fmt,
+                )
+            return _("don't know how to unpack file '{filename}'").format(
+                filename=self.filename,
+            )
+        return _("don't know how to unpack format '{fmt}'").format(
+            fmt=self.fmt,
         )
 
 

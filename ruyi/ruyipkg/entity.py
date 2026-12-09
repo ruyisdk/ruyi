@@ -1,4 +1,5 @@
-from typing import Any, Callable, Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
+from typing import Any
 
 import fastjsonschema
 from fastjsonschema.exceptions import JsonSchemaException

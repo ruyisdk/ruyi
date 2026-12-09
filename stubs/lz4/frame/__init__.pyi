@@ -2,26 +2,25 @@ import _compression
 import io
 import os
 import types
-from _typeshed import ReadableBuffer
-from typing import IO, Literal, Protocol, overload
+from typing import IO, Literal, Protocol, Self, overload
 
-from ._frame import (
-    BLOCKSIZE_DEFAULT as BLOCKSIZE_DEFAULT,
-    BLOCKSIZE_MAX64KB as BLOCKSIZE_MAX64KB,
-    BLOCKSIZE_MAX256KB as BLOCKSIZE_MAX256KB,
-    BLOCKSIZE_MAX1MB as BLOCKSIZE_MAX1MB,
-    BLOCKSIZE_MAX4MB as BLOCKSIZE_MAX4MB,
-    compress as compress,
-    compress_begin as compress_begin,
-    compress_chunk as compress_chunk,
-    compress_flush as compress_flush,
-    create_compression_context as create_compression_context,
-    create_decompression_context as create_decompression_context,
-    decompress as decompress,
-    decompress_chunk as decompress_chunk,
-    get_frame_info as get_frame_info,
-    reset_decompression_context as reset_decompression_context,
-)
+from _typeshed import ReadableBuffer
+
+from ._frame import BLOCKSIZE_DEFAULT as BLOCKSIZE_DEFAULT
+from ._frame import BLOCKSIZE_MAX1MB as BLOCKSIZE_MAX1MB
+from ._frame import BLOCKSIZE_MAX4MB as BLOCKSIZE_MAX4MB
+from ._frame import BLOCKSIZE_MAX64KB as BLOCKSIZE_MAX64KB
+from ._frame import BLOCKSIZE_MAX256KB as BLOCKSIZE_MAX256KB
+from ._frame import compress as compress
+from ._frame import compress_begin as compress_begin
+from ._frame import compress_chunk as compress_chunk
+from ._frame import compress_flush as compress_flush
+from ._frame import create_compression_context as create_compression_context
+from ._frame import create_decompression_context as create_decompression_context
+from ._frame import decompress as decompress
+from ._frame import decompress_chunk as decompress_chunk
+from ._frame import get_frame_info as get_frame_info
+from ._frame import reset_decompression_context as reset_decompression_context
 
 class _HasRead(Protocol):
     def read(self, n: int = -1, /) -> bytes: ...
@@ -49,7 +48,7 @@ class LZ4FrameCompressor:
         auto_flush: bool = False,
         return_bytearray: bool = False,
     ) -> None: ...
-    def __enter__(self) -> LZ4FrameCompressor: ...
+    def __enter__(self) -> Self: ...
     def __exit__(
         self,
         exception_type: type[BaseException] | None,
@@ -57,7 +56,7 @@ class LZ4FrameCompressor:
         traceback: types.TracebackType | None,
     ) -> None: ...
     def begin(self, source_size: int = 0) -> bytes | bytearray: ...
-    def compress(self, data: ReadableBuffer) -> bytes | bytearray: ...  # noqa: F811
+    def compress(self, data: ReadableBuffer) -> bytes | bytearray: ...
     def flush(self) -> bytes | bytearray: ...
     def reset(self) -> None: ...
     def has_context(self) -> bool: ...
@@ -69,7 +68,7 @@ class LZ4FrameDecompressor:
     unused_data: bytes | None
 
     def __init__(self, return_bytearray: bool = False) -> None: ...
-    def __enter__(self) -> LZ4FrameDecompressor: ...
+    def __enter__(self) -> Self: ...
     def __exit__(
         self,
         exception_type: type[BaseException] | None,
@@ -77,7 +76,7 @@ class LZ4FrameDecompressor:
         traceback: types.TracebackType | None,
     ) -> None: ...
     def reset(self) -> None: ...
-    def decompress(  # noqa: F811
+    def decompress(
         self, data: ReadableBuffer, max_length: int = -1
     ) -> bytes | bytearray: ...
 

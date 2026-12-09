@@ -76,7 +76,7 @@ exclude = ["**/.gitignore"]
 mypy = "^2"
 pyright = "^1.1.389"
 pytest = ">=6.2.5"
-ruff = "^0.15"
+ruff = "^0.17"
 tomlkit-extras = "^0.2.0"
 typing-extensions = ">=4.4.0"
 
@@ -135,6 +135,24 @@ unsafe_packages = [
 ]
 
 
+[tool.pylint.main]
+fail-under = 10
+ignore-paths = ["tests/ruyi-pytest", "tmp", ".venv"]
+jobs = 0
+py-version = "3.11"
+
+[tool.pylint."messages control"]
+disable = [
+  "import-outside-toplevel",  # necessary for CLI init critical path reduction
+  "wrong-import-position",  # can be interspersed with TYPE_CHECKING-only blocks etc.
+
+  # Don't write docstrings for the sake of docstrings
+  "missing-class-docstring",
+  "missing-function-docstring",
+  "missing-module-docstring",
+]
+
+
 [tool.pyright]
 include = ["ruyi", "scripts", "tests"]
 exclude = ["**/__pycache__", "tests/ruyi-pytest", "tmp"]
@@ -149,5 +167,57 @@ norecursedirs = ["ruyi-pytest"]
 
 [tool.ruff]
 extend-exclude = [
+  # explicitly legacy config format
+  # due to https://github.com/astral-sh/ruff/issues/24305, this cannot be done
+  # via per-file-ignores
+  #
+  # "contrib/poetry-1.x/pyproject.toml": ["RUF200"],
+  "contrib/poetry-1.x",
+  # maintained separately
   "tests/ruyi-pytest",
 ]
+
+[tool.ruff.lint]
+extend-select = [
+  # https://github.com/astral-sh/ruff/issues/27199
+  "E401",
+  "E402",
+  "E701",
+  "E702",
+  "E703",
+  "E711",
+  "E712",
+  "E713",
+  "E714",
+  "E721",
+  "E731",
+  "E741",
+  "E742",
+  "E743",
+  "F403",
+  "F405",
+  "F406",
+  "F722",
+]
+ignore = [
+  "BLE001",  # catch-alls are needed sometimes
+  "FURB166",  # explicit prefix check AND not doing int(base=0) are clearer
+  "RUF015",  # `next(x)` can be less intuitive compared to just `x[0]`
+  "RUF020",  # `NoReturn | T` conveys control flow semantics concisely
+  "S110",  # not feasible to have every `try: ... except: pass/continue` logged
+  "SIM102",  # merging walrus and normal if's can be weird?
+  "SIM103",  # sometimes "if not ...: return False; return True" are the streamlined form
+  "SIM114",  # merging branches with `or` can be less readable
+
+  # ignore some prevalent lints that were silent in ruff < 0.16, for gradual
+  # migration
+  "DTZ001",  # datetime
+  "DTZ005",
+  "SIM117",  # nested with statements
+  "TRY004",  # prefer TypeError for type errors
+  "UP017",  # datetime.UTC
+  "UP040",  # type = instead of TypeAlias (Python 3.12+)
+]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true

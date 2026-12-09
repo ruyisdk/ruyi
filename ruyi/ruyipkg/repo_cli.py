@@ -36,8 +36,8 @@ class RepoListCommand(
 
     @classmethod
     def main(cls, cfg: "GlobalConfig", args: argparse.Namespace) -> int:
-        from .repo import DEFAULT_REPO_ID
         from ..utils.porcelain import PorcelainOutput
+        from .repo import DEFAULT_REPO_ID
 
         entries = cfg.repo_entries
         logger = cfg.logger

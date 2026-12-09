@@ -1,9 +1,7 @@
 """Minimal deterministic 64-bit ELF writer for scanner tests."""
 
-from __future__ import annotations
-
+from collections.abc import Mapping
 import struct
-from typing import Mapping
 
 _EHDR_SIZE = 64
 _SHDR_SIZE = 64

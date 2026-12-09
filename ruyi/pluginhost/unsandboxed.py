@@ -73,17 +73,18 @@ Starlark runtime -- should the project-level policy above ever shift
 
 import ast
 import builtins
+from collections.abc import Callable, MutableMapping
 import inspect
 import os
 import pathlib
 from types import CodeType
-from typing import Callable, Final, MutableMapping, NoReturn, TYPE_CHECKING
+from typing import TYPE_CHECKING, Final, NoReturn
 
 if TYPE_CHECKING:
     from typing_extensions import Buffer
 
 from .api import RuyiHostAPI
-from .ctx import PluginHostContext, BasePluginLoader, PluginLoadMode
+from .ctx import BasePluginLoader, PluginHostContext, PluginLoadMode
 
 
 class UnsandboxedModuleDict(dict[str, object]):
@@ -227,7 +228,7 @@ class UnsandboxedRuyiPluginLoader(BasePluginLoader[UnsandboxedModuleDict]):
             for dst_name, src_name in renamed_values_to_bind.items():
                 _assert_name_is_public(src_name)
                 g[dst_name] = mod[src_name]
-            return None
+            return  # noqa: PLR1711  # this is the end of the helper for readability
 
         code = self.source_to_code(program, resolved_path)
         mod_globals: dict[str, object] = {
@@ -237,7 +238,7 @@ class UnsandboxedRuyiPluginLoader(BasePluginLoader[UnsandboxedModuleDict]):
             "ruyi_plugin_rev": ruyi_host_bridge,
         }
         # pylint: disable-next=exec-used
-        exec(code, mod_globals)
+        exec(code, mod_globals)  # noqa: S102  # intentional, see the module doc for rationale
         return UnsandboxedModuleDict(mod_globals)
 
     # intentionally follows the importlib.abc.InspectLoader protocol, for

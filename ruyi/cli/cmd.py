@@ -1,5 +1,6 @@
 import argparse
-from typing import Callable, IO, Protocol, TYPE_CHECKING
+from collections.abc import Callable
+from typing import IO, TYPE_CHECKING, ClassVar, Protocol
 
 from ..i18n import _
 from . import RUYI_ENTRYPOINT_NAME
@@ -24,7 +25,7 @@ def _wrap_help(x: _PrintHelp) -> "CLIEntrypoint":
 
 
 class BaseCommand:
-    parsers: "list[type[BaseCommand]]" = []
+    parsers: ClassVar[list[type["BaseCommand"]]] = []
 
     cmd: str | None
     _tele_key: str | None
@@ -80,7 +81,6 @@ class BaseCommand:
     @classmethod
     def configure_args(cls, gc: "GlobalConfig", p: "ArgumentParser") -> None:
         """Configure arguments for this parser."""
-        pass
 
     @classmethod
     def main(cls, cfg: "GlobalConfig", args: argparse.Namespace) -> int:
@@ -204,8 +204,8 @@ class RootCommand(
         if sh not in SUPPORTED_SHELLS:
             raise ValueError(f"Unsupported shell: {sh}")
 
-        import sys
         from importlib import resources
+        import sys
 
         script = resources.files("ruyi.resources") / "_ruyi_completion"
         try:

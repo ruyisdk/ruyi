@@ -1,6 +1,7 @@
+from collections.abc import Iterable
 import datetime
 import pathlib
-from typing import Iterable, TYPE_CHECKING
+from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
 try:

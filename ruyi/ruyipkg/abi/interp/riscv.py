@@ -1,10 +1,8 @@
 """RISC-V ABI attribute interpreter."""
 
-from __future__ import annotations
-
+from collections.abc import Mapping, Sequence
 import re
 import struct
-from typing import Mapping, Sequence
 
 from ..model import AttributeVendorBlob, GnuProperty
 from .base import ArchMetadata, register

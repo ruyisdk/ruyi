@@ -5,12 +5,12 @@ import pathlib
 import sys
 
 import ruyi
-from ruyi.i18n import _, ADAPTER
+from ruyi.i18n import ADAPTER, _
 from ruyi.utils.ci import is_running_in_ci
 from ruyi.utils.global_mode import (
-    EnvGlobalModeProvider,
     ENV_FORCE_ALLOW_ROOT,
     TRUTHY_ENV_VAR_VALUES,
+    EnvGlobalModeProvider,
     is_env_var_truthy,
 )
 from ruyi.utils.node_info import probe_for_container_runtime
@@ -87,7 +87,7 @@ def entrypoint() -> None:
 
         del ssl_patch
 
-    from ruyi.utils.nuitka import get_nuitka_self_exe, get_argv0
+    from ruyi.utils.nuitka import get_argv0, get_nuitka_self_exe
 
     # note down our own executable path, for identity-checking in mux, if not
     # we're not already Nuitka-compiled
@@ -101,8 +101,8 @@ def entrypoint() -> None:
         self_exe = str(pathlib.Path(sys.argv[0]).resolve())
     gm.record_self_exe(sys.argv[0], __file__, self_exe)
 
-    from ruyi.config import GlobalConfig
     from ruyi.cli.main import main
+    from ruyi.config import GlobalConfig
     from ruyi.log import RuyiConsoleLogger
 
     logger = RuyiConsoleLogger(gm)

@@ -1,6 +1,6 @@
 import io
 import types
-from typing import BinaryIO
+from typing import BinaryIO, Self
 
 HEADER_BSD: int
 HEADER_GNU: int
@@ -36,7 +36,7 @@ class ArchiveFileData(io.IOBase):
     def tell(self) -> int: ...
     def seek(self, offset: int, whence: int = 0) -> int: ...
     def seekable(self) -> bool: ...
-    def __enter__(self) -> ArchiveFileData: ...
+    def __enter__(self) -> Self: ...
     def __exit__(
         self,
         _exc_type: type[BaseException] | None,
@@ -54,7 +54,7 @@ class Archive:
     file: BinaryIO
     position: int
     reached_eof: bool
-    file_data_class: type[ArchiveFileData] | type[ArchiveFileDataThin]
+    file_data_class: type[ArchiveFileData | ArchiveFileDataThin]
     next_header_offset: int
     gnu_table: dict[int, bytes]
     archived_files: dict[bytes, ArchiveFileData]
@@ -70,7 +70,7 @@ class Archive:
     def namelist(self) -> list[bytes]: ...
     def infolist(self) -> list[ArchiveFileHeader]: ...
     def open(self, name: bytes | ArchiveFileHeader) -> ArchiveFileData: ...
-    def __enter__(self) -> Archive: ...
+    def __enter__(self) -> Self: ...
     def __exit__(
         self,
         _exc_type: type[BaseException] | None,

@@ -5,8 +5,8 @@ from ..i18n import _
 from .cmd import RootCommand
 
 if TYPE_CHECKING:
-    from .completion import ArgumentParser
     from .. import config
+    from .completion import ArgumentParser
 
 
 # Config management commands

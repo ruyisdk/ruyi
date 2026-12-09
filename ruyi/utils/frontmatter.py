@@ -8,8 +8,8 @@
 
 import re
 from typing import Final
-import yaml
 
+import yaml
 
 FRONTMATTER_BOUNDARY_RE: Final = re.compile(r"(?m)^-{3,}\s*$")
 

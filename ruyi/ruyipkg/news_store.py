@@ -1,11 +1,11 @@
 import functools
 import re
-from typing import Any, Final, TypedDict
+from typing import Final, TypedDict
 
 from ..config.news import NewsReadStatusStore
 from ..utils import frontmatter
-from ..utils.porcelain import PorcelainEntity, PorcelainEntityType
 from ..utils.l10n import match_lang_code
+from ..utils.porcelain import PorcelainEntity, PorcelainEntityType
 
 NEWS_FILENAME_RE: Final = re.compile(r"^(\d+-\d{2}-\d{2}-.*?)(\.[0-9A-Za-z_-]+)?\.md$")
 
@@ -16,12 +16,12 @@ class NewsItemNameMetadata:
         self.id = id
         self.lang = lang
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, NewsItemNameMetadata):
             return NotImplemented
         return self.id == other.id
 
-    def __lt__(self, other: Any) -> bool:
+    def __lt__(self, other: object) -> bool:
         if not isinstance(other, NewsItemNameMetadata):
             return NotImplemented
 
@@ -53,7 +53,7 @@ class NewsItemStore:
     def add(self, filename: str, contents: str) -> None:
         md = parse_news_filename(filename)
         if md is None:
-            return None
+            return
 
         post = frontmatter.loads(contents)
 
@@ -114,12 +114,12 @@ class NewsItem:
         self.ordinal = 0
         self.is_read = False
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, NewsItem):
             return NotImplemented
         return self._id == other._id and self.ordinal == other.ordinal
 
-    def __lt__(self, other: Any) -> bool:
+    def __lt__(self, other: object) -> bool:
         if not isinstance(other, NewsItem):
             return NotImplemented
         return self._id < other._id or self.ordinal < other.ordinal

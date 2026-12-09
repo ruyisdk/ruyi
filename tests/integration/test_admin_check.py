@@ -7,7 +7,6 @@ import pytest
 from ruyi.cli.main import main as ruyi_main
 from tests.fixtures import IntegrationTestHarness
 
-
 SHA_STUB = "0" * 64
 
 

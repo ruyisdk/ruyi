@@ -1,16 +1,16 @@
 """Source abstraction yielding ELF-candidate members from dirs or archives."""
 
-from __future__ import annotations
-
 import abc
+from collections.abc import Callable, Iterable, Iterator
 import functools
 import pathlib
-from typing import BinaryIO, Callable, cast, Iterable, Iterator, TYPE_CHECKING
+import tarfile
+from typing import BinaryIO, cast
+import zipfile
 
+from ...utils.ar import ArpyArchiveWrapper
+from ..unpack import open_decompressed
 from ..unpack_method import UnpackMethod, determine_unpack_method
-
-if TYPE_CHECKING:
-    import tarfile
 
 # ``(path, declared_size, read)``. The reader is a lazy view over the member
 # and must be called before requesting the next entry, while the source is
@@ -18,21 +18,9 @@ if TYPE_CHECKING:
 # without ever reading their contents.
 MemberEntry = tuple[str, "int | None", Callable[[], bytes]]
 
-_TAR_METHODS = frozenset(
-    {
-        UnpackMethod.TAR,
-        UnpackMethod.TAR_AUTO,
-        UnpackMethod.TAR_GZ,
-        UnpackMethod.TAR_BZ2,
-        UnpackMethod.TAR_LZ4,
-        UnpackMethod.TAR_XZ,
-        UnpackMethod.TAR_ZST,
-    }
-)
-
 
 def _path_reader(path: pathlib.Path) -> Callable[[], bytes]:
-    return lambda: path.read_bytes()
+    return path.read_bytes
 
 
 def _bytes_reader(data: bytes) -> Callable[[], bytes]:
@@ -66,7 +54,7 @@ class ABISource(abc.ABC):
         return _ArchiveSource(pathlib.Path(path), unpack_method, strip_components)
 
     @staticmethod
-    def from_paths(paths: Iterable[pathlib.Path | str]) -> ABISource:
+    def from_paths(paths: Iterable[pathlib.Path | str]) -> "ABISource":
         return _PathsSource(paths)
 
 
@@ -107,7 +95,7 @@ class _ArchiveSource(ABISource):
             yield normalized, size, reader
 
     def _iter_raw_members(self) -> Iterator[MemberEntry]:
-        if self._method in _TAR_METHODS:
+        if self._method.is_tar:
             yield from self._iter_tar()
         elif self._method == UnpackMethod.ZIP:
             yield from self._iter_zip()
@@ -120,17 +108,13 @@ class _ArchiveSource(ABISource):
             raise ValueError(f"unsupported unpack method for ABI scan: {self._method}")
 
     def _iter_tar(self) -> Iterator[MemberEntry]:
-        import tarfile
-
-        from ..unpack import open_decompressed
-
         if self._method in (UnpackMethod.TAR_ZST, UnpackMethod.TAR_LZ4):
             # zstd/lz4 streams are not seekable, so parse the tar sequentially
             # (``r|``) while keeping the decompressor open for the duration of
             # the iteration. Member contents are pulled lazily by the consumer,
             # so excluded or oversized members are never materialized.
-            with open_decompressed(str(self._path), self._method) as stream:
-                fileobj = cast("BinaryIO", stream)
+            with open_decompressed(self._method, filename=str(self._path)) as stream:
+                fileobj = cast(BinaryIO, stream)
                 with tarfile.open(fileobj=fileobj, mode="r|") as tf:
                     yield from self._iter_tar_members(tf)
         else:
@@ -151,8 +135,6 @@ class _ArchiveSource(ABISource):
             yield member.name, member.size, extracted.read
 
     def _iter_zip(self) -> Iterator[MemberEntry]:
-        import zipfile
-
         with zipfile.ZipFile(self._path) as zf:
             for info in zf.infolist():
                 if info.is_dir():
@@ -162,14 +144,7 @@ class _ArchiveSource(ABISource):
                 yield info.filename, info.file_size, functools.partial(zf.read, info)
 
     def _iter_deb(self) -> Iterator[MemberEntry]:
-        import tarfile
-
-        import arpy
-
-        from ..unpack import _wrap_decompressed
-
-        ar = arpy.Archive(str(self._path))
-        try:
+        with ArpyArchiveWrapper(str(self._path)) as ar:
             for entry in ar:
                 name = entry.header.name
                 if not name.startswith(b"data.tar"):
@@ -179,13 +154,15 @@ class _ArchiveSource(ABISource):
                 # decompression machinery and parse the result as a
                 # sequential tar stream; the ar entry is read lazily.
                 method = determine_unpack_method(name.decode("ascii", "replace"))
-                with _wrap_decompressed(entry, method) as decompressed:
+                if not method.is_tar:
+                    raise ValueError(
+                        f"should never happen: {name!r} parsed as non-tar unpack method {method}"
+                    )
+                with open_decompressed(method, stream=entry) as decompressed:
                     fileobj = cast("BinaryIO", decompressed)
                     with tarfile.open(fileobj=fileobj, mode="r|") as tf:
                         yield from self._iter_tar_members(tf)
                 return
-        finally:
-            ar.close()
 
 
 class _PathsSource(ABISource):

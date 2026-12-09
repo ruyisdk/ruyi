@@ -1,20 +1,21 @@
+from collections.abc import Iterable, Sequence
 import pathlib
-from typing import Iterable, NotRequired, Sequence, TYPE_CHECKING
+from typing import TYPE_CHECKING, NotRequired
 
+from ..utils.porcelain import PorcelainEntity, PorcelainOutput
 from .check import (
+    CHECK_FORMAT,
+    CHECK_PARSE,
+    DEFAULT_CHECKS,
     CheckDiagnostic,
     CheckName,
     CheckSet,
     CheckSeverity,
     CheckUsageError,
-    DEFAULT_CHECKS,
-    CHECK_FORMAT,
-    CHECK_PARSE,
     check_manifest_file,
     check_repo,
 )
 from .list_filter import ListFilter, ListFilterOp, ListFilterOpKind
-from ..utils.porcelain import PorcelainEntity, PorcelainOutput
 
 if TYPE_CHECKING:
     from ..config import GlobalConfig

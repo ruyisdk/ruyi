@@ -6,7 +6,6 @@ import shutil
 import subprocess
 from typing import Any, BinaryIO, NoReturn, Protocol
 
-
 from ..i18n import _
 from ..log import RuyiLogger
 from ..utils import ar, prereqs
@@ -61,23 +60,17 @@ def do_unpack(
             return _do_unpack_zip(logger, filename, dest)
         case UnpackMethod.DEB:
             return _do_unpack_deb(logger, filename, dest)
-        case UnpackMethod.GZ:
-            # bare gzip file
-            return _do_unpack_bare_gz(logger, filename, dest)
-        case UnpackMethod.BZ2:
-            # bare bzip2 file
-            return _do_unpack_bare_bzip2(logger, filename, dest)
-        case UnpackMethod.LZ4:
-            # bare lz4 file
-            return _do_unpack_bare_lz4(logger, filename, dest)
-        case UnpackMethod.XZ:
-            # bare xz file
-            return _do_unpack_bare_xz(logger, filename, dest)
-        case UnpackMethod.ZST:
-            # bare zstd file
-            return _do_unpack_bare_zstd(logger, filename, dest)
+        case (
+            UnpackMethod.GZ
+            | UnpackMethod.BZ2
+            | UnpackMethod.LZ4
+            | UnpackMethod.XZ
+            | UnpackMethod.ZST
+        ):
+            # bare compressed file
+            return _do_unpack_bare_file(logger, dest, unpack_method, filename)
         case _:
-            raise UnrecognizedPackFormatError(filename)
+            raise UnrecognizedPackFormatError(filename=filename)
 
 
 def do_unpack_or_symlink(
@@ -144,22 +137,33 @@ def _do_unpack_tar(
     stream: StreamReader | None = None,
     prefixes_to_unpack: list[str] | None = None,
 ) -> None:
+    if not unpack_method.is_tar:
+        raise ValueError(
+            f"unpack_method must be a tar variant for _do_unpack_tar, got {unpack_method}"
+        )
+
     argv = ["tar", "-x"]
 
+    # only leave file handling to tar for TAR and TAR_AUTO unpack methods, and
+    # handle decompression ourselves for other tar variants.
+    should_handle_stream = stream is not None or unpack_method not in (
+        UnpackMethod.TAR,
+        UnpackMethod.TAR_AUTO,
+    )
     wrapped_stream = None
-    if stream is not None:
-        wrapped_stream = _wrap_decompressed(stream, unpack_method)
-        filename = "-"
-    elif unpack_method not in (UnpackMethod.TAR, UnpackMethod.TAR_AUTO):
-        logger.D(f"decompressing {unpack_method} for tar: {filename}")
-        wrapped_stream = open_decompressed(filename, unpack_method)
-        filename = "-"
+    filename_for_tar = filename
+    stdin_for_tar: int | None = None
+    if should_handle_stream:
+        logger.D(f"going to handle {unpack_method} stream for tar: {filename}")
+        wrapped_stream = open_decompressed(
+            unpack_method,
+            filename=filename,
+            stream=stream,
+        )
+        filename_for_tar = "-"
+        stdin_for_tar = subprocess.PIPE
 
-    stdin: int | None = None
-    if filename == "-":
-        stdin = subprocess.PIPE
-
-    argv.extend(("-f", filename, f"--strip-components={strip_components}"))
+    argv.extend(("-f", filename_for_tar, f"--strip-components={strip_components}"))
     if prefixes_to_unpack:
         if any(p.startswith("-") for p in prefixes_to_unpack):
             raise ValueError(
@@ -167,7 +171,7 @@ def _do_unpack_tar(
             )
         argv.extend(prefixes_to_unpack)
     logger.D(f"about to call tar: argv={argv}")
-    p = subprocess.Popen(argv, cwd=dest, stdin=stdin)
+    p = subprocess.Popen(argv, cwd=dest, stdin=stdin_for_tar)
 
     retcode: int
     if wrapped_stream is None:
@@ -196,54 +200,35 @@ def _do_unpack_tar(
 
 @contextmanager
 def open_decompressed(
-    filename: str,
     unpack_method: UnpackMethod,
+    *,
+    filename: str | None = None,
+    stream: StreamReader | None = None,
 ) -> Generator[StreamReader, None, None]:
-    match unpack_method:
-        case UnpackMethod.TAR_GZ:
-            import gzip
+    """Open a decompressed stream for the given unpack method.
 
-            gzipFile = gzip.GzipFile(filename, "rb")
-            try:
-                yield gzipFile
-            finally:
-                gzipFile.close()
-        case UnpackMethod.TAR_BZ2:
-            import bz2
+    At least one of ``filename`` or ``stream`` must be provided.
+    If both are provided, ``stream`` takes precedence.
 
-            bz2File = bz2.BZ2File(filename, "rb")
-            try:
-                yield bz2File
-            finally:
-                bz2File.close()
-        case UnpackMethod.TAR_XZ:
-            import lzma
+    Args:
+        unpack_method: The method used to decompress the stream.
+        filename: The name of the file to open, if any.
+        stream: The stream to wrap, if any. Takes precedence over ``filename`` if both are provided.
 
-            lzmaFile = lzma.LZMAFile(filename, "rb")
-            try:
-                yield lzmaFile
-            finally:
-                lzmaFile.close()
-        case UnpackMethod.TAR_ZST:
-            import zstandard
+    Yields:
+        A decompressed stream reader.
+    """
 
-            zstFile = zstandard.ZstdDecompressor().stream_reader(open(filename, "rb"))
-            try:
-                yield zstFile
-            finally:
-                zstFile.close()  # type: ignore[no-untyped-call]  # this is weird
-        case UnpackMethod.TAR_LZ4:
-            import lz4.frame
+    if stream is None:
+        if filename is None:
+            raise ValueError("either filename or stream must be provided")
+        with open(filename, "rb") as f:
+            with _wrap_decompressed(f, unpack_method) as s:
+                yield s
+        return
 
-            lz4File = lz4.frame.LZ4FrameFile(filename, "rb")
-            try:
-                yield lz4File
-            finally:
-                lz4File.close()
-        case _:
-            raise ValueError(
-                f"do_unpack_tar cannot handle non-tar unpack method {unpack_method}"
-            )
+    with _wrap_decompressed(stream, unpack_method) as s:
+        yield s
 
 
 @contextmanager
@@ -251,10 +236,10 @@ def _wrap_decompressed(
     stream: StreamReader,
     unpack_method: UnpackMethod,
 ) -> Generator[StreamReader, None, None]:
-    match unpack_method:
-        case UnpackMethod.TAR | UnpackMethod.TAR_AUTO:
+    match unpack_method.underlying_stream_format:
+        case UnpackMethod.RAW:
             yield stream
-        case UnpackMethod.TAR_GZ:
+        case UnpackMethod.GZ:
             import gzip
 
             gzipFile = gzip.GzipFile(fileobj=stream, mode="rb")
@@ -262,7 +247,7 @@ def _wrap_decompressed(
                 yield gzipFile
             finally:
                 gzipFile.close()
-        case UnpackMethod.TAR_BZ2:
+        case UnpackMethod.BZ2:
             import bz2
 
             bz2File = bz2.BZ2File(stream, "rb")
@@ -270,20 +255,17 @@ def _wrap_decompressed(
                 yield bz2File
             finally:
                 bz2File.close()
-        case UnpackMethod.TAR_XZ:
+        case UnpackMethod.XZ:
             import lzma
 
-            lzmaFile = lzma.LZMAFile(stream, "rb")  # type: ignore[arg-type]  # in fact only read() is used
-            try:
+            with lzma.LZMAFile(stream, "rb") as lzmaFile:  # type: ignore[arg-type]  # in fact only read() is used
                 yield lzmaFile
-            finally:
-                lzmaFile.close()
-        case UnpackMethod.TAR_ZST:
+        case UnpackMethod.ZST:
             import zstandard
 
             with zstandard.ZstdDecompressor().stream_reader(stream) as zstFile:  # type: ignore[arg-type]  # in fact only read() is used
                 yield zstFile
-        case UnpackMethod.TAR_LZ4:
+        case UnpackMethod.LZ4:
             import lz4.frame
 
             lz4File = lz4.frame.LZ4FrameFile(stream)
@@ -292,9 +274,7 @@ def _wrap_decompressed(
             finally:
                 lz4File.close()
         case _:
-            raise ValueError(
-                f"do_unpack_tar cannot handle non-tar unpack method {unpack_method}"
-            )
+            raise UnrecognizedPackFormatError(fmt=unpack_method)
 
 
 def _do_unpack_zip(
@@ -316,90 +296,30 @@ def _do_unpack_zip(
         )
 
 
-def _do_unpack_bare_gz(
+def _do_unpack_bare_file(
     logger: RuyiLogger,
-    filename: str,
     destdir: str | os.PathLike[Any] | None,
+    unpack_method: UnpackMethod,
+    filename: str,
 ) -> None:
     dest_filename = os.path.splitext(os.path.basename(filename))[0]
 
     if destdir is not None:
         os.chdir(destdir)
 
-    import gzip
+    bufsize = 0  # means "use default" for shutil.copyfileobj
+    if unpack_method == UnpackMethod.ZST:
+        import zstandard
 
-    logger.D(f"decompressing gzip: {filename}")
-    with gzip.open(filename, "rb") as src, open(dest_filename, "wb") as out:
-        shutil.copyfileobj(src, out)
+        # replicate ZstdDecompressor.copy_stream()'s choice of buffer size
+        bufsize = zstandard.DECOMPRESSION_RECOMMENDED_OUTPUT_SIZE
 
-
-def _do_unpack_bare_bzip2(
-    logger: RuyiLogger,
-    filename: str,
-    destdir: str | os.PathLike[Any] | None,
-) -> None:
-    dest_filename = os.path.splitext(os.path.basename(filename))[0]
-
-    if destdir is not None:
-        os.chdir(destdir)
-
-    import bz2
-
-    logger.D(f"decompressing bzip2: {filename}")
-    with bz2.open(filename, "rb") as src, open(dest_filename, "wb") as out:
-        shutil.copyfileobj(src, out)
-
-
-def _do_unpack_bare_lz4(
-    logger: RuyiLogger,
-    filename: str,
-    destdir: str | os.PathLike[Any] | None,
-) -> None:
-    dest_filename = os.path.splitext(os.path.basename(filename))[0]
-
-    if destdir is not None:
-        os.chdir(destdir)
-
-    import lz4.frame
-
-    logger.D(f"decompressing lz4: {filename}")
-    with lz4.frame.open(filename, "rb") as src, open(dest_filename, "wb") as out:
-        shutil.copyfileobj(src, out)
-
-
-def _do_unpack_bare_xz(
-    logger: RuyiLogger,
-    filename: str,
-    destdir: str | os.PathLike[Any] | None,
-) -> None:
-    dest_filename = os.path.splitext(os.path.basename(filename))[0]
-
-    if destdir is not None:
-        os.chdir(destdir)
-
-    import lzma
-
-    logger.D(f"decompressing xz: {filename}")
-    with lzma.open(filename, "rb") as src, open(dest_filename, "wb") as out:
-        shutil.copyfileobj(src, out)
-
-
-def _do_unpack_bare_zstd(
-    logger: RuyiLogger,
-    filename: str,
-    destdir: str | os.PathLike[Any] | None,
-) -> None:
-    dest_filename = os.path.splitext(os.path.basename(filename))[0]
-
-    if destdir is not None:
-        os.chdir(destdir)
-
-    import zstandard
-
-    logger.D(f"decompressing zstd: {filename}")
-    dctx = zstandard.ZstdDecompressor()
-    with open(filename, "rb") as src, open(dest_filename, "wb") as out:
-        dctx.copy_stream(src, out)
+    logger.D(f"decompressing {unpack_method}: {filename}")
+    with (
+        open_decompressed(unpack_method, filename=filename) as src,
+        open(dest_filename, "wb") as out,
+    ):
+        shutil.copyfileobj(src, out, length=bufsize)
 
 
 def _do_unpack_deb(

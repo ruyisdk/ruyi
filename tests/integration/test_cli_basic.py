@@ -2,19 +2,21 @@ import io
 import json
 import pathlib
 import sys
-from tests.fixtures import IntegrationTestHarness
 
 import pytest
 
 from ruyi.cli.main import (
     is_called_as_ruyi,
     is_version_query,
-    main as ruyi_main,
     should_prompt_for_renaming,
+)
+from ruyi.cli.main import (
+    main as ruyi_main,
 )
 from ruyi.log import RuyiConsoleLogger
 from ruyi.ruyipkg.distfile import Distfile
 from ruyi.ruyipkg.host import get_native_host
+from tests.fixtures import IntegrationTestHarness
 
 SHA_STUB = "0" * 64
 

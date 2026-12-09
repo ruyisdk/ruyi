@@ -6,6 +6,13 @@ from tomlkit import comment, document, nl, string, table, ws
 from tomlkit.items import AoT, Array, InlineTable, Table, Trivia
 from tomlkit.toml_document import TOMLDocument
 
+from ..utils.toml import (
+    extract_footer_comments,
+    extract_header_comments,
+    inline_table_with_spaces,
+    sorted_table,
+    str_array,
+)
 from .pkg_manifest import (
     ArtifactMetadataDeclType,
     BinaryDeclType,
@@ -24,13 +31,6 @@ from .pkg_manifest import (
     ToolchainDeclType,
     VendorDataDeclType,
     VendorDeclType,
-)
-from ..utils.toml import (
-    extract_footer_comments,
-    extract_header_comments,
-    inline_table_with_spaces,
-    sorted_table,
-    str_array,
 )
 
 RE_INDENT_FIX: Final = re.compile(r"(?m)^    ([\"'{\[])")

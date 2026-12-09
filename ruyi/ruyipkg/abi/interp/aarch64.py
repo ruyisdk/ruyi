@@ -1,8 +1,7 @@
 """AArch64 ABI attribute interpreter."""
 
-from __future__ import annotations
-
-from typing import Literal, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Literal
 
 from ..model import AttributeVendorBlob, GnuProperty
 from .base import ArchMetadata, register

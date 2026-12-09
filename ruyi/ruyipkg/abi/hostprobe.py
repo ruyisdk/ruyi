@@ -6,11 +6,9 @@ duration of one probe and never persisted to disk, so users may freely update
 their systems without anything our side becoming stale.
 """
 
-from __future__ import annotations
-
-import pathlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+import pathlib
 
 from ...log import RuyiLogger
 from ..host import get_native_host
@@ -98,7 +96,7 @@ class HostABIProber:
                     ABISource.from_paths(provider_paths),
                     logger=self._logger,
                 )
-            except Exception as exc:  # noqa: BLE001 - degrade, never raise
+            except Exception as exc:
                 if self._logger is not None:
                     self._logger.D(f"provider library ABI scan failed: {exc}")
                 providers = None
@@ -111,7 +109,7 @@ class HostABIProber:
                 continue
             try:
                 attrs[str(m)] = interp.host_attrs()
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 if self._logger is not None:
                     self._logger.D(
                         f"host attribute probe for e_machine {m} failed: {exc}"
