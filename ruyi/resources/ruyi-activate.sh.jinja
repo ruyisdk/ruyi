@@ -1,0 +1,6 @@
+{% from "ruyi-activate-common.sh" import activate_body -%}
+# This file must be sourced from a POSIX shell: `. bin/ruyi-activate.sh`
+# you cannot run it directly
+
+
+{{ activate_body("ruyi-activate.sh", "ruyi_deactivate", RUYI_VENV, RUYI_VENV_NAME) }}
