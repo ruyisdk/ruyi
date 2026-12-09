@@ -17,10 +17,14 @@ esac
     # invalidate the PATH cache
     hash -r 2>/dev/null
 
-    if ! [ -z "${_RUYI_OLD_PS1+_}" ] ; then
-        PS1="$_RUYI_OLD_PS1"
-        export PS1
-        unset _RUYI_OLD_PS1
+    if ! [ -z "${_RUYI_OLD_PS1_SET+_}" ] ; then
+        if [ -n "$_RUYI_OLD_PS1_SET" ] ; then
+            PS1="$_RUYI_OLD_PS1"
+            export PS1
+        else
+            unset PS1
+        fi
+        unset _RUYI_OLD_PS1 _RUYI_OLD_PS1_SET
     fi
 
     unset RUYI_VENV
@@ -57,7 +61,11 @@ export RUYI_VENV_PROMPT
 
 if [ -z "${RUYI_VENV_DISABLE_PROMPT-}" ] ; then
     _RUYI_OLD_PS1="${PS1-}"
-    PS1="«Ruyi ${RUYI_VENV_PROMPT}» ${PS1-}"
+    _RUYI_OLD_PS1_SET="${PS1+_}"
+    # Keep ${RUYI_VENV_PROMPT} literal here so the name is only expanded when the
+    # shell draws the prompt. The result of that expansion is not re-scanned, so
+    # a crafted name containing e.g. $(...) cannot run as a command.
+    PS1="«Ruyi \${RUYI_VENV_PROMPT}» ${PS1-}"
     export PS1
 fi
 {%- endmacro %}
