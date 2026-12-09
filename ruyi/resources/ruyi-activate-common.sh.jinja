@@ -1,4 +1,4 @@
-{% macro activate_body(script_name, deactivate_fn, RUYI_VENV, RUYI_VENV_NAME) -%}
+{% macro activate_body(script_name, deactivate_fn, RUYI_VENV, RUYI_VENV_NAME, alias_fn="") -%}
 case ${0##*/} in
     {{ script_name }})
         echo "You must source this script: \$ source $0" >&2
@@ -27,10 +27,14 @@ esac
     unset RUYI_VENV_PROMPT
     if [ ! "${1-}" = "nondestructive" ] ; then
     # Self destruct!
-        unset -f {{ deactivate_fn }}
+        unset -f {{ deactivate_fn }}{% if alias_fn %} {{ alias_fn }}{% endif %}
     fi
 }
 
+{% if alias_fn -%}
+{{ alias_fn }} () { {{ deactivate_fn }} "$@"; }
+
+{% endif -%}
 # unset irrelevant variables
 {{ deactivate_fn }} nondestructive
 

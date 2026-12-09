@@ -27,8 +27,12 @@ function ruyi-deactivate -d "Exit ruyi virtual environment and return to normal 
 
     if test "$argv[1]" != "nondestructive"
         # Self-destruct!
-        functions -e ruyi-deactivate
+        functions -e ruyi-deactivate ruyi_deactivate
     end
+end
+
+function ruyi_deactivate -d "Exit ruyi virtual environment and return to normal shell environment" -w ruyi-deactivate
+    ruyi-deactivate $argv
 end
 
 # unset irrelevant variables
