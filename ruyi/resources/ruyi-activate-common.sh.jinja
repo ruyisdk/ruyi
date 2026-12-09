@@ -8,7 +8,7 @@ esac
 {{ deactivate_fn }} () {
     # reset old environment variables
     # ! [ -z ${VAR+_} ] returns true if VAR is declared at all
-    if ! [ -z "${_RUYI_OLD_PATH:+_}" ] ; then
+    if ! [ -z "${_RUYI_OLD_PATH+_}" ] ; then
         PATH="$_RUYI_OLD_PATH"
         export PATH
         unset _RUYI_OLD_PATH
@@ -46,7 +46,7 @@ RUYI_VENV={{ RUYI_VENV | sh }}
 export RUYI_VENV
 
 _RUYI_OLD_PATH="$PATH"
-PATH="$RUYI_VENV/bin:$PATH"
+PATH="$RUYI_VENV/bin${PATH:+:$PATH}"
 export PATH
 
 # invalidate the PATH cache
