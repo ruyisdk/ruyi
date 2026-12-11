@@ -1,10 +1,13 @@
 from contextlib import AbstractContextManager
+import pathlib
+import sys
 import tomllib
 from types import TracebackType
 
 import pytest
 
 from ruyi.log import RuyiLogger
+from ruyi.pluginhost.api import RuyiHostAPI
 from ruyi.pluginhost.ctx import PluginHostContext
 from ruyi.ruyipkg.msg import RepoMessageStore
 
@@ -22,6 +25,27 @@ def test_api_has_feature(
         nonexistent = phctx.get_from_plugin("has_feature", "check_nonexistent_feature")
         assert nonexistent is not None
         assert not ev.eval_function(nonexistent)
+
+
+def test_api_call_subprocess_argv_capture(
+    tmp_path: pathlib.Path,
+    ruyi_logger: RuyiLogger,
+    capfd: pytest.CaptureFixture[str],
+) -> None:
+    phctx = PluginHostContext.new(ruyi_logger, tmp_path)
+    api = RuyiHostAPI(phctx, tmp_path / "mod.star", tmp_path, False)
+    argv = [
+        sys.executable,
+        "-c",
+        "import sys\nprint('stdout', flush=True)\nprint('stderr', file=sys.stderr)\nsys.exit(7)",
+    ]
+    assert api.call_subprocess_argv(argv) == 7
+    assert capfd.readouterr() == ("stdout\n", "stderr\n")
+    assert api.call_subprocess_argv(argv, capture_output=True) == (
+        7,
+        "stdout\nstderr\n",
+    )
+    assert capfd.readouterr() == ("", "")
 
 
 def test_api_feature_i18n_v1_dynamic_exposure(

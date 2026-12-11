@@ -98,14 +98,15 @@ class PluginHostContext(Generic[ModuleTy_co, EvalTy_co], metaclass=abc.ABCMeta):
         self._msg_store_factory = message_store_factory
         self._recipe_project_root = recipe_project_root
 
-        capabilities: set[str] = {"call-subprocess-v1"}
+        capabilities: set[str] = set()
         if self.has_i18n_capability():
             # Expose the i18n-v1 feature only if the host context is properly
             # configured for it
             capabilities.add("i18n-v1")
         if recipe_project_root is not None:
             capabilities.add("build-recipe-v1")
-            capabilities.discard("call-subprocess-v1")
+        else:
+            capabilities.update(("call-subprocess-v1", "call-subprocess-capture-v1"))
         self._capabilities: frozenset[str] = frozenset(capabilities)
 
         # Scheduled builds, populated by RUYI.build.schedule_build during
