@@ -888,6 +888,12 @@ class VenvMaker:
         )
 
         self.render_and_write(
+            bindir / "ruyi-activate.sh",
+            "ruyi-activate.sh",
+            template_data,
+        )
+
+        self.render_and_write(
             bindir / "ruyi-activate.fish",
             "ruyi-activate.fish",
             template_data,
