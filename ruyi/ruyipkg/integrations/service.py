@@ -1,7 +1,7 @@
 """Integration hook execution and snapshot construction."""
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import pathlib
 from typing import TYPE_CHECKING, cast
@@ -724,3 +724,47 @@ class IntegrationService:
                     f"expected {entry.hash}, got {digest}"
                 )
         store.save_snapshot(snapshot)
+
+    def resync_package(
+        self,
+        pm: "BoundPackageManifest",
+        install_root: str | pathlib.Path,
+        host: str,
+    ) -> None:
+        host_str = str(host)
+        if not is_integration_eligible_host(host_str):
+            return
+        install_root_path = pathlib.Path(install_root)
+        info = self._config.ruyipkg_global_state.get_installation(
+            pm.repo_id,
+            pm.category,
+            pm.name,
+            pm.ver,
+            host_str,
+        )
+        if info is None:
+            raise FileNotFoundError(
+                f"package {pm.category}/{pm.name} {pm.ver} is not installed"
+            )
+        if not install_root_path.is_dir():
+            raise FileNotFoundError(
+                f"installed package root does not exist: {install_root_path}"
+            )
+
+        store = self.state_store
+        snapshot_id = snapshot_id_for_installation(info)
+        try:
+            snapshot = store.load_snapshot(snapshot_id)
+        except (OSError, ValueError):
+            snapshot = None
+
+        if snapshot is None and pm.integration_hooks:
+            snapshot = replace(
+                self.build_snapshot(pm, install_root_path, host_str),
+                snapshot_id=snapshot_id,
+                repo_id=info.repo_id,
+            )
+            self.publish_snapshot(snapshot)
+
+        desired = self.desired_managed_files(host_str)
+        sync_managed_files(desired, store, {}, self._dirs.data_home)

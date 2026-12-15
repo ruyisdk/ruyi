@@ -6,11 +6,16 @@ import pathlib
 import pytest
 
 from ruyi.cli.self_cli import SelfUninstallCommand
+from ruyi.ruyipkg.atom import Atom
 from ruyi.ruyipkg.distfile import Distfile
 from ruyi.ruyipkg.host import get_native_host
 from ruyi.ruyipkg.integrations.model import IntegrationSnapshot
-from ruyi.ruyipkg.integrations.service import snapshot_id_for_installation
+from ruyi.ruyipkg.integrations.service import (
+    IntegrationService,
+    snapshot_id_for_installation,
+)
 from ruyi.ruyipkg.integrations.state import IntegrationStateStore
+from ruyi.ruyipkg.pkg_manifest import BoundPackageManifest
 from ruyi.ruyipkg.state import (
     PackageInstallationInfo,
     RuyipkgGlobalStateStore,
@@ -422,6 +427,25 @@ def generate_integration_v1(ctx):
     assert not destination.exists()
 
 
+def test_resync_non_native_host_is_a_noop(
+    ruyi_cli_runner: IntegrationTestHarness,
+) -> None:
+    native_host = str(get_native_host())
+    other_host = "linux/riscv64" if native_host != "linux/riscv64" else "linux/aarch64"
+    _write_plugin(ruyi_cli_runner, PLUGIN_SOURCE)
+    _add_package(ruyi_cli_runner, host=other_host)
+    pm, service = _bound_package(ruyi_cli_runner)
+    install_root = (
+        pathlib.Path(ruyi_cli_runner._env["XDG_DATA_HOME"]) / "ruyi" / "missing"
+    )
+
+    service.resync_package(pm, str(install_root), other_host)
+
+    assert not install_root.exists()
+    assert _integration_store(ruyi_cli_runner).load_published_files() == {}
+    assert list(_integration_store(ruyi_cli_runner).snapshots_dir.glob("*.json")) == []
+
+
 def test_fetch_only_skips_integration_phase(
     ruyi_cli_runner: IntegrationTestHarness,
     monkeypatch: pytest.MonkeyPatch,
@@ -568,6 +592,164 @@ def _run_self_uninstall_purge(
         argparse.Namespace(purge=True, consent=True),
     )
     return code, ctx.stderr.getvalue()
+
+
+def _bound_package(
+    runner: IntegrationTestHarness,
+    atom_str: str = "dev-tools/demo",
+) -> tuple[BoundPackageManifest, IntegrationService]:
+    ctx = runner.make_command_context("install", atom_str)
+    atom = Atom.parse(atom_str)
+    pm = atom.match_in_repo(ctx.gc.repo, ctx.gc.include_prereleases)
+    assert pm is not None
+    return pm, IntegrationService(ctx.gc, ctx.gc.repo)
+
+
+def _resync(
+    runner: IntegrationTestHarness,
+    pm: BoundPackageManifest,
+    install_root: pathlib.Path,
+    host: str,
+) -> None:
+    ctx = runner.make_command_context("install", "dev-tools/demo")
+    service = IntegrationService(ctx.gc, ctx.gc.repo)
+    service.resync_package(pm, str(install_root), host)
+
+
+def _resync_phase(
+    runner: IntegrationTestHarness,
+    pm: BoundPackageManifest,
+    install_root: pathlib.Path,
+    host: str,
+) -> tuple[int, str]:
+    from ruyi.ruyipkg.install import _resync_integration_phase
+
+    ctx = runner.make_command_context("install", "dev-tools/demo")
+    code = _resync_integration_phase(
+        ctx.gc,
+        ctx.gc.repo,
+        pm,
+        str(install_root),
+        host,
+    )
+    return code, ctx.stderr.getvalue()
+
+
+def _installs_state_text(runner: IntegrationTestHarness) -> str:
+    return (_state_root(runner) / "installs.json").read_text(encoding="utf-8")
+
+
+def test_resync_after_failed_publication_syncs_retained_snapshot(
+    ruyi_cli_runner: IntegrationTestHarness,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_plugin(ruyi_cli_runner, PLUGIN_SOURCE)
+    _add_package(ruyi_cli_runner)
+    _patch_unpack(monkeypatch, {"share/demo.txt": "hello integration"})
+
+    destination = _data_home(ruyi_cli_runner) / "applications" / "demo.desktop"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text("user file\n", encoding="utf-8")
+
+    install = ruyi_cli_runner("install", "dev-tools/demo")
+    assert install.exit_code != 0
+    info = _installation(ruyi_cli_runner)
+    install_root = pathlib.Path(info.install_path)
+    snapshot = _snapshot(ruyi_cli_runner, info)
+    assert snapshot is not None
+    installs_before = _installs_state_text(ruyi_cli_runner)
+    root_before = {p.relative_to(install_root) for p in install_root.rglob("*")}
+    pm, _ = _bound_package(ruyi_cli_runner)
+
+    code, stderr = _resync_phase(ruyi_cli_runner, pm, install_root, info.host)
+    assert code != 0
+    assert "conflict" in stderr
+    assert destination.read_text(encoding="utf-8") == "user file\n"
+    assert _snapshot(ruyi_cli_runner, info) == snapshot
+
+    # Make a rerun of the hook fail: resync must reuse the retained snapshot.
+    _write_plugin(
+        ruyi_cli_runner,
+        """\
+def generate_integration_v1(ctx):
+    fail("must not rerun hooks")
+""",
+    )
+    destination.unlink()
+
+    _resync(ruyi_cli_runner, pm, install_root, info.host)
+
+    assert destination.read_text(encoding="utf-8") == "hello integration"
+    assert _snapshot(ruyi_cli_runner, info) == snapshot
+    store = _integration_store(ruyi_cli_runner)
+    assert str(destination.resolve()) in store.load_published_files()
+    assert _installs_state_text(ruyi_cli_runner) == installs_before
+    assert {p.relative_to(install_root) for p in install_root.rglob("*")} == root_before
+
+
+def test_resync_after_failed_rendering_reruns_hooks_and_creates_snapshot(
+    ruyi_cli_runner: IntegrationTestHarness,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_plugin(
+        ruyi_cli_runner,
+        """\
+def generate_integration_v1(ctx):
+    fail("render boom")
+""",
+    )
+    _add_package(ruyi_cli_runner)
+    _patch_unpack(monkeypatch, {"share/demo.txt": "hello integration"})
+
+    install = ruyi_cli_runner("install", "dev-tools/demo")
+    assert install.exit_code != 0
+    info = _installation(ruyi_cli_runner)
+    install_root = pathlib.Path(info.install_path)
+    assert _snapshot(ruyi_cli_runner, info) is None
+    installs_before = _installs_state_text(ruyi_cli_runner)
+    root_before = {p.relative_to(install_root) for p in install_root.rglob("*")}
+
+    _write_plugin(ruyi_cli_runner, PLUGIN_SOURCE)
+    pm, _ = _bound_package(ruyi_cli_runner)
+    _resync(ruyi_cli_runner, pm, install_root, info.host)
+
+    destination = _data_home(ruyi_cli_runner) / "applications" / "demo.desktop"
+    assert destination.read_text(encoding="utf-8") == "hello integration"
+    snapshot = _snapshot(ruyi_cli_runner, info)
+    assert snapshot is not None
+    store = _integration_store(ruyi_cli_runner)
+    assert store.load_blob(snapshot.files[0].hash) == b"hello integration"
+    assert str(destination.resolve()) in store.load_published_files()
+    assert _installs_state_text(ruyi_cli_runner) == installs_before
+    assert {p.relative_to(install_root) for p in install_root.rglob("*")} == root_before
+
+
+def test_resync_missing_installed_package_reports_error(
+    ruyi_cli_runner: IntegrationTestHarness,
+) -> None:
+    _write_plugin(ruyi_cli_runner, PLUGIN_SOURCE)
+    _add_package(ruyi_cli_runner)
+    install_root = pathlib.Path(ruyi_cli_runner._env["XDG_DATA_HOME"]) / "ruyi" / "demo"
+    rgs = RuyipkgGlobalStateStore(_state_root(ruyi_cli_runner))
+    installs_before = rgs.list_installed_packages()
+
+    pm, service = _bound_package(ruyi_cli_runner)
+    with pytest.raises(FileNotFoundError) as exc_info:
+        service.resync_package(pm, str(install_root), str(get_native_host()))
+    assert "not installed" in str(exc_info.value)
+
+    code, stderr = _resync_phase(
+        ruyi_cli_runner,
+        pm,
+        install_root,
+        str(get_native_host()),
+    )
+    assert code != 0
+    assert "not installed" in stderr
+    assert not install_root.exists()
+    assert rgs.list_installed_packages() == installs_before
+    assert _integration_store(ruyi_cli_runner).load_published_files() == {}
+    assert list(_integration_store(ruyi_cli_runner).snapshots_dir.glob("*.json")) == []
 
 
 def test_self_uninstall_purge_conflict_leaves_state_intact(

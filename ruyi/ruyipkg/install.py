@@ -347,6 +347,36 @@ def _run_integration_phase(
     return 0
 
 
+def _resync_integration_phase(
+    config: GlobalConfig,
+    mr: CompositeRepo,
+    pm: BoundPackageManifest,
+    install_root: str,
+    host: str,
+) -> int:
+    if not is_integration_eligible_host(host):
+        return 0
+
+    logger = config.logger
+    try:
+        service = IntegrationService(config, mr)
+        service.resync_package(pm, install_root, host)
+    except Exception as exc:
+        logger.F(
+            _("integration resync for package [green]{pkg}[/] failed: {err}").format(
+                pkg=pm.name_for_installation,
+                err=str(exc),
+            )
+        )
+        logger.I(
+            _(
+                "the package remains installed; run [yellow]ruyi install --resync-integrations[/] to retry integration setup"
+            )
+        )
+        return 1
+    return 0
+
+
 def _do_install_binary_pkg(
     config: GlobalConfig,
     mr: CompositeRepo,
