@@ -21,6 +21,12 @@ from .host_compat import (
     PackageHostCompat,
     format_problem,
 )
+from .integrations.service import (
+    IntegrationService,
+    is_integration_eligible_host,
+    snapshot_id_for_package,
+)
+from .integrations.state import IntegrationStateStore
 from .pkg_manifest import BoundPackageManifest
 from .unpack import ensure_unpack_cmd_for_method
 
@@ -299,6 +305,39 @@ def do_install_atoms(
     return 0
 
 
+def _run_integration_phase(
+    config: GlobalConfig,
+    mr: CompositeRepo,
+    pm: BoundPackageManifest,
+    install_root: str,
+    host: str,
+) -> int:
+    if not is_integration_eligible_host(host):
+        return 0
+
+    logger = config.logger
+    try:
+        service = IntegrationService(config, mr)
+        if pm.integration_hooks:
+            snapshot = service.build_snapshot(pm, install_root, host)
+            service.publish_snapshot(snapshot)
+        service.sync_desired_files(host)
+    except Exception as exc:
+        logger.F(
+            _("integration setup for package [green]{pkg}[/] failed: {err}").format(
+                pkg=pm.name_for_installation,
+                err=str(exc),
+            )
+        )
+        logger.I(
+            _(
+                "the package remains installed; run [yellow]ruyi install --resync-integrations[/] to retry integration setup"
+            )
+        )
+        return 1
+    return 0
+
+
 def _do_install_binary_pkg(
     config: GlobalConfig,
     mr: CompositeRepo,
@@ -375,6 +414,18 @@ def _do_install_binary_pkg(
             host=str(canonicalized_host),
             install_path=install_root,
         )
+        if reinstall:
+            IntegrationStateStore(
+                pathlib.Path(config.ruyipkg_state_root)
+            ).delete_snapshot(
+                snapshot_id_for_package(
+                    pm.repo_id,
+                    pm.category,
+                    pm.name,
+                    pm.ver,
+                    str(canonicalized_host),
+                )
+            )
 
     repo_tag = f" [dim]\\[{pm.repo_id}][/]" if len(config.repo_entries) > 1 else ""
     logger.I(
@@ -386,6 +437,16 @@ def _do_install_binary_pkg(
             install_root=install_root,
         )
     )
+    if not fetch_only:
+        ret = _run_integration_phase(
+            config,
+            mr,
+            pm,
+            install_root,
+            str(canonicalized_host),
+        )
+        if ret != 0:
+            return ret
     return 0
 
 
@@ -511,6 +572,18 @@ def _do_install_blob_pkg(
             host="",  # Empty for blob packages
             install_path=install_root,
         )
+        if reinstall:
+            IntegrationStateStore(
+                pathlib.Path(config.ruyipkg_state_root)
+            ).delete_snapshot(
+                snapshot_id_for_package(
+                    pm.repo_id,
+                    pm.category,
+                    pm.name,
+                    pm.ver,
+                    "",
+                )
+            )
 
     logger.I(
         _("package [green]{pkg}[/] installed to [yellow]{install_root}[/]").format(
@@ -518,6 +591,10 @@ def _do_install_blob_pkg(
             install_root=install_root,
         )
     )
+    if not fetch_only:
+        ret = _run_integration_phase(config, mr, pm, install_root, "")
+        if ret != 0:
+            return ret
     return 0
 
 
