@@ -224,6 +224,53 @@ def _warn_host_compat(
         logger.I(format_problem(problem))
 
 
+def _do_resync_integrations_atoms(
+    config: GlobalConfig,
+    mr: CompositeRepo,
+    atom_strs: set[str],
+    canonicalized_host: str | RuyiHost,
+) -> int:
+    logger = config.logger
+    bis = BoundInstallationStateStore(config.ruyipkg_global_state, mr)
+    for a_str in atom_strs:
+        a = Atom.parse(a_str)
+        pm = a.match_in_repo(bis, config.include_prereleases)
+        if pm is None:
+            logger.F(
+                _("atom [yellow]{atom}[/] is non-existent or not installed").format(
+                    atom=a_str,
+                )
+            )
+            return 1
+
+        host = str(canonicalized_host) if pm.binary_metadata is not None else ""
+        info = config.ruyipkg_global_state.get_installation(
+            pm.repo_id,
+            pm.category,
+            pm.name,
+            pm.ver,
+            host,
+        )
+        if info is None:
+            logger.F(
+                _("atom [yellow]{atom}[/] is non-existent or not installed").format(
+                    atom=a_str,
+                )
+            )
+            return 1
+
+        ret = _resync_integration_phase(
+            config,
+            mr,
+            pm,
+            info.install_path,
+            info.host,
+        )
+        if ret != 0:
+            return ret
+    return 0
+
+
 def do_install_atoms(
     config: GlobalConfig,
     mr: CompositeRepo,
@@ -232,10 +279,19 @@ def do_install_atoms(
     canonicalized_host: str | RuyiHost,
     fetch_only: bool,
     reinstall: bool,
+    resync_integrations: bool = False,
     allow_probing_host: bool = True,
 ) -> int:
     logger = config.logger
     logger.D(f"about to install for host {canonicalized_host}: {atom_strs}")
+
+    if resync_integrations:
+        return _do_resync_integrations_atoms(
+            config,
+            mr,
+            atom_strs,
+            canonicalized_host,
+        )
 
     checker = HostCompatChecker(logger=logger) if allow_probing_host else None
 
