@@ -234,16 +234,12 @@ def _parse_published_files(raw: object) -> dict[str, PublishedFile]:
         )
     if raw["schema_version"] != SCHEMA_VERSION:
         raise ValueError(
-            "unsupported published files schema version: "
-            f"{raw['schema_version']!r}"
+            f"unsupported published files schema version: {raw['schema_version']!r}"
         )
     files_data = raw["files"]
     if not isinstance(files_data, dict):
         raise ValueError("field 'files' must be an object")
-    return {
-        path: _parse_published_file(entry)
-        for path, entry in files_data.items()
-    }
+    return {path: _parse_published_file(entry) for path, entry in files_data.items()}
 
 
 class IntegrationStateStore:
