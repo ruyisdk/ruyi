@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ruyi 0.53.0-alpha.20260828\n"
 "Report-Msgid-Bugs-To: https://github.com/ruyisdk/ruyi/issues\n"
-"POT-Creation-Date: 2026-12-15 17:15+0800\n"
+"POT-Creation-Date: 2026-12-15 17:24+0800\n"
 "PO-Revision-Date: 2026-09-16 13:00+0800\n"
 "Last-Translator: WANG Xuerui <wangxuerui@iscas.ac.cn>\n"
 "Language: zh_Hans_CN\n"
@@ -1627,8 +1627,8 @@ msgstr "无法处理软件包 [green]{pkg}[/]：软件包既是二进制又是�
 msgid "package [green]{pkg}[/] declares no distfile for host {host}"
 msgstr "软件包 [green]{pkg}[/] 未为主机 {host} 声明分发文件"
 
-#: ruyi/ruyipkg/install.py:172 ruyi/ruyipkg/install.py:586
-#: ruyi/ruyipkg/install.py:729
+#: ruyi/ruyipkg/install.py:172 ruyi/ruyipkg/install.py:590
+#: ruyi/ruyipkg/install.py:733
 #, python-brace-format
 msgid "extracting [green]{distfile}[/] for package [green]{pkg}[/]"
 msgstr "正在为软件包 [green]{pkg}[/] 解压缩 [green]{distfile}[/]"
@@ -1648,129 +1648,130 @@ msgid "package [green]{pkg}[/] may not be compatible with this host"
 msgstr "软件包 [green]{pkg}[/] 可能与本机不兼容"
 
 #: ruyi/ruyipkg/install.py:240 ruyi/ruyipkg/install.py:256
-#: ruyi/ruyipkg/install.py:897
+#: ruyi/ruyipkg/install.py:901
 #, python-brace-format
 msgid "atom [yellow]{atom}[/] is non-existent or not installed"
 msgstr "atom [yellow]{atom}[/] 不存在或未安装"
 
-#: ruyi/ruyipkg/install.py:364 ruyi/ruyipkg/install.py:957
+#: ruyi/ruyipkg/install.py:364 ruyi/ruyipkg/install.py:961
 #, python-brace-format
 msgid "don't know how to handle non-binary package [green]{pkg}[/]"
 msgstr "不知道如何处理非二进制软件包 [green]{pkg}[/]"
 
-#: ruyi/ruyipkg/install.py:392
+#: ruyi/ruyipkg/install.py:396
 #, python-brace-format
 msgid "integration setup for package [green]{pkg}[/] failed: {err}"
 msgstr "为软件包 [green]{pkg}[/] 准备系统集成失败：{err}"
 
-#: ruyi/ruyipkg/install.py:399 ruyi/ruyipkg/install.py:429
-msgid "the package remains installed; run [yellow]ruyi install --resync-integrations[/] to retry integration setup"
-msgstr "软件包仍然处于已安装状态；运行 [yellow]ruyi install --resync-integrations[/] 重新准备系统集成"
+#: ruyi/ruyipkg/install.py:403 ruyi/ruyipkg/install.py:433
+#, python-brace-format
+msgid "the package remains installed; run [yellow]ruyi install --resync-integrations {atom}[/] to retry integration setup"
+msgstr "软件包仍然处于已安装状态；运行 [yellow]ruyi install --resync-integrations {atom}[/] 重新准备系统集成"
 
-#: ruyi/ruyipkg/install.py:422
+#: ruyi/ruyipkg/install.py:426
 #, python-brace-format
 msgid "integration resync for package [green]{pkg}[/] failed: {err}"
 msgstr "为软件包 [green]{pkg}[/] 重新同步系统集成失败：{err}"
 
-#: ruyi/ruyipkg/install.py:467 ruyi/ruyipkg/install.py:626
+#: ruyi/ruyipkg/install.py:471 ruyi/ruyipkg/install.py:630
 #, python-brace-format
 msgid "skipping already installed package [green]{pkg}[/]"
 msgstr "跳过已安装的软件包 [green]{pkg}[/]"
 
-#: ruyi/ruyipkg/install.py:475 ruyi/ruyipkg/install.py:634
+#: ruyi/ruyipkg/install.py:479 ruyi/ruyipkg/install.py:638
 #, python-brace-format
 msgid "package [green]{pkg}[/] seems already installed; purging and re-installing due to [yellow]--reinstall[/]"
 msgstr "软件包 [green]{pkg}[/] 似乎已安装；由于传入了 [yellow]--reinstall[/]，将移除并重新安装它"
 
-#: ruyi/ruyipkg/install.py:528
+#: ruyi/ruyipkg/install.py:532
 #, python-brace-format
 msgid "package [green]{pkg}[/]{repo_tag} installed to [yellow]{install_root}[/]"
 msgstr "软件包 [green]{pkg}[/]{repo_tag} 已安装到 [yellow]{install_root}[/]"
 
-#: ruyi/ruyipkg/install.py:566
+#: ruyi/ruyipkg/install.py:570
 #, python-brace-format
 msgid "package [green]{pkg}[/] declares no binary for host {host}"
 msgstr "软件包 [green]{pkg}[/] 未为主机 {host} 声明二进制文件"
 
-#: ruyi/ruyipkg/install.py:581 ruyi/ruyipkg/install.py:724
+#: ruyi/ruyipkg/install.py:585 ruyi/ruyipkg/install.py:728
 msgid "skipping installation because [yellow]--fetch-only[/] is given"
 msgstr "由于传入了 [yellow]--fetch-only[/]，跳过安装"
 
-#: ruyi/ruyipkg/install.py:684
+#: ruyi/ruyipkg/install.py:688
 #, python-brace-format
 msgid "package [green]{pkg}[/] installed to [yellow]{install_root}[/]"
 msgstr "软件包 [green]{pkg}[/] 已安装到 [yellow]{install_root}[/]"
 
-#: ruyi/ruyipkg/install.py:712
+#: ruyi/ruyipkg/install.py:716
 #, python-brace-format
 msgid "package [green]{pkg}[/] declares no blob distfile"
 msgstr "软件包 [green]{pkg}[/] 未声明 blob 分发文件"
 
-#: ruyi/ruyipkg/install.py:768
+#: ruyi/ruyipkg/install.py:772
 #, python-brace-format
 msgid "cannot uninstall package [green]{pkg}[/]: integration managed file conflict: {err}"
 msgstr "无法卸载软件包 [green]{pkg}[/]：由系统集成管理的文件中存在冲突：{err}"
 
-#: ruyi/ruyipkg/install.py:775
+#: ruyi/ruyipkg/install.py:779
 #, python-brace-format
 msgid "failed to prepare integration removal for package [green]{pkg}[/]: {err}"
 msgstr "为软件包 [green]{pkg}[/] 准备移除系统集成失败：{err}"
 
-#: ruyi/ruyipkg/install.py:851
+#: ruyi/ruyipkg/install.py:855
 #, python-brace-format
 msgid "failed to remove integrations for package [green]{pkg}[/]: {err}"
 msgstr "为软件包 [green]{pkg}[/] 移除系统集成失败：{err}"
 
-#: ruyi/ruyipkg/install.py:866
+#: ruyi/ruyipkg/install.py:870
 #, python-brace-format
 msgid "failed to remove integration managed files: {err}"
 msgstr "移除由系统集成管理的文件失败：{err}"
 
-#: ruyi/ruyipkg/install.py:905
+#: ruyi/ruyipkg/install.py:909
 msgid "no packages to uninstall"
 msgstr "没有要卸载的软件包"
 
-#: ruyi/ruyipkg/install.py:908
+#: ruyi/ruyipkg/install.py:912
 msgid "the following packages will be uninstalled:"
 msgstr "以下软件包将被卸载："
 
-#: ruyi/ruyipkg/install.py:912
+#: ruyi/ruyipkg/install.py:916
 #, python-brace-format
 msgid "  - [green]{category}/{name}[/] ({version})"
 msgstr "  - [green]{category}/{name}[/]（{version}）"
 
-#: ruyi/device/provision.py:178 ruyi/ruyipkg/install.py:920
+#: ruyi/device/provision.py:178 ruyi/ruyipkg/install.py:924
 msgid "Proceed?"
 msgstr "继续吗？"
 
-#: ruyi/ruyipkg/install.py:921
+#: ruyi/ruyipkg/install.py:925
 msgid "uninstallation aborted"
 msgstr "卸载已中止"
 
-#: ruyi/ruyipkg/install.py:991 ruyi/ruyipkg/install.py:1061
+#: ruyi/ruyipkg/install.py:995 ruyi/ruyipkg/install.py:1065
 #, python-brace-format
 msgid "skipping not-installed package [green]{pkg}[/]"
 msgstr "跳过未安装的软件包 [green]{pkg}[/]"
 
-#: ruyi/ruyipkg/install.py:1001 ruyi/ruyipkg/install.py:1071
+#: ruyi/ruyipkg/install.py:1005 ruyi/ruyipkg/install.py:1075
 #, python-brace-format
 msgid "package [green]{pkg}[/] is not tracked as installed, but its directory [yellow]{install_root}[/] exists."
 msgstr "软件包 [green]{pkg}[/] 未被记录为已安装，但其目录 [yellow]{install_root}[/] 存在。"
 
-#: ruyi/ruyipkg/install.py:1004 ruyi/ruyipkg/install.py:1074
+#: ruyi/ruyipkg/install.py:1008 ruyi/ruyipkg/install.py:1078
 msgid "Please remove it manually if you are sure it's safe to do so."
 msgstr "如果您确定这样做是安全的，请手动移除它。"
 
-#: ruyi/ruyipkg/install.py:1007 ruyi/ruyipkg/install.py:1077
+#: ruyi/ruyipkg/install.py:1011 ruyi/ruyipkg/install.py:1081
 msgid "If you believe this is a bug, please file an issue at [yellow]https://github.com/ruyisdk/ruyi/issues[/]."
 msgstr "如果您认为这是一个 bug，请在 [yellow]https://github.com/ruyisdk/ruyi/issues[/] 提交工单。"
 
-#: ruyi/ruyipkg/install.py:1012 ruyi/ruyipkg/install.py:1082
+#: ruyi/ruyipkg/install.py:1016 ruyi/ruyipkg/install.py:1086
 #, python-brace-format
 msgid "uninstalling package [green]{pkg}[/]"
 msgstr "正在卸载软件包 [green]{pkg}[/]"
 
-#: ruyi/ruyipkg/install.py:1033 ruyi/ruyipkg/install.py:1099
+#: ruyi/ruyipkg/install.py:1037 ruyi/ruyipkg/install.py:1103
 #, python-brace-format
 msgid "package [green]{pkg}[/] uninstalled"
 msgstr "软件包 [green]{pkg}[/] 已被卸载"

@@ -370,6 +370,10 @@ def do_install_atoms(
     return 0
 
 
+def _resync_atom_arg(pm: BoundPackageManifest) -> str:
+    return f"'{pm.category}/{pm.name}(=={pm.ver})'"
+
+
 def _run_integration_phase(
     config: GlobalConfig,
     mr: CompositeRepo,
@@ -396,8 +400,8 @@ def _run_integration_phase(
         )
         logger.I(
             _(
-                "the package remains installed; run [yellow]ruyi install --resync-integrations[/] to retry integration setup"
-            )
+                "the package remains installed; run [yellow]ruyi install --resync-integrations {atom}[/] to retry integration setup"
+            ).format(atom=_resync_atom_arg(pm))
         )
         return 1
     return 0
@@ -426,8 +430,8 @@ def _resync_integration_phase(
         )
         logger.I(
             _(
-                "the package remains installed; run [yellow]ruyi install --resync-integrations[/] to retry integration setup"
-            )
+                "the package remains installed; run [yellow]ruyi install --resync-integrations {atom}[/] to retry integration setup"
+            ).format(atom=_resync_atom_arg(pm))
         )
         return 1
     return 0

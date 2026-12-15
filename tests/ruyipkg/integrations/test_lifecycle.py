@@ -231,7 +231,9 @@ def generate_integration_v1(ctx):
 
     assert result.exit_code != 0
     assert "boom" in result.stderr
-    assert "resync-integrations" in result.stderr
+    assert (
+        "ruyi install --resync-integrations 'dev-tools/demo(==1.0.0)'" in result.stderr
+    )
     info = _installation(ruyi_cli_runner)
     install_root = pathlib.Path(info.install_path)
     assert (install_root / "share" / "demo.txt").is_file()
@@ -797,7 +799,9 @@ def generate_integration_v1(ctx):
 
     assert blocked.exit_code != 0
     assert "conflict" in blocked.stderr
-    assert "resync-integrations" in blocked.stderr
+    assert (
+        "ruyi install --resync-integrations 'dev-tools/demo(==1.0.0)'" in blocked.stderr
+    )
     assert destination.read_text(encoding="utf-8") == "user file\n"
     snapshot = _snapshot(ruyi_cli_runner, info)
     assert snapshot is not None
