@@ -12,6 +12,7 @@ from rich.console import Console, RenderableType
 from ..cli import user_input
 from ..log import RuyiLogger
 from ..version import RUYI_SEMVER
+from .jinja2_api import RuyiPluginJinja2API
 from .paths import resolve_ruyi_load_path
 
 if TYPE_CHECKING:
@@ -111,6 +112,15 @@ class RuyiHostAPI:
     @cached_property
     def i18n(self) -> "RuyiPluginI18nAPI":
         return RuyiPluginI18nAPI(self._phctx)
+
+    #########################################################################
+
+    # Exported methods for the `jinja2-v1` feature
+    @cached_property
+    def jinja2(self) -> RuyiPluginJinja2API:
+        if "jinja2-v1" not in self._phctx.capabilities:
+            raise RuntimeError("RUYI.jinja2 is not available in this plugin context")
+        return RuyiPluginJinja2API()
 
     #########################################################################
 
