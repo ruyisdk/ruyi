@@ -314,6 +314,7 @@ included_sysroot = "riscv64-plct-linux-gnu/sysroot"
         - `fastboot-v1`：按照 `partition_map` 的定义，以 `sudo fastboot` 方式刷写目标设备。
         - `fastboot-v1(lpi4a-uboot)`：以 LicheePi 4A 文档推荐的方式，按照 `partition_map`
           中 `uboot` 分区的定义刷写目标设备。
+* `integrations` 可选择性地声明软件包的系统集成钩子；具体格式与行为见系统集成文档。
 
 同时请注意，目前 `ruyi` 的参考实现存在如下的特殊情况：
 
@@ -336,6 +337,10 @@ packages/<category>/<name>/_abi/<distfile-name>.abi.toml
 sidecar 只应描述预期在宿主上执行的 ELF。交叉工具链等包含目标侧 ELF 的产物，必须在生成
 sidecar 时通过 recipe 的 `exclude`（必要时配合 `strip_components`）排除目标目录；否则
 严格的 `e_machine` 判定会把目标侧 ELF 当作与宿主不兼容。
+
+#### `_integrations/`
+
+软件包目录可以选择性地包含 `_integrations/` 挎斗目录树，以存放软件包的系统集成使用的资源；具体布局与查找规则见系统集成文档。
 
 ### `news`
 
@@ -373,6 +378,7 @@ if-installed: 'toolchain/plct(<1.0.0)'
 * 形如 `ruyi-cmd-foo-bar` 的插件，可以 `ruyi admin run-plugin-cmd foo-bar` 的方式被调用。
 * 形如 `ruyi-device-provision-strategy-foo` 的插件，可供设备安装器调用。
     * 特别地，`ruyi-device-provision-strategy-std` 是设备安装器的“标准库”。
+* 形如 `ruyi-integration-<kind>` 的插件，提供名称为 `<kind>` 的系统集成类别；具体接口与行为见系统集成文档。
 * 形如 `ruyi-profile-quux` 的插件，为 `ruyi venv` 等工具提供 `quux` 架构的 profile 功能支持。
 
 关于各类插件的具体写作方法，请参考官方软件源中的现有插件源码。
