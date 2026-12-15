@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 import os
 import pathlib
 import shutil
@@ -7,10 +8,11 @@ from typing import Any
 from ruyi.ruyipkg.state import BoundInstallationStateStore
 
 from ..cli.user_input import ask_for_yesno_confirmation
-from ..config import GlobalConfig
+from ..config import DEFAULT_APP_NAME, GlobalConfig
 from ..i18n import _
 from ..log import RuyiLogger
 from ..telemetry.scope import TelemetryScope
+from ..utils.xdg_basedir import XDGBaseDir
 from .atom import Atom
 from .composite_repo import CompositeRepo
 from .distfile import Distfile
@@ -21,12 +23,19 @@ from .host_compat import (
     PackageHostCompat,
     format_problem,
 )
+from .integrations.model import InstallationIdentity
 from .integrations.service import (
     IntegrationService,
+    desired_managed_files,
     is_integration_eligible_host,
     snapshot_id_for_package,
 )
 from .integrations.state import IntegrationStateStore
+from .integrations.sync import (
+    IntegrationConflictError,
+    preflight_managed_files,
+    sync_managed_files,
+)
 from .pkg_manifest import BoundPackageManifest
 from .unpack import ensure_unpack_cmd_for_method
 
@@ -641,6 +650,145 @@ def _do_install_blob_pkg_to(
     return 0
 
 
+def _remove_integrations_for_uninstall(
+    config: GlobalConfig,
+    pm: BoundPackageManifest,
+    host: str,
+) -> int:
+    if not is_integration_eligible_host(host):
+        return 0
+
+    logger = config.logger
+    pkg_name = pm.name_for_installation
+    store = IntegrationStateStore(pathlib.Path(config.ruyipkg_state_root))
+    data_home = XDGBaseDir(DEFAULT_APP_NAME).data_home
+    try:
+        desired = desired_managed_files(
+            config,
+            store,
+            host,
+            exclude=InstallationIdentity(
+                category=pm.category,
+                name=pm.name,
+                version=pm.ver,
+                host=host,
+            ),
+            data_home=data_home,
+        )
+        preflight_managed_files(desired, store, {}, data_home)
+    except IntegrationConflictError as exc:
+        logger.F(
+            _(
+                "cannot uninstall package [green]{pkg}[/]: integration managed file conflict: {err}"
+            ).format(pkg=pkg_name, err=str(exc))
+        )
+        return 1
+    except Exception as exc:
+        logger.F(
+            _(
+                "failed to prepare integration removal for package [green]{pkg}[/]: {err}"
+            ).format(pkg=pkg_name, err=str(exc))
+        )
+        return 1
+
+    snapshot_id = snapshot_id_for_package(
+        pm.repo_id,
+        pm.category,
+        pm.name,
+        pm.ver,
+        host,
+    )
+    try:
+        snapshot = store.load_snapshot(snapshot_id)
+    except (OSError, ValueError):
+        snapshot = None
+    snapshot_blobs: dict[str, bytes] = {}
+    if snapshot is not None:
+        for entry in snapshot.files:
+            if entry.representation != "file":
+                continue
+            try:
+                snapshot_blobs[entry.hash] = store.load_blob(entry.hash)
+            except (OSError, ValueError):
+                pass
+
+    rgs = config.ruyipkg_global_state
+    existing_info = rgs.get_installation(
+        pm.repo_id,
+        pm.category,
+        pm.name,
+        pm.ver,
+        host,
+    )
+    rgs.remove_installation(
+        pm.repo_id,
+        pm.category,
+        pm.name,
+        pm.ver,
+        host,
+    )
+    store.delete_snapshot(snapshot_id)
+    try:
+        sync_managed_files(desired, store, {}, data_home)
+    except Exception as exc:
+        for content in snapshot_blobs.values():
+            try:
+                store.save_blob(content)
+            except Exception:
+                pass
+        if snapshot is not None:
+            try:
+                store.save_snapshot(snapshot)
+            except Exception:
+                pass
+        try:
+            rgs.record_installation(
+                repo_id=pm.repo_id,
+                category=pm.category,
+                name=pm.name,
+                version=pm.ver,
+                host=host,
+                install_path=(
+                    existing_info.install_path
+                    if existing_info is not None
+                    else (
+                        config.global_blob_install_root(pkg_name)
+                        if pm.blob_metadata is not None
+                        else config.global_binary_install_root(host, pkg_name)
+                    )
+                ),
+            )
+        except Exception:
+            pass
+        logger.F(
+            _(
+                "failed to remove integrations for package [green]{pkg}[/]: {err}"
+            ).format(pkg=pkg_name, err=str(exc))
+        )
+        return 1
+    return 0
+
+
+def remove_all_integrations(config: GlobalConfig) -> int:
+    logger = config.logger
+    store = IntegrationStateStore(pathlib.Path(config.ruyipkg_state_root))
+    data_home = XDGBaseDir(DEFAULT_APP_NAME).data_home
+    try:
+        sync_managed_files({}, store, {}, data_home)
+    except Exception as exc:
+        logger.F(
+            _("failed to remove integration managed files: {err}").format(err=str(exc))
+        )
+        return 1
+    return 0
+
+
+@dataclass(frozen=True)
+class _UninstallTarget:
+    atom: str
+    manifest: BoundPackageManifest
+
+
 def do_uninstall_atoms(
     config: GlobalConfig,
     mr: CompositeRepo,
@@ -654,7 +802,7 @@ def do_uninstall_atoms(
 
     bis = BoundInstallationStateStore(config.ruyipkg_global_state, mr)
 
-    pms_to_uninstall: list[tuple[str, BoundPackageManifest]] = []
+    targets: list[_UninstallTarget] = []
     for a_str in atom_strs:
         a = Atom.parse(a_str)
         pm = a.match_in_repo(bis, config.include_prereleases)
@@ -665,14 +813,15 @@ def do_uninstall_atoms(
                 )
             )
             return 1
-        pms_to_uninstall.append((a_str, pm))
+        targets.append(_UninstallTarget(atom=a_str, manifest=pm))
 
-    if not pms_to_uninstall:
+    if not targets:
         logger.I(_("no packages to uninstall"))
         return 0
 
     logger.I(_("the following packages will be uninstalled:"))
-    for _unused, pm in pms_to_uninstall:
+    for target in targets:
+        pm = target.manifest
         logger.I(
             _("  - [green]{category}/{name}[/] ({version})").format(
                 category=pm.category,
@@ -686,7 +835,9 @@ def do_uninstall_atoms(
             logger.I(_("uninstallation aborted"))
             return 0
 
-    for a_str, pm in pms_to_uninstall:
+    for target in targets:
+        a_str = target.atom
+        pm = target.manifest
         pkg_name = pm.name_for_installation
 
         config.telemetry.record(
@@ -773,6 +924,14 @@ def _do_uninstall_binary_pkg(
         return 1
 
     logger.I(_("uninstalling package [green]{pkg}[/]").format(pkg=pkg_name))
+    ret = _remove_integrations_for_uninstall(
+        config,
+        pm,
+        str(canonicalized_host),
+    )
+    if ret != 0:
+        return ret
+
     if is_installed:
         rgs.remove_installation(
             pm.repo_id,
@@ -835,6 +994,10 @@ def _do_uninstall_blob_pkg(
         return 1
 
     logger.I(_("uninstalling package [green]{pkg}[/]").format(pkg=pkg_name))
+    ret = _remove_integrations_for_uninstall(config, pm, "")
+    if ret != 0:
+        return ret
+
     if is_installed:
         rgs.remove_installation(
             pm.repo_id,

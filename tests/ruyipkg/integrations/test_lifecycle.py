@@ -1,9 +1,11 @@
 """Lifecycle tests for publishing package integrations during install."""
 
+import argparse
 import pathlib
 
 import pytest
 
+from ruyi.cli.self_cli import SelfUninstallCommand
 from ruyi.ruyipkg.distfile import Distfile
 from ruyi.ruyipkg.host import get_native_host
 from ruyi.ruyipkg.integrations.model import IntegrationSnapshot
@@ -13,6 +15,7 @@ from ruyi.ruyipkg.state import (
     PackageInstallationInfo,
     RuyipkgGlobalStateStore,
 )
+from ruyi.utils.global_mode import EnvGlobalModeProvider
 from tests.fixtures import IntegrationTestHarness
 
 PLUGIN_SOURCE = """\
@@ -445,6 +448,168 @@ def generate_integration_v1(ctx):
     assert not destination.exists()
 
 
+def test_uninstall_removes_published_files_and_integration_state(
+    ruyi_cli_runner: IntegrationTestHarness,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_plugin(ruyi_cli_runner, PLUGIN_SOURCE)
+    _add_package(ruyi_cli_runner)
+    _patch_unpack(monkeypatch, {"share/demo.txt": "hello integration"})
+
+    install = ruyi_cli_runner("install", "dev-tools/demo")
+    assert install.exit_code == 0, install.stderr
+    info = _installation(ruyi_cli_runner)
+    install_root = pathlib.Path(info.install_path)
+    destination = _data_home(ruyi_cli_runner) / "applications" / "demo.desktop"
+    snapshot = _snapshot(ruyi_cli_runner, info)
+    assert snapshot is not None
+    store = _integration_store(ruyi_cli_runner)
+    assert store.load_blob(snapshot.files[0].hash) == b"hello integration"
+
+    uninstall = ruyi_cli_runner("uninstall", "-y", "dev-tools/demo")
+
+    assert uninstall.exit_code == 0, uninstall.stderr
+    assert not destination.exists()
+    assert not install_root.exists()
+    assert not (store.snapshots_dir / f"{snapshot.snapshot_id}.json").is_file()
+    assert not (store.blobs_dir / snapshot.files[0].hash).is_file()
+    assert store.load_published_files() == {}
+    rgs = RuyipkgGlobalStateStore(_state_root(ruyi_cli_runner))
+    assert rgs.list_installed_packages() == []
+
+
+def test_uninstall_republishes_fallback_version(
+    ruyi_cli_runner: IntegrationTestHarness,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_plugin(ruyi_cli_runner, PLUGIN_SOURCE)
+    _add_package(ruyi_cli_runner, version="1.0.0")
+    files = {"share/demo.txt": "version one"}
+    _patch_unpack(monkeypatch, files)
+    first = ruyi_cli_runner("install", "dev-tools/demo")
+    assert first.exit_code == 0, first.stderr
+
+    _add_package(ruyi_cli_runner, version="2.0.0")
+    files["share/demo.txt"] = "version two"
+    second = ruyi_cli_runner("install", "dev-tools/demo")
+    assert second.exit_code == 0, second.stderr
+    destination = _data_home(ruyi_cli_runner) / "applications" / "demo.desktop"
+    assert destination.read_text(encoding="utf-8") == "version two"
+
+    uninstall = ruyi_cli_runner("uninstall", "-y", "dev-tools/demo")
+
+    assert uninstall.exit_code == 0, uninstall.stderr
+    assert destination.read_text(encoding="utf-8") == "version one"
+    info = _installation(ruyi_cli_runner)
+    assert info.version == "1.0.0"
+    snapshot = _snapshot(ruyi_cli_runner, info)
+    assert snapshot is not None
+    store = _integration_store(ruyi_cli_runner)
+    assert store.load_blob(snapshot.files[0].hash) == b"version one"
+    assert str(destination.resolve()) in store.load_published_files()
+    data_root = pathlib.Path(ruyi_cli_runner._env["XDG_DATA_HOME"]) / "ruyi"
+    assert not list(data_root.glob("**/demo-2.0.0"))
+    rgs = RuyipkgGlobalStateStore(_state_root(ruyi_cli_runner))
+    assert [info.version for info in rgs.list_installed_packages()] == ["1.0.0"]
+
+
+def test_uninstall_conflict_leaves_package_and_state_intact(
+    ruyi_cli_runner: IntegrationTestHarness,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_plugin(ruyi_cli_runner, PLUGIN_SOURCE)
+    _add_package(ruyi_cli_runner)
+    _patch_unpack(monkeypatch, {"share/demo.txt": "hello integration"})
+    install = ruyi_cli_runner("install", "dev-tools/demo")
+    assert install.exit_code == 0, install.stderr
+
+    info = _installation(ruyi_cli_runner)
+    install_root = pathlib.Path(info.install_path)
+    destination = _data_home(ruyi_cli_runner) / "applications" / "demo.desktop"
+    destination.write_text("user edited\n", encoding="utf-8")
+    snapshot = _snapshot(ruyi_cli_runner, info)
+    assert snapshot is not None
+    store = _integration_store(ruyi_cli_runner)
+    published_before = store.load_published_files()
+
+    uninstall = ruyi_cli_runner("uninstall", "-y", "dev-tools/demo")
+
+    assert uninstall.exit_code != 0
+    assert "conflict" in uninstall.stderr
+    assert "changed" in uninstall.stderr
+    assert destination.read_text(encoding="utf-8") == "user edited\n"
+    assert install_root.is_dir()
+    assert _installation(ruyi_cli_runner) == info
+    assert (store.snapshots_dir / f"{snapshot.snapshot_id}.json").is_file()
+    assert store.load_published_files() == published_before
+    assert store.load_blob(snapshot.files[0].hash) == b"hello integration"
+
+
+def _run_self_uninstall_purge(
+    runner: IntegrationTestHarness,
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[int, str]:
+    fake_exe = pathlib.Path(runner._env["HOME"]) / "ruyi"
+    fake_exe.write_text("binary", encoding="utf-8")
+    ctx = runner.make_command_context("self", "uninstall", "--purge", "-y")
+    ctx.gc.is_installation_externally_managed = False
+    ctx.gm.record_self_exe("ruyi", __file__, str(fake_exe))
+
+    def _is_packaged(self: EnvGlobalModeProvider) -> bool:
+        return True
+
+    monkeypatch.setattr(
+        EnvGlobalModeProvider,
+        "is_packaged",
+        property(_is_packaged),
+    )
+    code = SelfUninstallCommand.main(
+        ctx.gc,
+        argparse.Namespace(purge=True, consent=True),
+    )
+    return code, ctx.stderr.getvalue()
+
+
+def test_self_uninstall_purge_conflict_leaves_state_intact(
+    ruyi_cli_runner: IntegrationTestHarness,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_plugin(ruyi_cli_runner, PLUGIN_SOURCE)
+    _add_package(ruyi_cli_runner)
+    _patch_unpack(monkeypatch, {"share/demo.txt": "hello integration"})
+    install = ruyi_cli_runner("install", "dev-tools/demo")
+    assert install.exit_code == 0, install.stderr
+
+    info = _installation(ruyi_cli_runner)
+    install_root = pathlib.Path(info.install_path)
+    destination = _data_home(ruyi_cli_runner) / "applications" / "demo.desktop"
+    destination.write_text("user edited\n", encoding="utf-8")
+    snapshot = _snapshot(ruyi_cli_runner, info)
+    assert snapshot is not None
+    store = _integration_store(ruyi_cli_runner)
+    published_before = store.load_published_files()
+    state_root = pathlib.Path(ruyi_cli_runner._env["XDG_STATE_HOME"]) / "ruyi"
+    installs_before = (state_root / "ruyipkg" / "installs.json").read_text(
+        encoding="utf-8"
+    )
+
+    code, stderr = _run_self_uninstall_purge(ruyi_cli_runner, monkeypatch)
+
+    assert code != 0
+    assert "conflict" in stderr
+    assert "changed" in stderr
+    assert destination.read_text(encoding="utf-8") == "user edited\n"
+    assert install_root.is_dir()
+    assert state_root.is_dir()
+    assert (state_root / "ruyipkg" / "installs.json").read_text(
+        encoding="utf-8"
+    ) == installs_before
+    assert _installation(ruyi_cli_runner) == info
+    assert (store.snapshots_dir / f"{snapshot.snapshot_id}.json").is_file()
+    assert store.load_published_files() == published_before
+    assert store.load_blob(snapshot.files[0].hash) == b"hello integration"
+
+
 def test_reinstall_hook_removal_removes_stale_published_files(
     ruyi_cli_runner: IntegrationTestHarness,
     monkeypatch: pytest.MonkeyPatch,
@@ -466,6 +631,92 @@ def test_reinstall_hook_removal_removes_stale_published_files(
     store = _integration_store(ruyi_cli_runner)
     assert store.load_published_files() == {}
     assert _snapshot(ruyi_cli_runner, _installation(ruyi_cli_runner)) is None
+
+
+def test_newer_hookless_version_retires_older_published_files(
+    ruyi_cli_runner: IntegrationTestHarness,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_plugin(ruyi_cli_runner, PLUGIN_SOURCE)
+    _add_package(ruyi_cli_runner, version="1.0.0")
+    _patch_unpack(monkeypatch, {"share/demo.txt": "version one"})
+    first = ruyi_cli_runner("install", "dev-tools/demo")
+    assert first.exit_code == 0, first.stderr
+    destination = _data_home(ruyi_cli_runner) / "applications" / "demo.desktop"
+    assert destination.read_text(encoding="utf-8") == "version one"
+
+    _add_package(ruyi_cli_runner, version="2.0.0", hooks=False)
+    second = ruyi_cli_runner("install", "dev-tools/demo")
+
+    assert second.exit_code == 0, second.stderr
+    assert not destination.exists()
+    info = _installation(ruyi_cli_runner, "2.0.0")
+    assert info.version == "2.0.0"
+    assert _integration_store(ruyi_cli_runner).load_published_files() == {}
+
+    uninstall = ruyi_cli_runner("uninstall", "-y", "dev-tools/demo")
+    assert uninstall.exit_code == 0, uninstall.stderr
+    assert destination.read_text(encoding="utf-8") == "version one"
+
+
+def test_uninstall_rollback_after_partial_sync_retries_converge(
+    ruyi_cli_runner: IntegrationTestHarness,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_plugin(ruyi_cli_runner, PLUGIN_SOURCE)
+    _add_package(ruyi_cli_runner, version="1.0.0")
+    files = {"share/demo.txt": "version one"}
+    _patch_unpack(monkeypatch, files)
+    first = ruyi_cli_runner("install", "dev-tools/demo")
+    assert first.exit_code == 0, first.stderr
+    _add_package(ruyi_cli_runner, version="2.0.0")
+    files["share/demo.txt"] = "version two"
+    second = ruyi_cli_runner("install", "dev-tools/demo")
+    assert second.exit_code == 0, second.stderr
+    destination = _data_home(ruyi_cli_runner) / "applications" / "demo.desktop"
+    assert destination.read_text(encoding="utf-8") == "version two"
+
+    real_save = IntegrationStateStore.save_published_files
+    failed = False
+
+    def fail_once(
+        self: IntegrationStateStore,
+        mapping: object,
+    ) -> None:
+        nonlocal failed
+        if not failed:
+            failed = True
+            raise OSError("simulated sync failure")
+        real_save(self, mapping)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(
+        IntegrationStateStore,
+        "save_published_files",
+        fail_once,
+    )
+    failed_uninstall = ruyi_cli_runner("uninstall", "-y", "dev-tools/demo")
+    assert failed_uninstall.exit_code != 0
+    assert "simulated sync failure" in failed_uninstall.stderr
+
+    info = _installation(ruyi_cli_runner, "2.0.0")
+    assert info.version == "2.0.0"
+    assert pathlib.Path(info.install_path).is_dir()
+    assert destination.read_text(encoding="utf-8") == "version one"
+    assert _snapshot(ruyi_cli_runner, info) is not None
+    monkeypatch.setattr(
+        IntegrationStateStore,
+        "save_published_files",
+        real_save,
+    )
+
+    retried = ruyi_cli_runner("uninstall", "-y", "dev-tools/demo")
+    assert retried.exit_code == 0, retried.stderr
+    assert destination.read_text(encoding="utf-8") == "version one"
+    info = _installation(ruyi_cli_runner)
+    assert info.version == "1.0.0"
+    assert str(destination.resolve()) in (
+        _integration_store(ruyi_cli_runner).load_published_files()
+    )
 
 
 def test_blob_install_publishes_integration(
@@ -515,3 +766,73 @@ def test_blob_reinstall_replaces_snapshot_and_published_files(
     assert str(new_destination.resolve()) in (
         _integration_store(ruyi_cli_runner).load_published_files()
     )
+
+
+def test_blob_uninstall_removes_published_files(
+    ruyi_cli_runner: IntegrationTestHarness,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_plugin(ruyi_cli_runner, PLUGIN_SOURCE)
+    _add_blob_package(ruyi_cli_runner)
+    _patch_unpack(monkeypatch, {"share/demo.txt": "blob integration"})
+    install = ruyi_cli_runner("install", "dev-tools/demo")
+    assert install.exit_code == 0, install.stderr
+    info = _installation(ruyi_cli_runner)
+    destination = _data_home(ruyi_cli_runner) / "applications" / "demo.desktop"
+
+    uninstall = ruyi_cli_runner("uninstall", "-y", "dev-tools/demo")
+
+    assert uninstall.exit_code == 0, uninstall.stderr
+    assert not destination.exists()
+    assert not pathlib.Path(info.install_path).exists()
+    store = _integration_store(ruyi_cli_runner)
+    assert store.load_published_files() == {}
+    assert list(store.snapshots_dir.glob("*.json")) == []
+
+
+def test_active_installation_selection_spans_blob_and_binary_versions(
+    ruyi_cli_runner: IntegrationTestHarness,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_plugin(ruyi_cli_runner, PLUGIN_SOURCE)
+    _add_blob_package(ruyi_cli_runner, version="1.0.0")
+    files = {"share/demo.txt": "blob one"}
+    _patch_unpack(monkeypatch, files)
+    first = ruyi_cli_runner("install", "dev-tools/demo")
+    assert first.exit_code == 0, first.stderr
+    destination = _data_home(ruyi_cli_runner) / "applications" / "demo.desktop"
+    assert destination.read_text(encoding="utf-8") == "blob one"
+
+    _add_package(ruyi_cli_runner, version="2.0.0")
+    files["share/demo.txt"] = "binary two"
+    second = ruyi_cli_runner("install", "dev-tools/demo")
+    assert second.exit_code == 0, second.stderr
+    assert destination.read_text(encoding="utf-8") == "binary two"
+
+    uninstall_binary = ruyi_cli_runner("uninstall", "-y", "dev-tools/demo")
+    assert uninstall_binary.exit_code == 0, uninstall_binary.stderr
+    assert destination.read_text(encoding="utf-8") == "blob one"
+
+    uninstall_blob = ruyi_cli_runner("uninstall", "-y", "dev-tools/demo")
+    assert uninstall_blob.exit_code == 0, uninstall_blob.stderr
+    assert not destination.exists()
+    assert _integration_store(ruyi_cli_runner).load_published_files() == {}
+
+
+def test_blob_purge_removes_published_files(
+    ruyi_cli_runner: IntegrationTestHarness,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_plugin(ruyi_cli_runner, PLUGIN_SOURCE)
+    _add_blob_package(ruyi_cli_runner)
+    _patch_unpack(monkeypatch, {"share/demo.txt": "blob integration"})
+    install = ruyi_cli_runner("install", "dev-tools/demo")
+    assert install.exit_code == 0, install.stderr
+    destination = _data_home(ruyi_cli_runner) / "applications" / "demo.desktop"
+    assert destination.is_file()
+
+    code, stderr = _run_self_uninstall_purge(ruyi_cli_runner, monkeypatch)
+
+    assert code == 0, stderr
+    assert not destination.exists()
+    assert _integration_store(ruyi_cli_runner).load_published_files() == {}
