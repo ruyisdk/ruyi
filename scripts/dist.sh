@@ -114,13 +114,34 @@ do_inner() {
 
             green "pre-installing binary wheels from extra index(es)" group
 
+            local _preinstall_pkgs=( cffi lz4 pyyaml zstandard )
+            local _locked_requirements
+            _locked_requirements="$(
+                poetry run python - "${_preinstall_pkgs[@]}" <<'EOF'
+import sys
+import tomllib
+from pathlib import Path
+
+wanted = set(sys.argv[1:])
+lock = tomllib.loads(Path("poetry.lock").read_text(encoding="utf-8"))
+versions = {
+    package["name"].lower(): package["version"]
+    for package in lock["package"]
+    if package["name"].lower() in wanted
+}
+print(" ".join(f"{name}=={versions[name]}" for name in sys.argv[1:]))
+EOF
+            )"
+            local _preinstall_reqs=()
+            read -r -a _preinstall_reqs <<< "$_locked_requirements"
+
             local _preinstall_args=()
             for idx in "${_extra_indexes[@]}"; do
                 _preinstall_args+=( --extra-index-url "$idx" )
             done
             _preinstall_args+=(
                 --prefer-binary
-                cffi lz4 pyyaml zstandard
+                "${_preinstall_reqs[@]}"
             )
 
             # Workaround: The ISCAS mirror may respond with an invalid
@@ -151,7 +172,8 @@ EOF
                 poetry run pip install "${_preinstall_args[@]}"
             endgroup
             _has_binaries_ready=true
-            unset idx _preinstall_args _extra_indexes _pip_compat_dir
+            unset idx _preinstall_args _preinstall_pkgs _preinstall_reqs \
+                _locked_requirements _extra_indexes _pip_compat_dir
         fi
     esac
 
