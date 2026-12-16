@@ -126,10 +126,36 @@ do_inner() {
                 --prefer-binary
                 cffi lz4 pyyaml zstandard
             )
-            poetry run pip install "${_preinstall_args[@]}"
+
+            # Workaround: The ISCAS mirror may respond with an invalid
+            # "Content-Type: text/html; charset=utf-8,gbk" header, which makes
+            # pip fail to decode its simple index pages. Register the
+            # normalized codec name as an alias of UTF-8 for the pip invocation.
+            local _pip_compat_dir="$RUYI_DIST_BUILD_DIR/pip-compat"
+            mkdir -p "$_pip_compat_dir"
+            cat > "$_pip_compat_dir/sitecustomize.py" <<'EOF'
+import codecs
+
+
+def _register_compat_codecs():
+    def search_function(encoding_name):
+        normalized = "".join(
+            char if char.isalnum() else "_" for char in encoding_name.lower()
+        )
+        if normalized == "utf_8_gbk":
+            return codecs.lookup("utf-8")
+        return None
+
+    codecs.register(search_function)
+
+
+_register_compat_codecs()
+EOF
+            PYTHONPATH="${_pip_compat_dir}${PYTHONPATH:+:$PYTHONPATH}" \
+                poetry run pip install "${_preinstall_args[@]}"
             endgroup
             _has_binaries_ready=true
-            unset idx _preinstall_args _extra_indexes
+            unset idx _preinstall_args _extra_indexes _pip_compat_dir
         fi
     esac
 
