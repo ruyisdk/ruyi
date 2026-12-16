@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ruyi 0.53.0-alpha.20260828\n"
 "Report-Msgid-Bugs-To: https://github.com/ruyisdk/ruyi/issues\n"
-"POT-Creation-Date: 2026-11-21 15:31+0800\n"
+"POT-Creation-Date: 2026-12-15 17:24+0800\n"
 "PO-Revision-Date: 2026-09-16 13:00+0800\n"
 "Last-Translator: WANG Xuerui <wangxuerui@iscas.ac.cn>\n"
 "Language: zh_Hans_CN\n"
@@ -38,6 +38,10 @@ msgstr "子命令"
 #: ruyi/cli/cmd.py:162
 msgid "RuyiSDK Package Manager"
 msgstr "RuyiSDK 包管理器"
+
+#: ruyi/cli/cmd.py:174 ruyi/cli/version_cli.py:15
+msgid "Print version information"
+msgstr "打印版本信息"
 
 #: ruyi/cli/cmd.py:179
 msgid "Give the output in a machine-friendly format if applicable"
@@ -106,11 +110,11 @@ msgstr "当前为 [yellow]'{current_name}'[/]"
 msgid "please rename the command file and retry"
 msgstr "请给命令文件重命名后重试"
 
-#: ruyi/cli/main.py:168
+#: ruyi/cli/main.py:170
 msgid "internal error: CLI entrypoint was added without a telemetry key"
 msgstr "内部错误：CLI 入口点被添加时未附带遥测键"
 
-#: ruyi/cli/oobe.py:14
+#: ruyi/cli/oobe.py:15
 #, python-brace-format
 msgid ""
 "\n"
@@ -202,83 +206,83 @@ msgstr "未指定要清理的数据"
 msgid "please check [yellow]ruyi self clean --help[/] for a list of cleanable data"
 msgstr "请查看 [yellow]ruyi self clean --help[/] 以获取可清理数据的列表"
 
-#: ruyi/cli/self_cli.py:158
+#: ruyi/cli/self_cli.py:156
 msgid "Uninstall Ruyi"
 msgstr "卸载 Ruyi"
 
-#: ruyi/cli/self_cli.py:169
+#: ruyi/cli/self_cli.py:167
 msgid "Remove all installed packages and Ruyi-managed remote repo data"
 msgstr "移除所有已安装的软件包和 Ruyi 管理的远端仓库数据"
 
-#: ruyi/cli/self_cli.py:176
+#: ruyi/cli/self_cli.py:174
 msgid "Give consent for uninstallation on CLI; do not ask for confirmation"
 msgstr "在 CLI 中确认卸载；不要请求确认"
 
-#: ruyi/cli/self_cli.py:192
+#: ruyi/cli/self_cli.py:190
 msgid "this [yellow]ruyi[/] is externally managed, for example, by the system package manager, and cannot be uninstalled this way"
 msgstr "这个 [yellow]ruyi[/] 由外部管理，例如系统包管理器，不能以这种方式卸载"
 
-#: ruyi/cli/self_cli.py:195
+#: ruyi/cli/self_cli.py:193
 msgid "please uninstall via the external manager instead"
 msgstr "请通过外部管理器卸载"
 
-#: ruyi/cli/self_cli.py:201
+#: ruyi/cli/self_cli.py:199
 msgid "this [yellow]ruyi[/] is not in standalone form, and cannot be uninstalled this way"
 msgstr "这个 [yellow]ruyi[/] 不是独立形式，不能以这种方式卸载"
 
-#: ruyi/cli/self_cli.py:208 ruyi/device/provision.py:58
+#: ruyi/cli/self_cli.py:206 ruyi/device/provision.py:58
 msgid "Continue?"
 msgstr "继续吗？"
 
-#: ruyi/cli/self_cli.py:209
+#: ruyi/cli/self_cli.py:207
 msgid "aborting uninstallation"
 msgstr "中止卸载"
 
-#: ruyi/cli/self_cli.py:212
+#: ruyi/cli/self_cli.py:210
 msgid "uninstallation consent given over CLI, proceeding"
 msgstr "已通过 CLI 同意卸载，继续进行"
 
-#: ruyi/cli/self_cli.py:223
+#: ruyi/cli/self_cli.py:225
 msgid "[yellow]ruyi[/] is uninstalled"
 msgstr "[yellow]ruyi[/] 已被卸载"
 
-#: ruyi/cli/self_cli.py:250
+#: ruyi/cli/self_cli.py:252
 msgid "removing installed packages"
 msgstr "正在移除已安装的软件包"
 
-#: ruyi/cli/self_cli.py:259
+#: ruyi/cli/self_cli.py:265
 msgid "removing state data"
 msgstr "正在移除状态数据"
 
-#: ruyi/cli/self_cli.py:263
+#: ruyi/cli/self_cli.py:269
 msgid "removing read status of news items"
 msgstr "正在移除新闻条目的阅读状态"
 
-#: ruyi/cli/self_cli.py:267
+#: ruyi/cli/self_cli.py:273
 msgid "removing all telemetry data"
 msgstr "正在移除所有遥测数据"
 
-#: ruyi/cli/self_cli.py:271
+#: ruyi/cli/self_cli.py:277
 msgid "removing cached data"
 msgstr "正在移除缓存数据"
 
-#: ruyi/cli/self_cli.py:275
+#: ruyi/cli/self_cli.py:281
 msgid "removing downloaded distfiles"
 msgstr "正在移除已下载的分发文件"
 
-#: ruyi/cli/self_cli.py:280
+#: ruyi/cli/self_cli.py:286
 msgid "clearing the Ruyi program cache"
 msgstr "正在清除 Ruyi 程序缓存"
 
-#: ruyi/cli/self_cli.py:299
+#: ruyi/cli/self_cli.py:305
 msgid "not removing the Ruyi repo: it is outside of the Ruyi cache directory"
 msgstr "不移除 Ruyi 仓库：它位于 Ruyi 缓存目录之外"
 
-#: ruyi/cli/self_cli.py:303
+#: ruyi/cli/self_cli.py:309
 msgid "removing the Ruyi repo"
 msgstr "正在移除 Ruyi 仓库"
 
-#: ruyi/cli/self_cli.py:307
+#: ruyi/cli/self_cli.py:313
 msgid "removing the ruyi binary"
 msgstr "正在移除 ruyi 可执行文件"
 
@@ -333,11 +337,7 @@ msgstr "可接受的选择：从 1 到 {nr_choices}（含）的整数。"
 msgid "Out-of-range input [yellow]'{user_input}'[/]."
 msgstr "输入 [yellow]'{user_input}'[/] 超出了范围。"
 
-#: ruyi/cli/cmd.py:174 ruyi/cli/version_cli.py:15
-msgid "Print version information"
-msgstr "打印版本信息"
-
-#: ruyi/cli/version_cli.py:32
+#: ruyi/cli/version_cli.py:33
 #, python-brace-format
 msgid ""
 "Ruyi {version}\n"
@@ -348,86 +348,86 @@ msgstr ""
 "\n"
 "在 {host} 上运行。"
 
-#: ruyi/cli/version_cli.py:39
+#: ruyi/cli/version_cli.py:40
 msgid "This Ruyi installation is externally managed."
 msgstr "该 Ruyi 安装由外部管理。"
 
-#: ruyi/config/__init__.py:84
+#: ruyi/config/__init__.py:82
 #, python-brace-format
 msgid "ignoring config key [yellow]'{key}'[/] with invalid value {value!r}: expected a boolean"
 msgstr "忽略了取值无效的配置项 [yellow]'{key}'[/]，其值为 {value!r}：预期为一个布尔值"
 
-#: ruyi/config/__init__.py:231
+#: ruyi/config/__init__.py:229
 #, python-brace-format
 msgid "the config section [yellow]'{section}'[/] cannot be set from user config; ignoring"
 msgstr "配置章节 [yellow]'{section}'[/] 不能从用户配置文件被设置；忽略"
 
-#: ruyi/config/__init__.py:259
+#: ruyi/config/__init__.py:257
 #, python-brace-format
 msgid "the config key [yellow]'{key}'[/] is ignored because [yellow]'{winning_key}'[/] takes priority"
 msgstr "配置项 [yellow]'{key}'[/] 被忽略，因为 [yellow]'{winning_key}'[/] 更优先"
 
-#: ruyi/config/__init__.py:275
+#: ruyi/config/__init__.py:273
 #, python-brace-format
 msgid "the config key [yellow]'{old}'[/] is deprecated; please migrate to [yellow]'{new}'[/]"
 msgstr "配置项 [yellow]'{old}'[/] 已被弃用；请迁移到 [yellow]'{new}'[/]"
 
-#: ruyi/config/__init__.py:293
+#: ruyi/config/__init__.py:291
 #, python-brace-format
 msgid "the local repo path '{path}' is not absolute; ignoring"
 msgstr "本地仓库路径 '{path}' 不是绝对路径；忽略"
 
-#: ruyi/config/__init__.py:335
+#: ruyi/config/__init__.py:333
 #, python-brace-format
 msgid "ignoring \\[\\[repos]] entry with invalid id: '{id}'"
 msgstr "忽略具有无效 id 的 \\[\\[repos]] 条目：'{id}'"
 
-#: ruyi/config/__init__.py:344
+#: ruyi/config/__init__.py:342
 #, python-brace-format
 msgid "ignoring \\[\\[repos]] entry with reserved id '{id}'; use \\[repo] to configure the default repository"
 msgstr "忽略具有保留 id '{id}' 的 \\[\\[repos]] 条目；请使用 \\[repo] 来配置默认仓库"
 
-#: ruyi/config/__init__.py:385 ruyi/config/__init__.py:392
+#: ruyi/config/__init__.py:383 ruyi/config/__init__.py:390
 #, python-brace-format
 msgid "ignoring duplicate \\[\\[repos]] entry with id '{id}'"
 msgstr "忽略具有重复 id '{id}' 的 \\[\\[repos]] 条目"
 
-#: ruyi/config/__init__.py:402
+#: ruyi/config/__init__.py:400
 #, python-brace-format
 msgid "ignoring \\[\\[repos]] entry '{id}': at least one of 'remote' or 'local' must be set"
 msgstr "忽略 \\[\\[repos]] 条目 '{id}'：'remote' 和 'local' 至少要设置一个"
 
-#: ruyi/config/__init__.py:411
+#: ruyi/config/__init__.py:409
 #, python-brace-format
 msgid "ignoring \\[\\[repos]] entry '{id}': the local path '{path}' is not absolute"
 msgstr "忽略 \\[\\[repos]] 条目 '{id}'：本地路径 '{path}' 不是绝对路径"
 
-#: ruyi/config/errors.py:13
+#: ruyi/config/errors.py:14
 #, python-brace-format
 msgid "invalid config section: {section}"
 msgstr "无效的配置章节：{section}"
 
-#: ruyi/config/errors.py:25
+#: ruyi/config/errors.py:26
 #, python-brace-format
 msgid "invalid config key: {key}"
 msgstr "无效的配置项：{key}"
 
-#: ruyi/config/errors.py:45
+#: ruyi/config/errors.py:46
 #, python-brace-format
 msgid "invalid value type for config key {key}: {actual_type}, expected {expected_type}"
 msgstr "配置项 {key} 的值类型无效：{actual_type}，期望 {expected_type}"
 
-#: ruyi/config/errors.py:69
+#: ruyi/config/errors.py:70
 #, python-brace-format
 msgid "invalid config value for key {key} (type {typ}): {val}"
 msgstr "配置项 {key} 的值无效（类型 {typ}）：{val}"
 
-#: ruyi/config/errors.py:87
+#: ruyi/config/errors.py:88
 #, python-brace-format
 msgid "malformed config file: {path}"
 msgstr "配置文件格式错误：{path}"
 
-#: ruyi/config/errors.py:99
+#: ruyi/config/errors.py:100
 #, python-brace-format
 msgid "attempt to modify protected global config key: {key}"
 msgstr "尝试修改受保护的全局配置项：{key}"
@@ -980,7 +980,7 @@ msgstr "正在在 [green]{dest}[/] 创建 Ruyi 虚拟环境 [cyan]'{name}'[/]...
 msgid "Creating a Ruyi virtual environment at [green]{dest}[/]..."
 msgstr "正在在 [green]{dest}[/] 创建 Ruyi 虚拟环境..."
 
-#: ruyi/mux/venv/maker.py:960
+#: ruyi/mux/venv/maker.py:966
 #, python-brace-format
 msgid "extra command {cmd} is already provided by another package, overriding it"
 msgstr "额外命令 {cmd} 已由另一个软件包提供，将用当前软件包覆盖它"
@@ -1133,7 +1133,7 @@ msgstr "没有可用于 e_machine {machine} 的属性解释器"
 msgid "package requires e_machine {machine} attributes {required}, host has {host}"
 msgstr "软件包要求 e_machine {machine} 具备属性 {required}，主机为 {host}"
 
-#: ruyi/ruyipkg/abi/scanner.py:217 ruyi/ruyipkg/abi/scanner.py:229
+#: ruyi/ruyipkg/abi/scanner.py:218 ruyi/ruyipkg/abi/scanner.py:230
 msgid "member exceeds size limit"
 msgstr "成员大小超限"
 
@@ -1323,60 +1323,55 @@ msgstr "探测主机 ABI 失败：{err}"
 msgid "no ABI compatibility problems detected"
 msgstr "未检测到 ABI 兼容性问题"
 
-#: ruyi/ruyipkg/admin_cli.py:466 ruyi/ruyipkg/host_compat.py:97
+#: ruyi/ruyipkg/admin_cli.py:466 ruyi/ruyipkg/host_compat.py:98
 #, python-brace-format
 msgid "{check}: {message}"
 msgstr "{check}：{message}"
 
-#: ruyi/ruyipkg/augmented_pkg.py:31
+#: ruyi/ruyipkg/augmented_pkg.py:32
 msgid "latest"
 msgstr "最新"
 
-#: ruyi/ruyipkg/augmented_pkg.py:33
+#: ruyi/ruyipkg/augmented_pkg.py:34
 msgid "latest-prerelease"
 msgstr "最新预发布"
 
-#: ruyi/ruyipkg/augmented_pkg.py:35
+#: ruyi/ruyipkg/augmented_pkg.py:36
 msgid "[red]no binary for current host[/]"
 msgstr "[red]无适用当前主机的二进制文件[/]"
 
-#: ruyi/device/provision.py:614 ruyi/ruyipkg/augmented_pkg.py:37
+#: ruyi/device/provision.py:614 ruyi/ruyipkg/augmented_pkg.py:38
 msgid "prerelease"
 msgstr "预发布"
 
-#: ruyi/ruyipkg/augmented_pkg.py:39
+#: ruyi/ruyipkg/augmented_pkg.py:40
 msgid "[yellow]has known issue[/]"
 msgstr "[yellow]有已知问题[/]"
 
-#: ruyi/ruyipkg/augmented_pkg.py:41
+#: ruyi/ruyipkg/augmented_pkg.py:42
 msgid "[green]downloaded[/]"
 msgstr "[green]已下载[/]"
 
-#: ruyi/ruyipkg/augmented_pkg.py:43
+#: ruyi/ruyipkg/augmented_pkg.py:44
 msgid "[green]installed[/]"
 msgstr "[green]已安装[/]"
 
-#: ruyi/ruyipkg/checksum.py:11
+#: ruyi/ruyipkg/checksum.py:12
 #, python-brace-format
 msgid "checksum algorithm {kind} not supported"
 msgstr "校验和算法 {kind} 不被支持"
 
-#: ruyi/ruyipkg/checksum.py:25
+#: ruyi/ruyipkg/checksum.py:26
 #, python-brace-format
 msgid "wrong {kind} checksum: want {want}, got {got}"
 msgstr "错误的 {kind} 校验和：期望 {want}，得到 {got}"
 
-#: ruyi/ruyipkg/composite_repo.py:87 ruyi/ruyipkg/composite_repo.py:96
+#: ruyi/ruyipkg/composite_repo.py:88 ruyi/ruyipkg/composite_repo.py:97
 #, python-brace-format
 msgid "syncing repo '{id}'"
 msgstr "正在同步仓库 '{id}'"
 
-#: ruyi/ruyipkg/composite_repo.py:101 ruyi/ruyipkg/update_cli.py:43
-#, python-brace-format
-msgid "no active repo with id '{id}'"
-msgstr "没有 ID 为 '{id}' 的活动仓库"
-
-#: ruyi/ruyipkg/composite_repo.py:113
+#: ruyi/ruyipkg/composite_repo.py:114
 #, python-brace-format
 msgid "repo '{id}' declares id '{on_disk_id}' in its config.toml; expected '{id}'"
 msgstr "仓库 '{id}' 在其 config.toml 中声明了 id '{on_disk_id}'；预期为 '{id}'"
@@ -1449,12 +1444,12 @@ msgstr "文件 [yellow]'{file}'[/] 无法被自动获取"
 msgid "instructions on fetching this file:"
 msgstr "获取此文件的方法说明："
 
-#: ruyi/ruyipkg/entity.py:68
+#: ruyi/ruyipkg/entity.py:69
 #, python-brace-format
 msgid "no schema found for entity type: {entity_type}"
 msgstr "未找到实体类型的格式定义：{entity_type}"
 
-#: ruyi/ruyipkg/entity.py:81
+#: ruyi/ruyipkg/entity.py:82
 #, python-brace-format
 msgid "failed to compile schema for {entity_type}: {reason}"
 msgstr "编译 {entity_type} 的格式定义失败：{reason}"
@@ -1509,238 +1504,274 @@ msgstr "列出实体"
 msgid "List entities of this type. Can be passed multiple times to list multiple types."
 msgstr "列出此类型的实体。可以多次传递该参数以列出多种类型。"
 
-#: ruyi/ruyipkg/entity_provider.py:207
+#: ruyi/ruyipkg/entity_provider.py:206
 #, python-brace-format
 msgid "failed to access entity schemas directory {dir}: {reason}"
 msgstr "访问实体格式定义目录 {dir} 失败：{reason}"
 
-#: ruyi/ruyipkg/entity_provider.py:262
+#: ruyi/ruyipkg/entity_provider.py:261
 #, python-brace-format
 msgid "failed to load entity from {path}: {reason}"
 msgstr "从 {path} 加载实体失败：{reason}"
 
-#: ruyi/ruyipkg/fetcher.py:98
+#: ruyi/ruyipkg/fetcher.py:99
 #, python-brace-format
 msgid "failed to fetch distfile: '{url}' returned HTTP {code}; this may be caused by your network location (VPN/proxy exit), by the server's access policy, or by bot protection"
 msgstr "获取分发文件失败：'{url}' 返回 HTTP {code}；这可能是由您的网络位置（VPN/代理出口）、服务器的访问策略或反爬机制导致的"
 
-#: ruyi/ruyipkg/fetcher.py:105
+#: ruyi/ruyipkg/fetcher.py:106
 #, python-brace-format
 msgid "failed to fetch distfile: '{url}' returned HTTP {code}; this usually indicates a problem on the server side"
 msgstr "获取分发文件失败：'{url}' 返回 HTTP {code}；这通常表示服务器端存在问题"
 
-#: ruyi/ruyipkg/fetcher.py:110
+#: ruyi/ruyipkg/fetcher.py:111
 #, python-brace-format
 msgid "failed to fetch distfile: '{url}' returned HTTP {code}"
 msgstr "获取分发文件失败：'{url}' 返回 HTTP {code}"
 
-#: ruyi/ruyipkg/fetcher.py:120
+#: ruyi/ruyipkg/fetcher.py:121
 #, python-brace-format
 msgid "failed to fetch distfile: '{url}': the server returned an error response; this may be an access restriction or a server-side problem"
 msgstr "获取分发文件失败：'{url}'：服务器返回了错误响应；这可能是访问限制或服务器端问题"
 
-#: ruyi/ruyipkg/fetcher.py:137 ruyi/ruyipkg/fetcher.py:449
+#: ruyi/ruyipkg/fetcher.py:138 ruyi/ruyipkg/fetcher.py:455
 #, python-brace-format
 msgid "failed to fetch distfile: command '{cmd}' returned {retcode}"
 msgstr "获取分发文件失败：命令 '{cmd}' 返回 {retcode}"
 
-#: ruyi/ruyipkg/fetcher.py:148
+#: ruyi/ruyipkg/fetcher.py:149
 #, python-brace-format
 msgid "failed to fetch distfile: '{url}': {reason}"
 msgstr "获取分发文件失败：'{url}'：{reason}"
 
-#: ruyi/ruyipkg/fetcher.py:196
+#: ruyi/ruyipkg/fetcher.py:197
 #, python-brace-format
 msgid "retrying download ({current} of {total} times)"
 msgstr "正在重试下载（第 {current} 次，共 {total} 次）"
 
-#: ruyi/ruyipkg/fetcher.py:221
+#: ruyi/ruyipkg/fetcher.py:222
 #, python-brace-format
 msgid "downloading {url} to {dest}"
 msgstr "正在将 {url} 下载到 {dest}"
 
-#: ruyi/ruyipkg/fetcher.py:237
+#: ruyi/ruyipkg/fetcher.py:238
 #, python-brace-format
 msgid "failed to fetch '{dest}': all source URLs have failed"
 msgstr "获取 '{dest}' 失败：所有源 URL 均失败"
 
-#: ruyi/ruyipkg/fetcher.py:270 ruyi/ruyipkg/fetcher.py:301
+#: ruyi/ruyipkg/fetcher.py:271 ruyi/ruyipkg/fetcher.py:302
 msgid "no fetcher is available on the system"
 msgstr "系统上没有可用的下载器"
 
-#: ruyi/ruyipkg/fetcher.py:281
+#: ruyi/ruyipkg/fetcher.py:282
 #, python-brace-format
 msgid "unknown fetcher '{name}'"
 msgstr "未知的下载器 '{name}'"
 
-#: ruyi/ruyipkg/fetcher.py:287
+#: ruyi/ruyipkg/fetcher.py:288
 #, python-brace-format
 msgid "the requested fetcher '{name}' is unavailable on the system"
 msgstr "请求的下载器 '{name}' 在当前系统不可用"
 
-#: ruyi/ruyipkg/host_compat.py:38
+#: ruyi/ruyipkg/host_compat.py:39
 msgid "unchecked"
 msgstr "未检查"
 
-#: ruyi/ruyipkg/host_compat.py:40
+#: ruyi/ruyipkg/host_compat.py:41
 msgid "[dim]no ABI info[/]"
 msgstr "[dim]无 ABI 信息[/]"
 
-#: ruyi/ruyipkg/host_compat.py:42
+#: ruyi/ruyipkg/host_compat.py:43
 msgid "[green]likely compatible[/]"
 msgstr "[green]可能兼容[/]"
 
-#: ruyi/ruyipkg/host_compat.py:44
+#: ruyi/ruyipkg/host_compat.py:45
 msgid "[red]likely incompatible[/]"
 msgstr "[red]可能不兼容[/]"
 
-#: ruyi/ruyipkg/host_compat.py:46
+#: ruyi/ruyipkg/host_compat.py:47
 msgid "[yellow]compatibility unknown[/]"
 msgstr "[yellow]兼容性未知[/]"
 
-#: ruyi/ruyipkg/host_compat.py:162
+#: ruyi/ruyipkg/host_compat.py:163
 #, python-brace-format
 msgid "failed to merge or check ABI sidecars: {err}"
 msgstr "合并或检查 ABI 挎斗文件失败：{err}"
 
-#: ruyi/ruyipkg/host_compat.py:208
+#: ruyi/ruyipkg/host_compat.py:209
 #, python-brace-format
 msgid "failed to load ABI sidecar {path}: {err}"
 msgstr "加载 ABI 挎斗文件 {path} 失败：{err}"
 
-#: ruyi/ruyipkg/install.py:55 ruyi/ruyipkg/install.py:232
+#: ruyi/ruyipkg/install.py:70 ruyi/ruyipkg/install.py:303
 #, python-brace-format
 msgid "atom {atom} matches no package in the repository"
 msgstr "atom {atom} 在仓库中未匹配到任何软件包"
 
-#: ruyi/ruyipkg/install.py:63 ruyi/ruyipkg/install.py:187
+#: ruyi/ruyipkg/install.py:78 ruyi/ruyipkg/install.py:202
 msgid "package has known issue(s)"
 msgstr "软件包有已知问题"
 
-#: ruyi/ruyipkg/install.py:113
+#: ruyi/ruyipkg/install.py:128
 #, python-brace-format
 msgid "don't know how to extract package [green]{pkg}[/]"
 msgstr "不知道如何解压缩软件包 [green]{pkg}[/]"
 
-#: ruyi/ruyipkg/install.py:122
+#: ruyi/ruyipkg/install.py:137
 #, python-brace-format
 msgid "cannot handle package [green]{pkg}[/]: package is both binary and source"
 msgstr "无法处理软件包 [green]{pkg}[/]：软件包既是二进制又是源码"
 
-#: ruyi/ruyipkg/install.py:137
+#: ruyi/ruyipkg/install.py:152
 #, python-brace-format
 msgid "package [green]{pkg}[/] declares no distfile for host {host}"
 msgstr "软件包 [green]{pkg}[/] 未为主机 {host} 声明分发文件"
 
-#: ruyi/ruyipkg/install.py:157 ruyi/ruyipkg/install.py:430
-#: ruyi/ruyipkg/install.py:557
+#: ruyi/ruyipkg/install.py:172 ruyi/ruyipkg/install.py:590
+#: ruyi/ruyipkg/install.py:733
 #, python-brace-format
 msgid "extracting [green]{distfile}[/] for package [green]{pkg}[/]"
 msgstr "正在为软件包 [green]{pkg}[/] 解压缩 [green]{distfile}[/]"
 
-#: ruyi/ruyipkg/install.py:169
+#: ruyi/ruyipkg/install.py:184
 #, python-brace-format
 msgid "package [green]{pkg}[/] has been extracted to {dest_dir}"
 msgstr "软件包 [green]{pkg}[/] 已被解压缩到 {dest_dir}"
 
-#: ruyi/ruyipkg/install.py:192
+#: ruyi/ruyipkg/install.py:207
 msgid "this package is [bold green]RuyiSDK Certified[/]"
 msgstr "该软件包[bold green]已通过 RuyiSDK 认证[/]"
 
-#: ruyi/ruyipkg/install.py:204
+#: ruyi/ruyipkg/install.py:219
 #, python-brace-format
 msgid "package [green]{pkg}[/] may not be compatible with this host"
 msgstr "软件包 [green]{pkg}[/] 可能与本机不兼容"
 
-#: ruyi/ruyipkg/install.py:293 ruyi/ruyipkg/install.py:643
-#, python-brace-format
-msgid "don't know how to handle non-binary package [green]{pkg}[/]"
-msgstr "不知道如何处理非二进制软件包 [green]{pkg}[/]"
-
-#: ruyi/ruyipkg/install.py:333 ruyi/ruyipkg/install.py:470
-#, python-brace-format
-msgid "skipping already installed package [green]{pkg}[/]"
-msgstr "跳过已安装的软件包 [green]{pkg}[/]"
-
-#: ruyi/ruyipkg/install.py:341 ruyi/ruyipkg/install.py:478
-#, python-brace-format
-msgid "package [green]{pkg}[/] seems already installed; purging and re-installing due to [yellow]--reinstall[/]"
-msgstr "软件包 [green]{pkg}[/] 似乎已安装；由于传入了 [yellow]--reinstall[/]，将移除并重新安装它"
-
-#: ruyi/ruyipkg/install.py:382
-#, python-brace-format
-msgid "package [green]{pkg}[/]{repo_tag} installed to [yellow]{install_root}[/]"
-msgstr "软件包 [green]{pkg}[/]{repo_tag} 已安装到 [yellow]{install_root}[/]"
-
-#: ruyi/ruyipkg/install.py:410
-#, python-brace-format
-msgid "package [green]{pkg}[/] declares no binary for host {host}"
-msgstr "软件包 [green]{pkg}[/] 未为主机 {host} 声明二进制文件"
-
-#: ruyi/ruyipkg/install.py:425 ruyi/ruyipkg/install.py:552
-msgid "skipping installation because [yellow]--fetch-only[/] is given"
-msgstr "由于传入了 [yellow]--fetch-only[/]，跳过安装"
-
-#: ruyi/ruyipkg/install.py:516
-#, python-brace-format
-msgid "package [green]{pkg}[/] installed to [yellow]{install_root}[/]"
-msgstr "软件包 [green]{pkg}[/] 已安装到 [yellow]{install_root}[/]"
-
-#: ruyi/ruyipkg/install.py:540
-#, python-brace-format
-msgid "package [green]{pkg}[/] declares no blob distfile"
-msgstr "软件包 [green]{pkg}[/] 未声明 blob 分发文件"
-
-#: ruyi/ruyipkg/install.py:586
+#: ruyi/ruyipkg/install.py:240 ruyi/ruyipkg/install.py:256
+#: ruyi/ruyipkg/install.py:901
 #, python-brace-format
 msgid "atom [yellow]{atom}[/] is non-existent or not installed"
 msgstr "atom [yellow]{atom}[/] 不存在或未安装"
 
-#: ruyi/ruyipkg/install.py:594
+#: ruyi/ruyipkg/install.py:364 ruyi/ruyipkg/install.py:961
+#, python-brace-format
+msgid "don't know how to handle non-binary package [green]{pkg}[/]"
+msgstr "不知道如何处理非二进制软件包 [green]{pkg}[/]"
+
+#: ruyi/ruyipkg/install.py:396
+#, python-brace-format
+msgid "integration setup for package [green]{pkg}[/] failed: {err}"
+msgstr "为软件包 [green]{pkg}[/] 准备系统集成失败：{err}"
+
+#: ruyi/ruyipkg/install.py:403 ruyi/ruyipkg/install.py:433
+#, python-brace-format
+msgid "the package remains installed; run [yellow]ruyi install --resync-integrations {atom}[/] to retry integration setup"
+msgstr "软件包仍然处于已安装状态；运行 [yellow]ruyi install --resync-integrations {atom}[/] 重新准备系统集成"
+
+#: ruyi/ruyipkg/install.py:426
+#, python-brace-format
+msgid "integration resync for package [green]{pkg}[/] failed: {err}"
+msgstr "为软件包 [green]{pkg}[/] 重新同步系统集成失败：{err}"
+
+#: ruyi/ruyipkg/install.py:471 ruyi/ruyipkg/install.py:630
+#, python-brace-format
+msgid "skipping already installed package [green]{pkg}[/]"
+msgstr "跳过已安装的软件包 [green]{pkg}[/]"
+
+#: ruyi/ruyipkg/install.py:479 ruyi/ruyipkg/install.py:638
+#, python-brace-format
+msgid "package [green]{pkg}[/] seems already installed; purging and re-installing due to [yellow]--reinstall[/]"
+msgstr "软件包 [green]{pkg}[/] 似乎已安装；由于传入了 [yellow]--reinstall[/]，将移除并重新安装它"
+
+#: ruyi/ruyipkg/install.py:532
+#, python-brace-format
+msgid "package [green]{pkg}[/]{repo_tag} installed to [yellow]{install_root}[/]"
+msgstr "软件包 [green]{pkg}[/]{repo_tag} 已安装到 [yellow]{install_root}[/]"
+
+#: ruyi/ruyipkg/install.py:570
+#, python-brace-format
+msgid "package [green]{pkg}[/] declares no binary for host {host}"
+msgstr "软件包 [green]{pkg}[/] 未为主机 {host} 声明二进制文件"
+
+#: ruyi/ruyipkg/install.py:585 ruyi/ruyipkg/install.py:728
+msgid "skipping installation because [yellow]--fetch-only[/] is given"
+msgstr "由于传入了 [yellow]--fetch-only[/]，跳过安装"
+
+#: ruyi/ruyipkg/install.py:688
+#, python-brace-format
+msgid "package [green]{pkg}[/] installed to [yellow]{install_root}[/]"
+msgstr "软件包 [green]{pkg}[/] 已安装到 [yellow]{install_root}[/]"
+
+#: ruyi/ruyipkg/install.py:716
+#, python-brace-format
+msgid "package [green]{pkg}[/] declares no blob distfile"
+msgstr "软件包 [green]{pkg}[/] 未声明 blob 分发文件"
+
+#: ruyi/ruyipkg/install.py:772
+#, python-brace-format
+msgid "cannot uninstall package [green]{pkg}[/]: integration managed file conflict: {err}"
+msgstr "无法卸载软件包 [green]{pkg}[/]：由系统集成管理的文件中存在冲突：{err}"
+
+#: ruyi/ruyipkg/install.py:779
+#, python-brace-format
+msgid "failed to prepare integration removal for package [green]{pkg}[/]: {err}"
+msgstr "为软件包 [green]{pkg}[/] 准备移除系统集成失败：{err}"
+
+#: ruyi/ruyipkg/install.py:855
+#, python-brace-format
+msgid "failed to remove integrations for package [green]{pkg}[/]: {err}"
+msgstr "为软件包 [green]{pkg}[/] 移除系统集成失败：{err}"
+
+#: ruyi/ruyipkg/install.py:870
+#, python-brace-format
+msgid "failed to remove integration managed files: {err}"
+msgstr "移除由系统集成管理的文件失败：{err}"
+
+#: ruyi/ruyipkg/install.py:909
 msgid "no packages to uninstall"
 msgstr "没有要卸载的软件包"
 
-#: ruyi/ruyipkg/install.py:597
+#: ruyi/ruyipkg/install.py:912
 msgid "the following packages will be uninstalled:"
 msgstr "以下软件包将被卸载："
 
-#: ruyi/ruyipkg/install.py:600
+#: ruyi/ruyipkg/install.py:916
 #, python-brace-format
 msgid "  - [green]{category}/{name}[/] ({version})"
 msgstr "  - [green]{category}/{name}[/]（{version}）"
 
-#: ruyi/device/provision.py:178 ruyi/ruyipkg/install.py:608
+#: ruyi/device/provision.py:178 ruyi/ruyipkg/install.py:924
 msgid "Proceed?"
 msgstr "继续吗？"
 
-#: ruyi/ruyipkg/install.py:609
+#: ruyi/ruyipkg/install.py:925
 msgid "uninstallation aborted"
 msgstr "卸载已中止"
 
-#: ruyi/ruyipkg/install.py:677 ruyi/ruyipkg/install.py:739
+#: ruyi/ruyipkg/install.py:995 ruyi/ruyipkg/install.py:1065
 #, python-brace-format
 msgid "skipping not-installed package [green]{pkg}[/]"
 msgstr "跳过未安装的软件包 [green]{pkg}[/]"
 
-#: ruyi/ruyipkg/install.py:687 ruyi/ruyipkg/install.py:749
+#: ruyi/ruyipkg/install.py:1005 ruyi/ruyipkg/install.py:1075
 #, python-brace-format
 msgid "package [green]{pkg}[/] is not tracked as installed, but its directory [yellow]{install_root}[/] exists."
 msgstr "软件包 [green]{pkg}[/] 未被记录为已安装，但其目录 [yellow]{install_root}[/] 存在。"
 
-#: ruyi/ruyipkg/install.py:690 ruyi/ruyipkg/install.py:752
+#: ruyi/ruyipkg/install.py:1008 ruyi/ruyipkg/install.py:1078
 msgid "Please remove it manually if you are sure it's safe to do so."
 msgstr "如果您确定这样做是安全的，请手动移除它。"
 
-#: ruyi/ruyipkg/install.py:693 ruyi/ruyipkg/install.py:755
+#: ruyi/ruyipkg/install.py:1011 ruyi/ruyipkg/install.py:1081
 msgid "If you believe this is a bug, please file an issue at [yellow]https://github.com/ruyisdk/ruyi/issues[/]."
 msgstr "如果您认为这是一个 bug，请在 [yellow]https://github.com/ruyisdk/ruyi/issues[/] 提交工单。"
 
-#: ruyi/ruyipkg/install.py:698 ruyi/ruyipkg/install.py:760
+#: ruyi/ruyipkg/install.py:1016 ruyi/ruyipkg/install.py:1086
 #, python-brace-format
 msgid "uninstalling package [green]{pkg}[/]"
 msgstr "正在卸载软件包 [green]{pkg}[/]"
 
-#: ruyi/ruyipkg/install.py:711 ruyi/ruyipkg/install.py:773
+#: ruyi/ruyipkg/install.py:1037 ruyi/ruyipkg/install.py:1103
 #, python-brace-format
 msgid "package [green]{pkg}[/] uninstalled"
 msgstr "软件包 [green]{pkg}[/] 已被卸载"
@@ -1766,7 +1797,7 @@ msgid "Fetch distribution files only without installing"
 msgstr "仅获取分发文件而不安装"
 
 #: ruyi/ruyipkg/install_cli.py:56 ruyi/ruyipkg/install_cli.py:110
-#: ruyi/ruyipkg/install_cli.py:164
+#: ruyi/ruyipkg/install_cli.py:174
 msgid "Override the host architecture (normally not needed)"
 msgstr "覆盖主机架构（通常不需要）"
 
@@ -1783,18 +1814,22 @@ msgid "Force re-installation of already installed packages"
 msgstr "强制重新安装已安装的软件包"
 
 #: ruyi/ruyipkg/install_cli.py:121
+msgid "Retry integration setup for matching installed packages without reinstalling them"
+msgstr "重试为匹配的软件包同步系统集成，而不重新安装它（们）"
+
+#: ruyi/ruyipkg/install_cli.py:129
 msgid "Probe the native host and warn about compatibility (default: on)"
 msgstr "探测本机并对兼容性发出警告（默认：开启）"
 
-#: ruyi/ruyipkg/install_cli.py:150
+#: ruyi/ruyipkg/install_cli.py:160
 msgid "Uninstall installed packages"
 msgstr "卸载已安装的软件包"
 
-#: ruyi/ruyipkg/install_cli.py:158
+#: ruyi/ruyipkg/install_cli.py:168
 msgid "Specifier (atom) of the package to uninstall"
 msgstr "要卸载的软件包的指示表达式（atom）"
 
-#: ruyi/ruyipkg/install_cli.py:171
+#: ruyi/ruyipkg/install_cli.py:181
 msgid "Assume yes to all prompts"
 msgstr "对所有问题都回答“是”"
 
@@ -2090,64 +2125,64 @@ msgstr "{profile_id}（架构：[green]{arch}[/]）"
 msgid "{profile_id} (arch: [green]{arch}[/], needs quirks: [yellow]{need_quirks}[/])"
 msgstr "{profile_id}（架构：[green]{arch}[/]，需要特殊特性：[yellow]{need_quirks}[/]）"
 
-#: ruyi/ruyipkg/repo.py:266
+#: ruyi/ruyipkg/repo.py:263
 #, python-brace-format
 msgid "unrecognized dist URL scheme: {scheme}"
 msgstr "未识别的分发 URL 协议：{scheme}"
 
-#: ruyi/ruyipkg/repo.py:447
+#: ruyi/ruyipkg/repo.py:444
 #, python-brace-format
 msgid "the package repository at [yellow]{root}[/] is not a valid Git repository"
 msgstr "位于 [yellow]{root}[/] 的软件包仓库不是合法的 Git 仓库"
 
-#: ruyi/ruyipkg/repo.py:452
+#: ruyi/ruyipkg/repo.py:449
 msgid "it may be corrupt or left incomplete by an interrupted update"
 msgstr "可能由于某次更新被打断，造成该仓库损坏或不完整"
 
-#: ruyi/ruyipkg/repo.py:457
+#: ruyi/ruyipkg/repo.py:454
 #, python-brace-format
 msgid "please remove [yellow]{root}[/] and re-run [green]ruyi update[/]"
 msgstr "请将 [yellow]{root}[/] 移除，之后重新运行 [green]ruyi update[/]"
 
-#: ruyi/ruyipkg/repo.py:463
+#: ruyi/ruyipkg/repo.py:460
 #, python-brace-format
 msgid "the package repository does not exist at [yellow]{root}[/]"
 msgstr "软件包仓库不存在于 [yellow]{root}[/]"
 
-#: ruyi/ruyipkg/repo.py:468
+#: ruyi/ruyipkg/repo.py:465
 #, python-brace-format
 msgid "cloning from [cyan link={remote}]{remote}[/]"
 msgstr "正在从 [cyan link={remote}]{remote}[/] 克隆"
 
-#: ruyi/ruyipkg/repo.py:494
+#: ruyi/ruyipkg/repo.py:491
 #, python-brace-format
 msgid "skipping sync for local-only repo '{id}'"
 msgstr "为设置为仅本地的仓库 '{id}' 跳过同步"
 
-#: ruyi/ruyipkg/repo.py:502
+#: ruyi/ruyipkg/repo.py:499
 msgid "updating the package repository"
 msgstr "正在更新软件包仓库"
 
-#: ruyi/ruyipkg/repo.py:519
+#: ruyi/ruyipkg/repo.py:516
 msgid "package repository is updated"
 msgstr "软件包仓库已更新"
 
-#: ruyi/ruyipkg/repo.py:620
+#: ruyi/ruyipkg/repo.py:617
 #, python-brace-format
 msgid "ignoring manifest with malformed SemVer '{ver}': {path}"
 msgstr "无视软件包清单文件，其语义版本号 '{ver}' 格式错误：{path}"
 
-#: ruyi/ruyipkg/repo.py:815
+#: ruyi/ruyipkg/repo.py:812
 #, python-brace-format
 msgid "UnicodeDecodeError: {path}"
 msgstr "Unicode 解码错误：{path}"
 
-#: ruyi/ruyipkg/repo.py:851
+#: ruyi/ruyipkg/repo.py:848
 #, python-brace-format
 msgid "unexpected return type of cmd plugin '{plugin_id}': {type} is not int."
 msgstr "命令插件 '{plugin_id}' 的返回类型非预期：{type} 不是 int。"
 
-#: ruyi/ruyipkg/repo.py:857
+#: ruyi/ruyipkg/repo.py:854
 msgid "forcing return code to 1; the plugin should be fixed"
 msgstr "强制返回码为 1；该插件需要被修复"
 
@@ -2297,32 +2332,32 @@ msgstr "新的优先级取值"
 msgid "repo '{id}' priority set to {priority}"
 msgstr "软件包仓库 '{id}' 的优先级已设置为 {priority}"
 
-#: ruyi/ruyipkg/unpack.py:190
+#: ruyi/ruyipkg/unpack.py:194
 #, python-brace-format
 msgid "untar failed: command {cmd} returned {retcode}"
 msgstr "tar 解包失败：命令 {cmd} 返回 {retcode}"
 
-#: ruyi/ruyipkg/unpack.py:312
+#: ruyi/ruyipkg/unpack.py:292
 #, python-brace-format
 msgid "unzip failed: command {cmd} returned {retcode}"
 msgstr "unzip 失败：命令 {cmd} 返回 {retcode}"
 
-#: ruyi/ruyipkg/unpack.py:425
+#: ruyi/ruyipkg/unpack.py:345
 #, python-brace-format
 msgid "file '{filename}' does not appear to be a deb"
 msgstr "文件 '{filename}' 似乎不是一个 deb"
 
-#: ruyi/ruyipkg/unpack_method.py:49
+#: ruyi/ruyipkg/unpack_method.py:73
 #, python-brace-format
 msgid "don't know how to unpack file '{filename}' using format '{fmt}'"
 msgstr "不知道如何以 '{fmt}' 格式解包文件 '{filename}'"
 
-#: ruyi/ruyipkg/unpack_method.py:54
+#: ruyi/ruyipkg/unpack_method.py:78
 #, python-brace-format
 msgid "don't know how to unpack file '{filename}'"
 msgstr "不知道如何解包文件 '{filename}'"
 
-#: ruyi/ruyipkg/unpack_method.py:57
+#: ruyi/ruyipkg/unpack_method.py:81
 #, python-brace-format
 msgid "don't know how to unpack format '{fmt}'"
 msgstr "不知道如何解包 '{fmt}' 格式"
@@ -2334,6 +2369,11 @@ msgstr "更新 RuyiSDK 仓库和软件包"
 #: ruyi/ruyipkg/update_cli.py:23
 msgid "only sync the repo with this ID"
 msgstr "仅同步 ID 为此值的仓库"
+
+#: ruyi/ruyipkg/composite_repo.py:102 ruyi/ruyipkg/update_cli.py:43
+#, python-brace-format
+msgid "no active repo with id '{id}'"
+msgstr "没有 ID 为 '{id}' 的活动仓库"
 
 #: ruyi/ruyipkg/update_cli.py:55
 msgid ""
@@ -2357,7 +2397,7 @@ msgstr ""
 "\n"
 "重新运行 [yellow]ruyi install[/] 以升级，不要忘记重新创建任何受影响的虚拟环境。"
 
-#: ruyi/telemetry/provider.py:23
+#: ruyi/telemetry/provider.py:24
 msgid ""
 "\n"
 "RuyiSDK collects minimal usage data in the form of just a version number of\n"
@@ -2389,11 +2429,11 @@ msgstr ""
 "如果您选择不同意，这将是唯一被上传的数据，我们不会生成或保留任何跟踪用的 ID。\n"
 "感谢您帮助我们构建更好的体验！\n"
 
-#: ruyi/telemetry/provider.py:42
+#: ruyi/telemetry/provider.py:43
 msgid "Do you agree to have usage data periodically uploaded?"
 msgstr "您是否同意定期上传使用数据？"
 
-#: ruyi/telemetry/provider.py:44
+#: ruyi/telemetry/provider.py:45
 msgid ""
 "\n"
 "Do you want to opt out of telemetry entirely?"
@@ -2401,97 +2441,97 @@ msgstr ""
 "\n"
 "您是否要完全禁用遥测？"
 
-#: ruyi/telemetry/provider.py:46
+#: ruyi/telemetry/provider.py:47
 msgid "malformed telemetry state: unable to determine upload weekday, nothing will be uploaded"
 msgstr "遥测状态格式错误：无法确定上传日，将不会上传任何数据"
 
-#: ruyi/telemetry/provider.py:121
+#: ruyi/telemetry/provider.py:122
 msgid "telemetry data uploading is now enabled"
 msgstr "现已启用遥测数据上传"
 
-#: ruyi/telemetry/provider.py:124
+#: ruyi/telemetry/provider.py:125
 msgid "you can opt out at any time by running [yellow]ruyi telemetry optout[/]"
 msgstr "您可以随时通过运行 [yellow]ruyi telemetry optout[/] 退出遥测"
 
-#: ruyi/telemetry/provider.py:128
+#: ruyi/telemetry/provider.py:129
 msgid "telemetry mode is now set to local collection only"
 msgstr "遥测模式现已设置为仅本地收集"
 
-#: ruyi/telemetry/provider.py:131
+#: ruyi/telemetry/provider.py:132
 msgid "you can re-enable telemetry data uploading at any time by running [yellow]ruyi telemetry consent[/]"
 msgstr "您可以随时通过运行 [yellow]ruyi telemetry consent[/] 重新启用遥测数据上传"
 
-#: ruyi/telemetry/provider.py:135
+#: ruyi/telemetry/provider.py:136
 msgid "or opt out at any time by running [yellow]ruyi telemetry optout[/]"
 msgstr "或随时通过运行 [yellow]ruyi telemetry optout[/] 退出遥测"
 
-#: ruyi/telemetry/provider.py:138
+#: ruyi/telemetry/provider.py:139
 msgid "telemetry data collection is now disabled"
 msgstr "现已禁用遥测数据收集"
 
-#: ruyi/telemetry/provider.py:141
+#: ruyi/telemetry/provider.py:142
 msgid "you can re-enable telemetry data uploads at any time by running [yellow]ruyi telemetry consent[/]"
 msgstr "您可以随时通过运行 [yellow]ruyi telemetry consent[/] 重新启用遥测数据上传"
 
-#: ruyi/telemetry/provider.py:333
+#: ruyi/telemetry/provider.py:334
 #, python-brace-format
 msgid "scope {scope}: usage information has already been uploaded today at {last_upload_time_str}"
 msgstr "{scope} 范畴：使用信息已于今天 {last_upload_time_str} 上传"
 
-#: ruyi/telemetry/provider.py:342
+#: ruyi/telemetry/provider.py:343
 #, python-brace-format
 msgid "scope {scope}: usage information has already been uploaded sometime today"
 msgstr "{scope} 范畴：使用信息已于今天上传"
 
-#: ruyi/telemetry/provider.py:350
+#: ruyi/telemetry/provider.py:351
 #, python-brace-format
 msgid "scope {scope}: the next upload will happen [bold green]today[/] if not already"
 msgstr "{scope} 范畴：下次上传将在[bold green]今天[/]进行（如果尚未上传）"
 
-#: ruyi/telemetry/provider.py:357
+#: ruyi/telemetry/provider.py:358
 msgid "the next upload will happen anytime [yellow]ruyi[/] is executed:"
 msgstr "下次上传将在执行 [yellow]ruyi[/] 时进行："
 
-#: ruyi/telemetry/provider.py:361
+#: ruyi/telemetry/provider.py:362
 #, python-brace-format
 msgid "  - between [bold green]{time_start}[/] and [bold green]{time_end}[/]"
 msgstr "  - 在 [bold green]{time_start}[/] 和 [bold green]{time_end}[/] 之间"
 
-#: ruyi/telemetry/provider.py:367
+#: ruyi/telemetry/provider.py:368
 msgid "  - or if the last upload is more than a week ago"
 msgstr "  - 或者如果上次上传是一周之前"
 
-#: ruyi/telemetry/provider.py:374
+#: ruyi/telemetry/provider.py:375
 msgid "telemetry mode is [green]off[/]: nothing is collected or uploaded after the first run"
 msgstr "遥测模式为 [green]off[/]：首次运行后，不会收集或上传任何内容"
 
-#: ruyi/telemetry/provider.py:394
+#: ruyi/telemetry/provider.py:395
 msgid "telemetry mode is [green]local[/]: local usage collection only, no usage uploads except if requested"
 msgstr "遥测模式为 [green]local[/]：仅本地使用收集，除非明确请求否则不会上传"
 
-#: ruyi/telemetry/provider.py:406
+#: ruyi/telemetry/provider.py:407
 msgid "telemetry mode is [green]on[/]: usage data is collected and periodically uploaded"
 msgstr "遥测模式为 [green]on[/]：使用数据会被收集并定期上传"
 
-#: ruyi/telemetry/provider.py:411
+#: ruyi/telemetry/provider.py:412
 #, python-brace-format
 msgid "non-tracking usage information will be uploaded to RuyiSDK-managed servers [bold green]every {weekday}[/]"
 msgstr "无法用来追踪用户身份的使用信息将于[bold green]每{weekday}[/]上传到 RuyiSDK 管理的服务器"
 
-#: ruyi/telemetry/provider.py:419
+#: ruyi/telemetry/provider.py:420
 #, python-brace-format
 msgid "this [yellow]ruyi[/] installation has telemetry mode set to [yellow]on[/], and [bold]will upload non-tracking usage information to RuyiSDK-managed servers[/] [bold green]every {weekday}[/]"
 msgstr "本 [yellow]ruyi[/] 安装的遥测模式被设置为 [yellow]on[/]，[bold]将于[bold green]每{weekday}[/]上传无法用来追踪用户身份的使用信息到 RuyiSDK 管理的服务器[/]"
 
-#: ruyi/telemetry/provider.py:428
+#: ruyi/telemetry/provider.py:429
 msgid "in order to hide this banner:"
 msgstr "要隐藏此横幅："
 
-#: ruyi/telemetry/provider.py:429
+#: ruyi/telemetry/provider.py:430
 msgid " - opt out with [yellow]ruyi telemetry optout[/]"
 msgstr " - 使用 [yellow]ruyi telemetry optout[/] 退出遥测"
 
-#: ruyi/telemetry/provider.py:431
+#: ruyi/telemetry/provider.py:432
 msgid " - or give consent with [yellow]ruyi telemetry consent[/]"
 msgstr " - 或使用 [yellow]ruyi telemetry consent[/] 明确同意"
 
@@ -2527,69 +2567,69 @@ msgstr "遥测模式为 [green]off[/]：不会收集更多数据"
 msgid "Upload collected telemetry data now"
 msgstr "立即上传已收集的遥测数据"
 
-#: ruyi/utils/git.py:86
+#: ruyi/utils/git.py:85
 msgid "transferring objects"
 msgstr "正在传输对象"
 
-#: ruyi/utils/git.py:90
+#: ruyi/utils/git.py:89
 msgid "processing deltas"
 msgstr "正在处理 deltas"
 
-#: ruyi/utils/git.py:123
+#: ruyi/utils/git.py:122
 #, python-brace-format
 msgid "URL of remote '[yellow]{remote}[/]' does not match expected URL"
 msgstr "远端 '[yellow]{remote}[/]' 的 URL 与预期 URL 不匹配"
 
-#: ruyi/utils/git.py:127
+#: ruyi/utils/git.py:126
 #, python-brace-format
 msgid "repository:          [yellow]{path}[/]"
 msgstr "仓库：        [yellow]{path}[/]"
 
-#: ruyi/utils/git.py:128
+#: ruyi/utils/git.py:127
 #, python-brace-format
 msgid "expected remote URL: [yellow]{url}[/]"
 msgstr "预期远端 URL： [yellow]{url}[/]"
 
-#: ruyi/utils/git.py:129
+#: ruyi/utils/git.py:128
 #, python-brace-format
 msgid "actual remote URL:   [yellow]{url}[/]"
 msgstr "实际远端 URL： [yellow]{url}[/]"
 
-#: ruyi/utils/git.py:130
+#: ruyi/utils/git.py:129
 msgid "please [bold red]fix the repo settings manually[/]"
 msgstr "请[bold red]手动修复仓库设置[/]"
 
-#: ruyi/utils/git.py:146
+#: ruyi/utils/git.py:145
 #, python-brace-format
 msgid "failed to fetch from remote URL {url}: {reason}"
 msgstr "从远端 URL {url} 获取失败：{reason}"
 
-#: ruyi/utils/git.py:181
+#: ruyi/utils/git.py:180
 msgid "cannot fast-forward repo to newly fetched state"
 msgstr "无法将仓库快进到新获取的状态"
 
-#: ruyi/utils/git.py:182
+#: ruyi/utils/git.py:181
 msgid "manual intervention is required to avoid data loss"
 msgstr "需要手动干预以避免数据丢失"
 
-#: ruyi/utils/prereqs.py:67
+#: ruyi/utils/prereqs.py:68
 #, python-brace-format
 msgid "The command(s) {cmds} cannot be found in PATH, which [yellow]ruyi[/] requires"
 msgstr "在 PATH 中找不到命令 {cmds}，而 [yellow]ruyi[/] 需要它们"
 
-#: ruyi/utils/prereqs.py:71
+#: ruyi/utils/prereqs.py:72
 msgid "please install and retry"
 msgstr "请安装并重试"
 
-#: ruyi/utils/prereqs.py:77
+#: ruyi/utils/prereqs.py:78
 msgid "please install them and press [green]Enter[/] to retry, or [green]Ctrl+C[/] to exit"
 msgstr "请安装它们并按 [green]Enter[/] 重试，或按 [green]Ctrl+C[/] 退出"
 
-#: ruyi/utils/prereqs.py:83
+#: ruyi/utils/prereqs.py:84
 msgid "exiting due to EOF"
 msgstr "由于 EOF 退出"
 
-#: ruyi/utils/prereqs.py:86
+#: ruyi/utils/prereqs.py:87
 msgid "exiting due to keyboard interrupt"
 msgstr "由于键盘中断退出"
 

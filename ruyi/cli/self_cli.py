@@ -134,7 +134,7 @@ class SelfCleanCommand(
             )
             return 1
 
-        _do_reset(
+        return _do_reset(
             cfg,
             quiet=quiet,
             # state-related
@@ -148,8 +148,6 @@ class SelfCleanCommand(
             progcache=progcache,
             repo=repo,
         )
-
-        return 0
 
 
 class SelfUninstallCommand(
@@ -211,14 +209,18 @@ class SelfUninstallCommand(
         else:
             logger.I(_("uninstallation consent given over CLI, proceeding"))
 
-        _do_reset(
-            cfg,
-            quiet=False,
-            installed_pkgs=purge,
-            all_state=purge,
-            all_cache=purge,
-            self_binary=True,
-        )
+        if (
+            _do_reset(
+                cfg,
+                quiet=False,
+                installed_pkgs=purge,
+                all_state=purge,
+                all_cache=purge,
+                self_binary=True,
+            )
+            != 0
+        ):
+            return 1
 
         logger.I(_("[yellow]ruyi[/] is uninstalled"))
 
@@ -238,7 +240,7 @@ def _do_reset(
     progcache: bool = False,  # ignored if all_cache=True
     repo: bool = False,  # ignored if all_cache=True
     self_binary: bool = False,
-) -> None:
+) -> int:
     logger = cfg.logger
 
     def status(s: str) -> None:
@@ -248,6 +250,10 @@ def _do_reset(
 
     if installed_pkgs:
         status(_("removing installed packages"))
+        from ..ruyipkg.install import remove_all_integrations
+
+        if remove_all_integrations(cfg) != 0:
+            return 1
         shutil.rmtree(cfg.data_root, True)
         cfg.ruyipkg_global_state.purge_installation_info()
 
@@ -311,3 +317,5 @@ def _do_reset(
             # we might have already removed ourselves during the purge; nothing to
             # do now.
             pass
+
+    return 0

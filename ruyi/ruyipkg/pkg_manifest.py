@@ -29,6 +29,7 @@ else:
 import tomlkit
 
 from .host import RuyiHost, canonicalize_host_str, get_native_host
+from .integrations.model import IntegrationHook
 from .msg import RepoMessageStore
 from .unpack_method import UnpackMethod, determine_unpack_method
 
@@ -189,6 +190,12 @@ class ServiceLevelDeclType(TypedDict):
     params: "NotRequired[dict[str, str]]"
 
 
+class IntegrationHookDeclType(TypedDict):
+    id: str
+    kind: str
+    params: "NotRequired[dict[str, object]]"
+
+
 class PackageMetadataDeclType(TypedDict):
     slug: "NotRequired[str]"  # deprecated for v1+
     desc: str
@@ -196,6 +203,7 @@ class PackageMetadataDeclType(TypedDict):
     vendor: VendorDeclType
     service_level: "NotRequired[list[ServiceLevelDeclType]]"
     upstream_version: "NotRequired[str]"
+    integrations: "NotRequired[list[IntegrationHookDeclType]]"
 
 
 class InputPackageManifestType(TypedDict):
@@ -655,6 +663,43 @@ class PackageManifest:
         return PackageServiceLevel(self._data["metadata"].get("service_level", []))
 
     @cached_property
+    def integration_hooks(self) -> tuple[IntegrationHook, ...]:
+        decls = self._data["metadata"].get("integrations", [])
+        if not isinstance(decls, list):
+            raise ValueError("metadata.integrations must be a list")
+
+        hooks: list[IntegrationHook] = []
+        seen_ids: set[str] = set()
+        for decl in decls:
+            if not isinstance(decl, dict):
+                raise ValueError("integration hook declaration must be a table")
+            hook_id = decl.get("id")
+            if not isinstance(hook_id, str):
+                raise ValueError("integration hook id must be a string")
+            kind = decl.get("kind")
+            if not isinstance(kind, str):
+                raise ValueError(f"integration hook {hook_id!r}: kind must be a string")
+            params = decl.get("params", {})
+            if not isinstance(params, dict):
+                raise ValueError(
+                    f"integration hook {hook_id!r}: params must be a table"
+                )
+            _validate_integration_params(params, f"integration hook {hook_id!r}")
+            if hook_id in seen_ids:
+                raise ValueError(f"duplicate integration hook id: {hook_id!r}")
+            seen_ids.add(hook_id)
+            hooks.append(
+                IntegrationHook(
+                    hook_id=hook_id,
+                    kind=kind,
+                    params=params,
+                )
+            )
+
+        hooks.sort(key=lambda h: h.hook_id)
+        return tuple(hooks)
+
+    @cached_property
     def distfiles(self) -> dict[str, DistfileDecl]:
         return {x["name"]: DistfileDecl(x) for x in self._data["distfiles"]}
 
@@ -762,6 +807,17 @@ class BoundPackageManifest(PackageManifest):
             if candidate.is_file():
                 return candidate
         return None
+
+
+def _validate_integration_params(value: object, where: str) -> None:
+    if isinstance(value, dict):
+        for key, nested in value.items():
+            if not isinstance(key, str):
+                raise ValueError(f"{where}: params keys must be strings")
+            _validate_integration_params(nested, where)
+    elif isinstance(value, list):
+        for nested in value:
+            _validate_integration_params(nested, where)
 
 
 PRERELEASE_TAGS_RE: Final = re.compile(r"^(?:alpha|beta|pre|rc)")

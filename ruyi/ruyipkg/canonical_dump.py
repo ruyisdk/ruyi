@@ -22,6 +22,7 @@ from .pkg_manifest import (
     EmulatorDeclType,
     EmulatorProgramDeclType,
     FetchRestrictionDeclType,
+    IntegrationHookDeclType,
     PackageManifest,
     PackageMetadataDeclType,
     ProvisionableDeclType,
@@ -113,6 +114,23 @@ def dump_service_level_decls(x: list[ServiceLevelDeclType]) -> AoT:
     return AoT([dump_service_level_entry(i) for i in x])
 
 
+def dump_integration_hook_decl(x: IntegrationHookDeclType) -> Table:
+    y = table()
+    y.add("id", string(x["id"]))
+    y.add("kind", string(x["kind"]))
+    if params := x.get("params"):
+        params_table = table()
+        for key in sorted(params):
+            params_table.add(key, params[key])
+        y.add("params", params_table)
+    return y
+
+
+def dump_integration_hook_decls(x: list[IntegrationHookDeclType]) -> AoT:
+    sorted_x = sorted(x, key=lambda hook: hook["id"])
+    return AoT([dump_integration_hook_decl(hook) for hook in sorted_x])
+
+
 def dump_metadata_decl(x: PackageMetadataDeclType) -> Table:
     vendor = x["vendor"]
     if vendor.get("data"):
@@ -128,6 +146,9 @@ def dump_metadata_decl(x: PackageMetadataDeclType) -> Table:
     if sl := x.get("service_level"):
         y.add(nl())
         y.add("service_level", dump_service_level_decls(sl))
+    if integrations := x.get("integrations"):
+        y.add(nl())
+        y.add("integrations", dump_integration_hook_decls(integrations))
     return y
 
 
@@ -148,6 +169,8 @@ def _dump_metadata_decl_with_vendor_table(
     y.add("vendor", dump_vendor_table(vendor))
     if sl := x.get("service_level"):
         y.add("service_level", dump_service_level_decls(sl))
+    if integrations := x.get("integrations"):
+        y.add("integrations", dump_integration_hook_decls(integrations))
     return y
 
 

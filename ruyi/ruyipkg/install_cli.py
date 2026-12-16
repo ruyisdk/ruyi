@@ -115,6 +115,14 @@ class InstallCommand(
             help=_("Force re-installation of already installed packages"),
         )
         p.add_argument(
+            "--resync-integrations",
+            action="store_true",
+            help=_(
+                "Retry integration setup for matching installed packages "
+                "without reinstalling them"
+            ),
+        )
+        p.add_argument(
             "--allow-probing-host",
             action=argparse.BooleanOptionalAction,
             default=True,
@@ -130,6 +138,7 @@ class InstallCommand(
         atom_strs: set[str] = set(args.atom)
         fetch_only: bool = args.fetch_only
         reinstall: bool = args.reinstall
+        resync_integrations: bool = args.resync_integrations
 
         allow_probing_host: bool = args.allow_probing_host
         return do_install_atoms(
@@ -139,6 +148,7 @@ class InstallCommand(
             canonicalized_host=canonicalize_host_str(host),
             fetch_only=fetch_only,
             reinstall=reinstall,
+            resync_integrations=resync_integrations,
             allow_probing_host=allow_probing_host,
         )
 
