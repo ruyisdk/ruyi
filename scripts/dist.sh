@@ -80,21 +80,56 @@ do_inner() {
     local _has_binaries_ready=false
     case "$arch" in
     riscv64)
-        if [[ -n $RUYI_DIST_ADDITIONAL_INDEX_URL ]]; then
-            poetry source add -p supplemental ruyi-dist "$RUYI_DIST_ADDITIONAL_INDEX_URL"
+        if [[ -n $RUYI_DIST_RISCV64_WHEELS_INDEXES ]]; then
+            # It's impossible within Poetry's resolution model to simultaneously
+            # attain the following:
+            #
+            # 1. One poetry.lock fits all architectures
+            # 2. PyPI artifacts are preferred
+            # 3. Fallback to RISE (or our own mirror) without kicking out PyPI
+            # 4. No self-deployed aggregating index necessary
+            #
+            # With 1 and 2, 3 is impossible without sacrificing 4. That's
+            # because some packages are just lacking riscv64 wheels on PyPI,
+            # while RISE or our own mirror provides *only* riscv64 wheels.
+            # Poetry only resolves at *package* level, not individual wheels,
+            # so that means for such a dependency, it's either all-PyPI and
+            # no RISC-V, or *RISC-V but no other architectures, not even sdists*,
+            # unless an PyPI-protocol-aware proxy is used that can merge
+            # the wheels before presenting the unified picture to Poetry.
+            # That's a lot of maintenance burden so out of reach.
+            #
+            # Previously, 1 was sacrificed, by making only the riscv64 dist
+            # patch the pyproject.toml on the fly and regenerate the lock to
+            # pull in supplemental wheels from our own mirror. This makes the
+            # Git repository dirty after a riscv64 build. Maintaining that
+            # mirror was also a lot of manual work which is best spent elsewhere.
+            #
+            # Now that RISE provides prebuilt riscv64 wheels for most packages,
+            # and that RISE can be considered a trusted party because it can
+            # be argued that it is logically inconsistent to distrust RISE
+            # when you are doing RISC-V work in the first place, let's work
+            # around Poetry and just install required packages with pip.
+            read -ra _extra_indexes <<< "$RUYI_DIST_RISCV64_WHEELS_INDEXES"
 
-            # override source for arch-specific packages manually, so we don't
-            # have to parse out its version specifier in order to re-add after
-            # removing
-            cat >> pyproject.toml <<EOF
-[tool.poetry.dependencies]
-cffi = {source = "ruyi-dist"}
-lz4 = {source = "ruyi-dist"}
-zstandard = {source = "ruyi-dist"}
-EOF
-            poetry lock
+            green "pre-installing binary wheels from extra index(es)" group
+            local idx
+            for idx in "${_extra_indexes[@]}"; do
+                echo "  - $idx"
+            done
 
+            local _preinstall_args=()
+            for idx in "${_extra_indexes[@]}"; do
+                _preinstall_args+=( --extra-index-url "$idx" )
+            done
+            _preinstall_args+=(
+                --prefer-binary
+                cffi lz4 pyyaml zstandard
+            )
+            poetry run pip install "${_preinstall_args[@]}"
+            endgroup
             _has_binaries_ready=true
+            unset idx _preinstall_args _extra_indexes
         fi
     esac
 
@@ -156,9 +191,9 @@ do_docker_build() {
         -e RUYI_DIST_CACHE_DIR=/ruyi-dist-cache
     )
 
-    if [[ -n $RUYI_DIST_ADDITIONAL_INDEX_URL ]]; then
+    if [[ -n $RUYI_DIST_RISCV64_WHEELS_INDEXES ]]; then
         docker_args+=(
-            -e RUYI_DIST_ADDITIONAL_INDEX_URL="${RUYI_DIST_ADDITIONAL_INDEX_URL}"
+            -e RUYI_DIST_RISCV64_WHEELS_INDEXES="${RUYI_DIST_RISCV64_WHEELS_INDEXES}"
         )
     fi
 
