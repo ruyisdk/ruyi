@@ -277,7 +277,9 @@ jobs:
           cd tests/ruyi-pytest
           # We're not released yet, so no standalone builds with our version
           export RUYI_PYTEST_SKIP_STANDALONE_TESTS=1
-          uv run --with ../.. pytest
+          # There's a pinned Python version in ruyi-pytest currently, which
+          # defeats the purpose of matrix testing. Override it explicitly.
+          uv run --python ${{ matrix.python }} --with ../.. pytest
 
   shellcheck:
     name: lint shell scripts
