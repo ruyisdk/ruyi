@@ -94,6 +94,11 @@ class RuyiHostAPI:
                 "call_subprocess_argv is not available in this plugin context"
             )
         if capture_output:
+            if "call-subprocess-capture-v1" not in self._phctx.capabilities:
+                raise RuntimeError(
+                    "call_subprocess_argv(capture_output=True) is not available in this plugin context"
+                )
+
             result = subprocess.run(
                 argv,
                 check=False,
