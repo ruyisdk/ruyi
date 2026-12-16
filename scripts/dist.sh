@@ -141,6 +141,8 @@ EOF
             done
             _preinstall_args+=(
                 --prefer-binary
+                # Let Poetry install the locked dependency set afterwards.
+                --no-deps
                 "${_preinstall_reqs[@]}"
             )
 
