@@ -5,7 +5,7 @@ import pathlib
 import subprocess
 import time
 import tomllib
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast, overload
 
 from rich.console import Console, RenderableType
 
@@ -82,14 +82,66 @@ class RuyiHostAPI:
     ) -> bool:
         return user_input.ask_for_yesno_confirmation(self._host_logger, prompt, default)
 
+    @overload
     def call_subprocess_argv(
         self,
         argv: list[str],
-    ) -> int:
+        *,
+        capture_output: Literal[False] = False,
+    ) -> int: ...
+
+    @overload
+    def call_subprocess_argv(
+        self,
+        argv: list[str],
+        *,
+        capture_output: Literal[True],
+    ) -> tuple[int, str]: ...
+
+    @overload
+    def call_subprocess_argv(
+        self,
+        argv: list[str],
+        *,
+        capture_output: bool,
+    ) -> int | tuple[int, str]: ...
+
+    def call_subprocess_argv(
+        self,
+        argv: list[str],
+        *,
+        capture_output: bool = False,
+    ) -> int | tuple[int, str]:
+        """Return exit status, or (status, combined stdout/stderr) on capture."""
         if "call-subprocess-v1" not in self._phctx.capabilities:
             raise RuntimeError(
                 "call_subprocess_argv is not available in this plugin context"
             )
+        if capture_output:
+            if "call-subprocess-capture-v1" not in self._phctx.capabilities:
+                raise RuntimeError(
+                    "call_subprocess_argv(capture_output=True) is not available in this plugin context"
+                )
+
+            # SECURITY: Ruyi's threat model considers repos to be trusted, so
+            # are plugins, hence argv is considered trusted and not validated
+            # here. shell=False is explicitly written down here even though it
+            # is the default and expected behavior, to signify that the argv
+            # does NOT need (and is wrong) to be shell-escaped in advance.
+            #
+            # Also because plugins are considered trusted, we also trust authors
+            # to know to not make the subprocess produce so much output to exhaust
+            # the plugin host's memory resources.
+            result = subprocess.run(
+                argv,
+                check=False,
+                shell=False,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                errors="replace",
+            )
+            return result.returncode, result.stdout
         return subprocess.call(argv)
 
     def sleep(self, seconds: float, /) -> None:

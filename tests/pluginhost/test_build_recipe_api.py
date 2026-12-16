@@ -126,6 +126,7 @@ def test_recipe_phctx_has_build_recipe_capability(
     assert "build-recipe-v1" in phctx.capabilities
     # Recipes must go through ctx.subprocess; raw subprocess is denied.
     assert "call-subprocess-v1" not in phctx.capabilities
+    assert "call-subprocess-capture-v1" not in phctx.capabilities
 
 
 def test_plain_phctx_does_not_have_build_recipe_capability(
@@ -134,6 +135,7 @@ def test_plain_phctx_does_not_have_build_recipe_capability(
     phctx = _make_plain_phctx(tmp_path, ruyi_logger)
     assert "build-recipe-v1" not in phctx.capabilities
     assert "call-subprocess-v1" in phctx.capabilities
+    assert "call-subprocess-capture-v1" in phctx.capabilities
 
 
 def test_build_namespace_gated_on_capability(
@@ -180,3 +182,5 @@ def test_call_subprocess_rejected_in_recipe_context(
     )
     with pytest.raises(RuntimeError, match="call_subprocess_argv is not available"):
         host_api.call_subprocess_argv(["/bin/true"])
+    with pytest.raises(RuntimeError, match="call_subprocess_argv is not available"):
+        host_api.call_subprocess_argv(["/bin/true"], capture_output=True)
