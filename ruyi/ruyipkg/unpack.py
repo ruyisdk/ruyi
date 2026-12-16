@@ -263,7 +263,7 @@ def _wrap_decompressed(
         case UnpackMethod.ZST:
             import zstandard
 
-            with zstandard.ZstdDecompressor().stream_reader(stream) as zstFile:  # type: ignore[arg-type]  # in fact only read() is used
+            with zstandard.ZstdDecompressor().stream_reader(stream) as zstFile:
                 yield zstFile
         case UnpackMethod.LZ4:
             import lz4.frame
