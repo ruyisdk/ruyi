@@ -106,9 +106,11 @@ do_inner() {
             # mirror was also a lot of manual work which is best spent elsewhere.
             #
             # Now that RISE provides prebuilt riscv64 wheels for most packages,
-            # and that RISE can be considered a trusted party because it can
-            # be argued that it is logically inconsistent to distrust RISE
-            # when you are doing RISC-V work in the first place, let's work
+            # the RISE registry and the ISCAS mirror are treated as trusted
+            # distribution sources for the riscv64 wheels, alongside PyPI and
+            # the builder image. Index compromise is accepted under the current
+            # build threat model; verifying wheel provenance would require an
+            # independently maintained hash or signature allowlist. Let's work
             # around Poetry and just install required packages with pip.
             read -ra _extra_indexes <<< "$RUYI_DIST_RISCV64_WHEELS_INDEXES"
 
