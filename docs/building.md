@@ -57,7 +57,7 @@ binfmt\_misc 配置中使用了 `F` (freeze) flag 以保证从未经修改的目
 对于没有条件运行 Docker，或者官方未提供适用的构建容器镜像等等场合，您只能选择非基于
 Docker 的构建方式。您需要自行准备环境：
 
-* Python 版本：详见 `pyproject.toml`。目前官方使用的 Python 版本为 3.12.x。
+* Python 版本：详见 `pyproject.toml`。请查阅 `scripts/dist-image` 的镜像构建脚本来找到目前官方使用的 Python 版本与构建配置。
 * 需要在 `PATH` 中有以下软件可用：
     * 所有情况下
         * `poetry`
@@ -105,7 +105,7 @@ Linux 环境下的非基于 Docker 的构建很相似。请参考 GitHub Actions
 
 macOS 的构建采用非 Docker 方式，与 Linux 下的非 Docker 构建类似。需要预先准备：
 
-* Python 版本：详见 `pyproject.toml`。目前官方使用的 Python 版本为 3.15.x。
+* Python 版本：详见 `pyproject.toml`。请查阅 GHA 工作流 `dist-macos` 任务的定义来找到目前官方使用的 Python 版本。
 * 需要在 `PATH` 中有以下软件可用：
     * `poetry`
 
