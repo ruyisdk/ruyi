@@ -80,21 +80,104 @@ do_inner() {
     local _has_binaries_ready=false
     case "$arch" in
     riscv64)
-        if [[ -n $RUYI_DIST_ADDITIONAL_INDEX_URL ]]; then
-            poetry source add -p supplemental ruyi-dist "$RUYI_DIST_ADDITIONAL_INDEX_URL"
+        if [[ -n $RUYI_DIST_RISCV64_WHEELS_INDEXES ]]; then
+            # It's impossible within Poetry's resolution model to simultaneously
+            # attain the following:
+            #
+            # 1. One poetry.lock fits all architectures
+            # 2. PyPI artifacts are preferred
+            # 3. Fallback to RISE (or our own mirror) without kicking out PyPI
+            # 4. No self-deployed aggregating index necessary
+            #
+            # With 1 and 2, 3 is impossible without sacrificing 4. That's
+            # because some packages are just lacking riscv64 wheels on PyPI,
+            # while RISE or our own mirror provides *only* riscv64 wheels.
+            # Poetry only resolves at *package* level, not individual wheels,
+            # so that means for such a dependency, it's either all-PyPI and
+            # no RISC-V, or *RISC-V but no other architectures, not even sdists*,
+            # unless an PyPI-protocol-aware proxy is used that can merge
+            # the wheels before presenting the unified picture to Poetry.
+            # That's a lot of maintenance burden so out of reach.
+            #
+            # Previously, 1 was sacrificed, by making only the riscv64 dist
+            # patch the pyproject.toml on the fly and regenerate the lock to
+            # pull in supplemental wheels from our own mirror. This makes the
+            # Git repository dirty after a riscv64 build. Maintaining that
+            # mirror was also a lot of manual work which is best spent elsewhere.
+            #
+            # Now that RISE provides prebuilt riscv64 wheels for most packages,
+            # the RISE registry and the ISCAS mirror are treated as trusted
+            # distribution sources for the riscv64 wheels, alongside PyPI and
+            # the builder image. Index compromise is accepted under the current
+            # build threat model; verifying wheel provenance would require an
+            # independently maintained hash or signature allowlist. Let's work
+            # around Poetry and just install required packages with pip.
+            read -ra _extra_indexes <<< "$RUYI_DIST_RISCV64_WHEELS_INDEXES"
 
-            # override source for arch-specific packages manually, so we don't
-            # have to parse out its version specifier in order to re-add after
-            # removing
-            cat >> pyproject.toml <<EOF
-[tool.poetry.dependencies]
-cffi = {source = "ruyi-dist"}
-lz4 = {source = "ruyi-dist"}
-zstandard = {source = "ruyi-dist"}
+            green "pre-installing binary wheels from extra index(es)" group
+
+            local _preinstall_pkgs=( cffi lz4 pyyaml zstandard )
+            local _locked_requirements
+            _locked_requirements="$(
+                poetry run python - "${_preinstall_pkgs[@]}" <<'EOF'
+import sys
+import tomllib
+from pathlib import Path
+
+wanted = set(sys.argv[1:])
+lock = tomllib.loads(Path("poetry.lock").read_text(encoding="utf-8"))
+versions = {
+    package["name"].lower(): package["version"]
+    for package in lock["package"]
+    if package["name"].lower() in wanted
+}
+print(" ".join(f"{name}=={versions[name]}" for name in sys.argv[1:]))
 EOF
-            poetry lock
+            )"
+            local _preinstall_reqs=()
+            read -r -a _preinstall_reqs <<< "$_locked_requirements"
 
+            local _preinstall_args=()
+            for idx in "${_extra_indexes[@]}"; do
+                _preinstall_args+=( --extra-index-url "$idx" )
+            done
+            _preinstall_args+=(
+                --prefer-binary
+                # Let Poetry install the locked dependency set afterwards.
+                --no-deps
+                "${_preinstall_reqs[@]}"
+            )
+
+            # Workaround: The ISCAS mirror may respond with an invalid
+            # "Content-Type: text/html; charset=utf-8,gbk" header, which makes
+            # pip fail to decode its simple index pages. Register the
+            # normalized codec name as an alias of UTF-8 for the pip invocation.
+            local _pip_compat_dir="$RUYI_DIST_BUILD_DIR/pip-compat"
+            mkdir -p "$_pip_compat_dir"
+            cat > "$_pip_compat_dir/sitecustomize.py" <<'EOF'
+import codecs
+
+
+def _register_compat_codecs():
+    def search_function(encoding_name):
+        normalized = "".join(
+            char if char.isalnum() else "_" for char in encoding_name.lower()
+        )
+        if normalized == "utf_8_gbk":
+            return codecs.lookup("utf-8")
+        return None
+
+    codecs.register(search_function)
+
+
+_register_compat_codecs()
+EOF
+            PYTHONPATH="${_pip_compat_dir}${PYTHONPATH:+:$PYTHONPATH}" \
+                poetry run pip install "${_preinstall_args[@]}"
+            endgroup
             _has_binaries_ready=true
+            unset idx _preinstall_args _preinstall_pkgs _preinstall_reqs \
+                _locked_requirements _extra_indexes _pip_compat_dir
         fi
     esac
 
@@ -156,9 +239,9 @@ do_docker_build() {
         -e RUYI_DIST_CACHE_DIR=/ruyi-dist-cache
     )
 
-    if [[ -n $RUYI_DIST_ADDITIONAL_INDEX_URL ]]; then
+    if [[ -n $RUYI_DIST_RISCV64_WHEELS_INDEXES ]]; then
         docker_args+=(
-            -e RUYI_DIST_ADDITIONAL_INDEX_URL="${RUYI_DIST_ADDITIONAL_INDEX_URL}"
+            -e RUYI_DIST_RISCV64_WHEELS_INDEXES="${RUYI_DIST_RISCV64_WHEELS_INDEXES}"
         )
     fi
 

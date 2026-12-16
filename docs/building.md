@@ -57,7 +57,7 @@ binfmt\_misc 配置中使用了 `F` (freeze) flag 以保证从未经修改的目
 对于没有条件运行 Docker，或者官方未提供适用的构建容器镜像等等场合，您只能选择非基于
 Docker 的构建方式。您需要自行准备环境：
 
-* Python 版本：详见 `pyproject.toml`。目前官方使用的 Python 版本为 3.12.x。
+* Python 版本：详见 `pyproject.toml`。请查阅 `scripts/dist-image` 的镜像构建脚本来找到目前官方使用的 Python 版本与构建配置。
 * 需要在 `PATH` 中有以下软件可用：
     * 所有情况下
         * `poetry`
@@ -105,11 +105,9 @@ Linux 环境下的非基于 Docker 的构建很相似。请参考 GitHub Actions
 
 macOS 的构建采用非 Docker 方式，与 Linux 下的非 Docker 构建类似。需要预先准备：
 
-* Python 版本：详见 `pyproject.toml`。目前官方使用的 Python 版本为 3.13.x。
+* Python 版本：详见 `pyproject.toml`。请查阅 GHA 工作流 `dist-macos` 任务的定义来找到目前官方使用的 Python 版本。
 * 需要在 `PATH` 中有以下软件可用：
     * `poetry`
-* 注意：无需安装 `lz4` 和 `zstd`，除非需要解压相应格式的分发包。
-* 对于 `auditwheel`、`cibuildwheel`、`maturin`，只有需要现场编译原生扩展时才需要。
 
 ```sh
 export RUYI_DIST_BUILD_DIR="$(pwd)/build"
@@ -119,13 +117,12 @@ poetry install --with=dist
 poetry run python scripts/dist-inner.py
 ```
 
-当前 macOS 支持的功能列表：
+当前已知 `ruyi` 在 macOS 上有以下功能可用：
 
-* `ruyi extract` — 受支持的压缩格式（tar.gz, tar.bz2, tar.xz, zip 等）均可解压
-* `ruyi admin build-package` — 构建执行器本身跨平台，但配方命令的可用性取决于实际编写情况
-* 软件包管理基本操作（list、search、update 等）
+* `ruyi admin build-package`: 构建执行器本身跨平台，但配方命令的可用性取决于实际编写情况
+* 软件包管理基本操作（`ruyi extract`、`ruyi install`、`ruyi list`、`ruyi update`、`ruyi uninstall` 等）
+* 虚拟环境（`ruyi venv`）
 
 以下功能尚未在 macOS 上验证或支持：
 
 * 设备烧录（device provisioning）
-* 虚拟环境创建（`ruyi venv`）与工具链多路复用（toolchain mux）

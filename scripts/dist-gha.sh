@@ -9,7 +9,9 @@ export RUYI_DIST_BUILD_DIR=/github/workspace/build
 export RUYI_DIST_CACHE_DIR=/github/workspace/build-cache/ruyi-dist-cache
 export RUYI_DIST_INNER_CONTAINERIZED=x
 export RUYI_DIST_INNER=x
-export RUYI_DIST_ADDITIONAL_INDEX_URL=https://mirror.iscas.ac.cn/ruyisdk/dist/python-wheels/simple/
+# The ISCAS mirror is still kept because the RISE registry hasn't fully caught
+# up with Python 3.15-compatible wheels yet.
+export RUYI_DIST_RISCV64_WHEELS_INDEXES="https://pypi.riseproject.dev/simple/ https://mirror.iscas.ac.cn/ruyisdk/dist/python-wheels/simple/"
 "$MY_DIR"/dist.sh "$@"
 ret=$?
 

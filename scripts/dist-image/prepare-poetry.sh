@@ -51,20 +51,20 @@ _pip_install() {
 
 # poetry should be put into its own venv to avoid contaminating the dist build
 # venv; otherwise nuitka can and will see additional imports leading to bloat
-python3.14 -m venv /home/b/build-tools-venv
+python3.15 -m venv /home/b/build-tools-venv
 # shellcheck disable=SC1091
 . /home/b/build-tools-venv/bin/activate
 hash -r
 _pip_install -U pip setuptools wheel
 _pip_install poetry
-_pip_install maturin==1.13.1 cibuildwheel~=3.4.1 auditwheel==6.6.0
+_pip_install maturin==1.16.0 cibuildwheel~=4.4.0 auditwheel==6.8.2
 deactivate
 hash -r
 for tool in poetry maturin cibuildwheel auditwheel; do
     ln -s /home/b/build-tools-venv/bin/"$tool" /usr/local/bin/"$tool"
 done
 
-python3.14 -m venv /home/b/venv
+python3.15 -m venv /home/b/venv
 # shellcheck disable=SC1091
 . /home/b/venv/bin/activate
 hash -r
