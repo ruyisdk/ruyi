@@ -113,10 +113,6 @@ do_inner() {
             read -ra _extra_indexes <<< "$RUYI_DIST_RISCV64_WHEELS_INDEXES"
 
             green "pre-installing binary wheels from extra index(es)" group
-            local idx
-            for idx in "${_extra_indexes[@]}"; do
-                echo "  - $idx"
-            done
 
             local _preinstall_args=()
             for idx in "${_extra_indexes[@]}"; do
