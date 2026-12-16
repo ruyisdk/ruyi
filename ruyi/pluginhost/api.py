@@ -5,7 +5,7 @@ import pathlib
 import subprocess
 import time
 import tomllib
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast, overload
 
 from rich.console import Console, RenderableType
 
@@ -81,6 +81,30 @@ class RuyiHostAPI:
         default: bool = False,
     ) -> bool:
         return user_input.ask_for_yesno_confirmation(self._host_logger, prompt, default)
+
+    @overload
+    def call_subprocess_argv(
+        self,
+        argv: list[str],
+        *,
+        capture_output: Literal[False] = False,
+    ) -> int: ...
+
+    @overload
+    def call_subprocess_argv(
+        self,
+        argv: list[str],
+        *,
+        capture_output: Literal[True],
+    ) -> tuple[int, str]: ...
+
+    @overload
+    def call_subprocess_argv(
+        self,
+        argv: list[str],
+        *,
+        capture_output: bool,
+    ) -> int | tuple[int, str]: ...
 
     def call_subprocess_argv(
         self,
