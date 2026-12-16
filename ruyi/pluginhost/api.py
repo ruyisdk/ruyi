@@ -99,9 +99,19 @@ class RuyiHostAPI:
                     "call_subprocess_argv(capture_output=True) is not available in this plugin context"
                 )
 
+            # SECURITY: Ruyi's threat model considers repos to be trusted, so
+            # are plugins, hence argv is considered trusted and not validated
+            # here. shell=False is explicitly written down here even though it
+            # is the default and expected behavior, to signify that the argv
+            # does NOT need (and is wrong) to be shell-escaped in advance.
+            #
+            # Also because plugins are considered trusted, we also trust authors
+            # to know to not make the subprocess produce so much output to exhaust
+            # the plugin host's memory resources.
             result = subprocess.run(
                 argv,
                 check=False,
+                shell=False,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
