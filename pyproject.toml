@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [project]
 name = "ruyi"
-version = "0.56.0-alpha.20261123"
+version = "0.56.0-beta.20261217"
 description = "Package manager for RuyiSDK"
 keywords = [
   "package manager",
