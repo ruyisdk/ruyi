@@ -543,7 +543,7 @@ jobs:
             ${{ runner.os }}-tgt-${{ matrix.arch }}-r4
             ${{ runner.os }}-tgt-${{ matrix.arch }}
           path: |
-            /clcache
+            D:\clcache
 
       - name: Install deps
         if: success() && !matrix.skip
