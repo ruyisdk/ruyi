@@ -78,7 +78,7 @@ extra_artifact_roots = ["/tmp"]     # 可选：允许产物落在项目根之外
 
 * `ctx.subprocess(argv, cwd=None, env=None, produces=[], sources=[]) -> Invocation` — 构造一个子进程调用计划。该方法**不立即执行**，仅返回一个不可变记录，由宿主在计划返回后统一调度。`sources` 声明本次调用依赖的源码输入。
 * `ctx.artifact(glob, root=None) -> Artifact` — 声明一个产物 glob。`root` 为 `None` 时取项目标记文件的 `output_dir`；为绝对路径时必须落在 `extra_artifact_roots` 允许的前缀下。
-* `ctx.source(name, urls, checksums, size) -> SourceInput` — 声明一份受 Ruyi 管理的源码归档输入。该方法在计划阶段构造一个不可变记录，`path` 为归档在共享 distfiles 缓存中的确定路径；宿主在运行引用它的 `Invocation` 前完成获取与校验。
+* `ctx.source(atom: str) -> SourceInput` 与 `ctx.source(name, urls, checksums, size) -> SourceInput` — 声明一份受 Ruyi 管理的源码归档输入，以 `@overload` 区分两种形态。传入原子字符串时，宿主在项目固定的软件源集合中解析该原子对应的分发文件；传入显式字段时，宿主直接采用所给的 URL、校验和与大小，供固定软件源集合尚未收录的源码作为退路。该方法在计划阶段构造一个不可变记录，`path` 为归档在共享 distfiles 缓存中的确定路径；宿主在运行引用它的 `Invocation` 前完成获取与校验。
 * `ctx.var(name, default=None) -> str` — 读取命令行传入的 `-v NAME=VALUE` 变量。未提供且无默认值为错误。
 * `ctx.repo_root: str` — 项目根绝对路径。
 * `ctx.repo_path(rel: str) -> str` — 相对项目根的安全路径拼接（内含反 `..` 逃逸检查）。
@@ -88,18 +88,15 @@ extra_artifact_roots = ["/tmp"]     # 可选：允许产物落在项目根之外
 
 ### 源码输入（source input）
 
-Ruyi 交回校验通过的原始归档，解压与打补丁由内层构建脚本负责。
+Ruyi 交回校验通过的原始归档，而解压与打补丁交由内层构建脚本负责。
 
-原子解析与版本选择由配方空间的插件完成：插件读取随项目固定的索引，产出 `ctx.source(...)` 所需的各参数。`ctx.source(...)` 接收已解析的 URL、校验和与大小。
+`ctx.source(...)` 支持两种输入形态。传入原子字符串时，宿主在项目固定的软件源集合中完成原子匹配与分发文件定位，并复用本体既有的镜像展开、获取限制与断点续传逻辑。传入显式字段（`name`、`urls`、`checksums`、`size`）时，宿主按所给元数据获取并校验，供固定软件源集合尚未收录的源码作为退路。显式字段可由 `ruyi admin checksum` 生成、随配方提交，再经 `RUYI.load_toml` 读入。
 
-一份配方将 vendored 的源码归档声明为受管理输入：
+一份配方以原子声明受管理的源码输入：
 
 ```python
-load("ruyi-build://lib/index.star", "resolve_source")
-
-
 def build_qemu_riscv_upstream(ctx):
-    src = ctx.source(**resolve_source("source/qemu(==10.0.4)"))
+    src = ctx.source("source/qemu(==11.0.0)")
     return ctx.subprocess(
         argv=docker_run(
             image=pkgbuilder_image_tag("unified", "amd64"),
@@ -111,7 +108,38 @@ def build_qemu_riscv_upstream(ctx):
     )
 ```
 
-## 加载路径 URI Scheme
+## 软件源隔离与原子解析
+
+### 固定软件源集合
+
+配方项目的标记文件声明本项目构建时所依据的软件源集合，并复用主配置 `[[repos]]` 条目的字段形状（`id`、`remote`、`branch`、`local`、`priority`、`active`）。`ruyi admin build-package` 构建时仅采用标记文件声明的软件源集合，从而不引入用户环境中的任何软件源配置，也不隐含名为 `ruyisdk` 的默认软件源。参与解析的每一个软件源均须在标记文件中显式列出，且 overlay 优先级由其 `priority` 决定。
+
+对于仅含 `local`、不含 `remote` 的条目，Ruyi 视其为本地软件源：按既有路径读取其内容，且不执行同步。以 git submodule 形式固定于某提交的 packages-index 即以此形态被声明，且其 gitlink 即为版本固定点。
+
+对于标记文件内相对形式的 `local` 路径，以标记文件所在目录为基准解析；绝对路径亦被接受。该规则使固定软件源的声明在仓库克隆、CI 检出等场景下保持可移植。用户主配置中的 `local` 仍要求绝对路径。
+
+对于审计方日后要求重现若干版本乃至数年前的构建这一诉求，由标记文件固定的软件源引用配合当时的 `ruyi` 版本共同承担：某次发布对应一组固定于某提交或分支的软件源集合，而推进该分支即相当于 binNMU 操作。
+
+### SupportsRepoOps
+
+本体的软件源聚合与分发文件获取机制经由一个宿主配置对象取得其所需能力。为使构建配方上下文无须构造完整的 `GlobalConfig`（其中新闻、遥测等设施与构建无关，遥测尤其不应在构建上下文中重复或触发），本体定义 `SupportsRepoOps` 协议，该协议仅涵盖这些机制实际消费的成员：
+
+```python
+class SupportsRepoOps(ProvidesLogger, Protocol):
+    lang_code: str
+    cache_root: os.PathLike[Any]
+    have_overridden_repo_dir: bool
+
+    def ensure_distfiles_dir(self) -> str: ...
+```
+
+`CompositeRepo`、`MetadataRepo`、`Distfile` 将其对 `GlobalConfig` 的依赖改为依赖该协议。`GlobalConfig` 在结构上满足 `SupportsRepoOps`，故既有调用方的运行期行为不变。`ruyi admin build-package` 以标记文件声明的软件源集合构造 `CompositeRepo`，并为其提供一个仅实现该协议的轻量宿主对象，该对象不含新闻与遥测，从而在类型层面保证构建配方上下文无从触达这些设施。
+
+对于新闻读取，原先经宿主配置对象上的 `news_read_status` 取得读取状态。为使 `SupportsRepoOps` 不涵盖新闻，`MetadataRepo` 与 `CompositeRepo` 的新闻方法改为以参数接收读取状态存储，再由既有的新闻命令在调用时传入。
+
+### 分发文件缓存
+
+`build-package` 隔离软件源配置，但分发文件缓存仍沿用用户的共享缓存。该缓存按校验和内容寻址，以便复用已下载的分发文件。
 
 现有的 `ruyi/pluginhost/paths.py` 已经支持以下 URI scheme：
 
@@ -230,12 +258,13 @@ ruyi admin build-package <RECIPE.star>
 * **项目边界**由标记文件**客观决定**，不依赖环境变量、工作目录或 git 状态，从而避免"误把某个随意目录当作项目根"的隐性风险。
 * **路径逃逸**：`ruyi-build://`、`ruyi-build-data://`、`ctx.repo_path(...)` 均在 realpath 解析后强制路径仍位于项目根下；`ctx.artifact(root=...)` 的绝对路径必须落在 `extra_artifact_roots` 白名单中。
 * **模块加载上下文隔离**：`build-recipe-v1` feature 仅在以构建配方身份加载时启用；普通 `packages-index` 插件无法访问 `RUYI.build`；构建配方无法调用 `RUYI.call_subprocess_argv` 绕过 `ctx.subprocess` 的计划化管控。
-* **源码输入完整性**：`ctx.source(...)` 的归档按声明的校验和与大小校验；`name` 须为不含路径分隔符的裸文件名，防止写出 distfiles 缓存之外。
+* **软件源隔离**：`build-package` 仅依据标记文件声明的固定软件源集合解析原子，故不受用户环境软件源配置影响。
+* **源码输入完整性**：`ctx.source(...)` 的归档按声明或解析所得的校验和与大小校验；`name` 须为不含路径分隔符的裸文件名，防止写出 distfiles 缓存之外。
 
 ## 设计取舍（Alternatives considered）
 
-* **交回形态**：可交回原始归档，或交回解压、打补丁后的目录。取原始归档：分发件元数据只记录 `strip_components` 与解压方式，打补丁顺序、去二进制化等步骤由内层脚本按需完成。解压后目录可日后以同一 API 契约扩展。
-* **原子解析位置**：可在本体内解析，或由配方空间读取固定索引解析。取后者：固定于某提交的索引配合显式校验和给出可复现、可审计的源码身份，解析也与用户已配置的 packages-index 相互独立。若需由本体按固定版本拉取索引，可另行新增。
+* **交回形态**：可交回原始归档，或交回解压、打补丁后的目录。取原始归档：分发文件元数据只记录 `strip_components` 与解压方式，打补丁顺序、去二进制化等步骤由内层脚本按需完成。解压后目录可日后以同一 API 契约扩展。
+* **原子解析位置**：可在本体内依据固定软件源集合解析，或由配方空间读取固定索引自行解析。取前者：标记文件声明的固定、隔离的软件源集合既给出可复现、可审计的源码身份，又使本体既有的原子匹配、镜像展开与分发文件获取逻辑得以复用，从而省去在配方空间重建解析逻辑。可复现性由隔离性承担：解析所依据的软件源集合固定于某提交，且与用户环境相互独立。
 
 ## 与现状的关系、演进路径
 
