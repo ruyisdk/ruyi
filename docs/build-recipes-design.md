@@ -76,14 +76,40 @@ extra_artifact_roots = ["/tmp"]     # 可选：允许产物落在项目根之外
 
 `ctx` 是每次调度时由宿主新建的上下文对象，绑定到具体的某次被调度构建，仅在该 `fn(ctx)` 调用期间有效：
 
-* `ctx.subprocess(argv, cwd=None, env=None, produces=[]) -> Invocation` — 构造一个子进程调用计划。该方法**不立即执行**，仅返回一个不可变记录，由宿主在计划返回后统一调度。
+* `ctx.subprocess(argv, cwd=None, env=None, produces=[], sources=[]) -> Invocation` — 构造一个子进程调用计划。该方法**不立即执行**，仅返回一个不可变记录，由宿主在计划返回后统一调度。`sources` 声明本次调用依赖的源码输入。
 * `ctx.artifact(glob, root=None) -> Artifact` — 声明一个产物 glob。`root` 为 `None` 时取项目标记文件的 `output_dir`；为绝对路径时必须落在 `extra_artifact_roots` 允许的前缀下。
+* `ctx.source(name, urls, checksums, size) -> SourceInput` — 声明一份受 Ruyi 管理的源码归档输入。该方法在计划阶段构造一个不可变记录，`path` 为归档在共享 distfiles 缓存中的确定路径；宿主在运行引用它的 `Invocation` 前完成获取与校验。
 * `ctx.var(name, default=None) -> str` — 读取命令行传入的 `-v NAME=VALUE` 变量。未提供且无默认值为错误。
 * `ctx.repo_root: str` — 项目根绝对路径。
 * `ctx.repo_path(rel: str) -> str` — 相对项目根的安全路径拼接（内含反 `..` 逃逸检查）。
 * `ctx.name: str` — 当前调度构建的名称；`ctx.recipe_file: str` — 触发本次调度的 `.star` 文件路径。两者主要用于错误信息与构建报告。
 
 故意保持极简：**Ruyi 本体 API 中不存在 `docker_run`、`driver`、`input_config` 这些概念**。Docker 封装与 image tag 管理属于"配方上用户空间"的工具，由配方作者在项目内以 Starlark 库的形式（例如 `lib/docker.star`）提供，通过 `ruyi-build://` URI 被其他配方 `load` 复用。Ruyi 本体只认 `subprocess`。
+
+### 源码输入（source input）
+
+Ruyi 交回校验通过的原始归档，解压与打补丁由内层构建脚本负责。
+
+原子解析与版本选择由配方空间的插件完成：插件读取随项目固定的索引，产出 `ctx.source(...)` 所需的各参数。`ctx.source(...)` 接收已解析的 URL、校验和与大小。
+
+一份配方将 vendored 的源码归档声明为受管理输入：
+
+```python
+load("ruyi-build://lib/index.star", "resolve_source")
+
+
+def build_qemu_riscv_upstream(ctx):
+    src = ctx.source(**resolve_source("source/qemu(==10.0.4)"))
+    return ctx.subprocess(
+        argv=docker_run(
+            image=pkgbuilder_image_tag("unified", "amd64"),
+            mounts_ro=[(src.path, "/tmp/src.tar.xz")],
+            argv=["ruyi-build-qemu-inner", "/tmp/config.sh", "amd64", "both"],
+        ),
+        cwd=ctx.repo_root,
+        sources=[src],
+    )
+```
 
 ## 加载路径 URI Scheme
 
@@ -194,7 +220,7 @@ ruyi admin build-package <RECIPE.star>
 <output_dir>/_ruyi-build-report.<recipe_slug>.<build_name>.<timestamp>.toml
 ```
 
-内容包括：配方文件路径、构建名称、解析后的 argv/env/cwd、所有匹配到的产物绝对路径、每个产物的大小与 sha256/sha512，以及执行时间戳。该报告同时是未来可能实现的 `ruyi admin publish-package` 命令的消费对象。
+内容包括：配方文件路径、构建名称、解析后的 argv/env/cwd、所有匹配到的产物绝对路径、每个产物的大小与 sha256/sha512，以及执行时间戳。该报告同时是未来可能实现的 `ruyi admin publish-package` 命令的消费对象。报告为每个源码输入追加归档名、本地路径、大小与校验和，补全「源码哈希 → 产出物哈希」的审计链路。
 
 为便于操作者将构建结果补入 `packages-index`，命令在成功结束时向标准输出打印一段可直接粘贴的 `[[distfiles]]` TOML 片段。当前版本不自动修改任何 `packages-index` 清单。
 
@@ -204,6 +230,12 @@ ruyi admin build-package <RECIPE.star>
 * **项目边界**由标记文件**客观决定**，不依赖环境变量、工作目录或 git 状态，从而避免"误把某个随意目录当作项目根"的隐性风险。
 * **路径逃逸**：`ruyi-build://`、`ruyi-build-data://`、`ctx.repo_path(...)` 均在 realpath 解析后强制路径仍位于项目根下；`ctx.artifact(root=...)` 的绝对路径必须落在 `extra_artifact_roots` 白名单中。
 * **模块加载上下文隔离**：`build-recipe-v1` feature 仅在以构建配方身份加载时启用；普通 `packages-index` 插件无法访问 `RUYI.build`；构建配方无法调用 `RUYI.call_subprocess_argv` 绕过 `ctx.subprocess` 的计划化管控。
+* **源码输入完整性**：`ctx.source(...)` 的归档按声明的校验和与大小校验；`name` 须为不含路径分隔符的裸文件名，防止写出 distfiles 缓存之外。
+
+## 设计取舍（Alternatives considered）
+
+* **交回形态**：可交回原始归档，或交回解压、打补丁后的目录。取原始归档：分发件元数据只记录 `strip_components` 与解压方式，打补丁顺序、去二进制化等步骤由内层脚本按需完成。解压后目录可日后以同一 API 契约扩展。
+* **原子解析位置**：可在本体内解析，或由配方空间读取固定索引解析。取后者：固定于某提交的索引配合显式校验和给出可复现、可审计的源码身份，解析也与用户已配置的 packages-index 相互独立。若需由本体按固定版本拉取索引，可另行新增。
 
 ## 与现状的关系、演进路径
 
