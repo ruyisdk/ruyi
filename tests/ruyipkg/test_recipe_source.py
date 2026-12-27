@@ -7,7 +7,6 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ruyi.log import RuyiLogger
 from ruyi.pluginhost.build_api import SourceInput
 from ruyi.ruyipkg import recipe_source
 from ruyi.ruyipkg.fetcher import BaseFetcher
@@ -34,7 +33,6 @@ def _make_env() -> MockLoggerAndGlobalMode:
 
 def test_materialize_skips_when_present_and_valid(
     tmp_path: pathlib.Path,
-    ruyi_logger: RuyiLogger,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Pre-place a valid file; BaseFetcher.new must never be called."""
@@ -54,12 +52,13 @@ def test_materialize_skips_when_present_and_valid(
 
 def test_materialize_fetches_then_verifies(
     tmp_path: pathlib.Path,
-    ruyi_logger: RuyiLogger,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Stub BaseFetcher.new; assert file lands and passes verification."""
+    """Stub BaseFetcher.new; assert file lands, bytes match, and validator ran."""
     src = _make_src(tmp_path)
     cfg = _make_env()
+
+    validator_results: list[bool] = []
 
     def _fake_new(env: Any, urls: list[str], dest: str) -> Any:
         mock_fetcher = MagicMock()
@@ -69,7 +68,7 @@ def test_materialize_fetches_then_verifies(
             pathlib.Path(dest).write_bytes(FIXTURE_BYTES)
             validator = kwargs.get("post_fetch_validator")
             if validator is not None:
-                validator()
+                validator_results.append(validator())
 
         mock_fetcher.fetch.side_effect = _do_fetch
         return mock_fetcher
@@ -78,16 +77,20 @@ def test_materialize_fetches_then_verifies(
     recipe_source.materialize_source(cfg, src)
     assert src.path.exists()
     assert src.path.read_bytes() == FIXTURE_BYTES
+    assert validator_results == [True], (
+        "validator must have been called and returned True"
+    )
 
 
 def test_materialize_raises_on_checksum_mismatch(
     tmp_path: pathlib.Path,
-    ruyi_logger: RuyiLogger,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Stub fetch writes bytes that do not match; expect the fetcher to raise."""
+    """Stub fetch writes mismatched bytes; materialize_source propagates the fetcher's raise."""
     src = _make_src(tmp_path)
     cfg = _make_env()
+
+    validator_results: list[bool] = []
 
     def _fake_new(env: Any, urls: list[str], dest: str) -> Any:
         mock_fetcher = MagicMock()
@@ -97,11 +100,9 @@ def test_materialize_raises_on_checksum_mismatch(
             pathlib.Path(dest).write_bytes(b"this is wrong content")
             validator = kwargs.get("post_fetch_validator")
             if validator is not None:
-                # Validator returns False on mismatch; simulate fetcher raising
-                # after all mirrors are exhausted
-                result = validator()
-                if not result:
-                    raise RuntimeError("all mirrors exhausted")
+                validator_results.append(validator())
+            # Unconditionally raise: all mirrors exhausted (mirrors real BaseFetcher behaviour)
+            raise RuntimeError("all mirrors exhausted")
 
         mock_fetcher.fetch.side_effect = _do_fetch
         return mock_fetcher
@@ -109,11 +110,13 @@ def test_materialize_raises_on_checksum_mismatch(
     monkeypatch.setattr(BaseFetcher, "new", staticmethod(_fake_new))
     with pytest.raises((RuntimeError, SystemExit)):
         recipe_source.materialize_source(cfg, src)
+    assert validator_results == [False], (
+        "validator must have run and returned False on mismatch"
+    )
 
 
 def test_materialize_refetches_on_size_mismatch(
     tmp_path: pathlib.Path,
-    ruyi_logger: RuyiLogger,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Pre-place a file of the wrong size; assert fetch IS invoked."""
