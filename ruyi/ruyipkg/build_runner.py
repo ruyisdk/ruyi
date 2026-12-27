@@ -29,6 +29,7 @@ from ..pluginhost.build_api import (
     Invocation,
     RecipeBuildCtx,
     ScheduledBuild,
+    SourceInput,
 )
 from .recipe_project import RecipeProject, discover_recipe_project
 from .recipe_source import materialize_source
@@ -54,6 +55,7 @@ class BuildReport:
     invocations: tuple[Invocation, ...]
     artifacts: tuple[ArtifactReport, ...]
     exit_code: int
+    sources: tuple[SourceInput, ...] = ()
 
 
 class BuildFailure(RuntimeError):
@@ -202,10 +204,12 @@ def _execute_one_build(
 
     if dry_run:
         seen_paths: set[pathlib.Path] = set()
+        deduped_sources: list[SourceInput] = []
         for inv in invocations:
             for src in inv.sources:
                 if src.path not in seen_paths:
                     seen_paths.add(src.path)
+                    deduped_sources.append(src)
                     logger.I(
                         f"[dry-run] would fetch {src.name} from {', '.join(src.urls)}"
                     )
@@ -218,14 +222,17 @@ def _execute_one_build(
             invocations=tuple(invocations),
             artifacts=(),
             exit_code=0,
+            sources=tuple(deduped_sources),
         )
 
     last_exit = 0
     seen_paths = set()
+    deduped_sources = []
     for inv in invocations:
         for src in inv.sources:
             if src.path not in seen_paths:
                 seen_paths.add(src.path)
+                deduped_sources.append(src)
                 # Sources imply distfiles_dir, which implies cfg; ctx.source
                 # would have raised otherwise.
                 assert cfg is not None
@@ -252,6 +259,7 @@ def _execute_one_build(
         invocations=tuple(invocations),
         artifacts=tuple(artifact_reports),
         exit_code=last_exit,
+        sources=tuple(deduped_sources),
     )
 
 
@@ -400,4 +408,12 @@ def format_build_report(report: BuildReport) -> str:
             lines.append(f'{kind} = "{art.checksums[kind]}"')
         if art.abi_sidecar is not None:
             lines.append(f'abi_sidecar = "{art.abi_sidecar}"')
+    for src in report.sources:
+        lines.append("")
+        lines.append("[[sources]]")
+        lines.append(f'name = "{src.name}"')
+        lines.append(f'path = "{src.path}"')
+        lines.append(f"size = {src.size}")
+        for kind in sorted(src.checksums):
+            lines.append(f'{kind} = "{src.checksums[kind]}"')
     return "\n".join(lines) + "\n"
