@@ -42,7 +42,7 @@ def maybe_notify_unread_news(
 ) -> None:
     """Check if there are new newsitems, notify the user if so."""
 
-    unread_newsitems = gc.repo.news_store().list(True)
+    unread_newsitems = gc.repo.news_store(gc.news_read_status).list(True)
     if unread_newsitems:
         gc.logger.stdout(
             _("\nThere are {count} new news item(s):\n").format(
@@ -66,7 +66,7 @@ def do_news_list(
     only_unread: bool,
 ) -> int:
     logger = cfg.logger
-    store = cfg.repo.news_store()
+    store = cfg.repo.news_store(cfg.news_read_status)
     newsitems = store.list(only_unread)
 
     if cfg.is_porcelain:
@@ -91,7 +91,7 @@ def do_news_read(
     items_strs: list[str],
 ) -> int:
     logger = cfg.logger
-    store = cfg.repo.news_store()
+    store = cfg.repo.news_store(cfg.news_read_status)
 
     # filter out requested news items
     items = filter_news_items_by_specs(logger, store, items_strs)
