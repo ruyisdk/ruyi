@@ -584,3 +584,135 @@ def test_run_recipe_output_dir_override(
     assert (
         reports[0].artifacts[0].path == (override_out / "overridden.tar.zst").resolve()
     )
+
+
+def test_with_output_dir_preserves_repos(tmp_path: pathlib.Path) -> None:
+    from ruyi.ruyipkg.build_runner import _with_output_dir
+    from ruyi.ruyipkg.recipe_project import RecipeProject
+    from ruyi.ruyipkg.repo import RepoEntry
+
+    repo_entry = RepoEntry(
+        id="my-repo",
+        name="My Repo",
+        remote=None,
+        branch="main",
+        local_path=str(tmp_path),
+        priority=0,
+        active=True,
+        is_system=False,
+    )
+    project = RecipeProject(
+        root=tmp_path,
+        name="testproj",
+        output_dir=tmp_path / "out",
+        repos=(repo_entry,),
+    )
+    new_out = tmp_path / "new_out"
+    updated = _with_output_dir(project, new_out)
+    assert updated.repos == (repo_entry,)
+    assert updated.output_dir == new_out.resolve()
+
+
+def test_run_recipe_atom_source_resolves_and_materializes(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """build_recipe_composite_repo is called, and atom-resolved SourceInput is materialized."""
+    from unittest.mock import MagicMock
+
+    from ruyi.pluginhost.build_api import SourceInput
+    from ruyi.ruyipkg import build_runner
+
+    resolved_src = SourceInput(
+        name="qemu-11.0.0.tar.xz",
+        urls=("http://example.com/qemu-11.0.0.tar.xz",),
+        checksums={"sha256": "b" * 64},
+        size=42,
+        path=tmp_path / "distfiles" / "qemu-11.0.0.tar.xz",
+    )
+
+    fake_repo = MagicMock()
+    monkeypatch.setattr(
+        build_runner,
+        "build_recipe_composite_repo",
+        lambda cfg, project: fake_repo,
+    )
+
+    materialized: list[str] = []
+    monkeypatch.setattr(
+        build_runner,
+        "materialize_source",
+        lambda cfg, src: materialized.append(src.name),
+    )
+
+    # Patch RecipeBuildCtx._source_from_atom so we don't need a real index.
+    from ruyi.pluginhost import build_api
+
+    monkeypatch.setattr(
+        build_api.RecipeBuildCtx,
+        "_source_from_atom",
+        lambda self, atom_str: resolved_src,
+    )
+
+    recipe = _make_project(
+        tmp_path,
+        "RUYI = ruyi_plugin_rev(1)\n"
+        "def build_it(ctx):\n"
+        "    src = ctx.source('source/qemu(==11.0.0)')\n"
+        "    return ctx.subprocess(argv=['true'], sources=[src])\n"
+        "RUYI.build.schedule_build(build_it)\n",
+    )
+
+    reports = run_recipe(ruyi_logger, recipe, cfg=_fake_cfg(tmp_path))
+    assert len(reports) == 1
+    assert len(reports[0].sources) == 1
+    assert reports[0].sources[0].name == "qemu-11.0.0.tar.xz"
+    assert materialized == ["qemu-11.0.0.tar.xz"]
+
+
+def test_run_recipe_atom_source_dry_run_reports_but_does_not_materialize(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """In dry-run mode, atom-resolved sources appear in the report but are not fetched."""
+    from unittest.mock import MagicMock
+
+    from ruyi.pluginhost.build_api import SourceInput
+    from ruyi.ruyipkg import build_runner
+
+    resolved_src = SourceInput(
+        name="qemu-11.0.0.tar.xz",
+        urls=("http://example.com/qemu-11.0.0.tar.xz",),
+        checksums={"sha256": "b" * 64},
+        size=42,
+        path=tmp_path / "distfiles" / "qemu-11.0.0.tar.xz",
+    )
+
+    fake_repo = MagicMock()
+    monkeypatch.setattr(
+        build_runner,
+        "build_recipe_composite_repo",
+        lambda cfg, project: fake_repo,
+    )
+
+    monkeypatch.setattr(build_runner, "materialize_source", _boom)
+
+    from ruyi.pluginhost import build_api
+
+    monkeypatch.setattr(
+        build_api.RecipeBuildCtx,
+        "_source_from_atom",
+        lambda self, atom_str: resolved_src,
+    )
+
+    recipe = _make_project(
+        tmp_path,
+        "RUYI = ruyi_plugin_rev(1)\n"
+        "def build_it(ctx):\n"
+        "    src = ctx.source('source/qemu(==11.0.0)')\n"
+        "    return ctx.subprocess(argv=['true'], sources=[src])\n"
+        "RUYI.build.schedule_build(build_it)\n",
+    )
+
+    reports = run_recipe(ruyi_logger, recipe, dry_run=True, cfg=_fake_cfg(tmp_path))
+    assert len(reports) == 1
+    assert len(reports[0].sources) == 1
+    assert reports[0].sources[0].name == "qemu-11.0.0.tar.xz"

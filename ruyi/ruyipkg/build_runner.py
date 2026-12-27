@@ -32,6 +32,7 @@ from ..pluginhost.build_api import (
     SourceInput,
 )
 from .recipe_project import RecipeProject, discover_recipe_project
+from .recipe_repo import build_recipe_composite_repo
 from .recipe_source import materialize_source
 
 if TYPE_CHECKING:
@@ -129,6 +130,7 @@ def _with_output_dir(
         name=project.name,
         output_dir=resolved,
         extra_artifact_roots=project.extra_artifact_roots,
+        repos=project.repos,
     )
 
 
@@ -191,12 +193,14 @@ def _execute_one_build(
     cfg: "GlobalConfig | None" = None,
 ) -> BuildReport:
     distfiles_dir = cfg.ensure_distfiles_dir() if cfg is not None else None
+    source_repo = build_recipe_composite_repo(cfg, project) if cfg is not None else None
     ctx = RecipeBuildCtx(
         project=project,
         name=sb.name,
         recipe_file=sb.recipe_file,
         user_vars=user_vars,
         distfiles_dir=distfiles_dir,
+        source_repo=source_repo,
     )
     ev = phctx.make_evaluator()
     result = ev.eval_function(sb.fn, ctx)
