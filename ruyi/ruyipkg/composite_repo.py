@@ -10,10 +10,10 @@ from .protocols import ProvidesPackageManifests
 from .repo import MetadataRepo, RepoEntry
 
 if TYPE_CHECKING:
-    from ..config import GlobalConfig
     from ..config.news import NewsReadStatusStore
     from ..telemetry.scope import TelemetryScopeConfig
     from .msg import RepoMessageStore
+    from .repo_ops import SupportsRepoOps
 
 
 class CompositeRepo(ProvidesPackageManifests):
@@ -22,7 +22,7 @@ class CompositeRepo(ProvidesPackageManifests):
     Packages from higher-priority repos shadow those from lower-priority
     repos when they share the same ``(category, name, version)`` tuple."""
 
-    def __init__(self, entries: list[RepoEntry], gc: "GlobalConfig") -> None:
+    def __init__(self, entries: list[RepoEntry], gc: "SupportsRepoOps") -> None:
         # Sort by priority ascending; higher priority repos shadow lower.
         self._entries = sorted(entries, key=lambda e: e.priority)
         self._gc = gc
