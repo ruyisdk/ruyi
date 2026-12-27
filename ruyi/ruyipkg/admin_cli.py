@@ -256,6 +256,7 @@ class AdminBuildPackageCommand(
                 dry_run=dry_run,
                 output_dir_override=output_dir,
                 skip_abi_scan=skip_abi_scan,
+                cfg=cfg,
             )
         except BuildFailure as e:
             logger.F(str(e))

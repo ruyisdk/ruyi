@@ -1,6 +1,7 @@
 """Tests for the recipe build runner (B7)."""
 
 import pathlib
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -10,6 +11,9 @@ from ruyi.ruyipkg.build_runner import (
     format_build_report,
     run_recipe,
 )
+
+if TYPE_CHECKING:
+    from ruyi.config import GlobalConfig
 
 
 def _make_project(tmp_path: pathlib.Path, recipe_body: str) -> pathlib.Path:
@@ -424,6 +428,111 @@ def test_run_recipe_rejects_empty_list(
     )
     with pytest.raises(RuntimeError, match="empty list"):
         run_recipe(ruyi_logger, recipe, dry_run=True)
+
+
+def _fake_cfg(tmp_path: pathlib.Path) -> "GlobalConfig":
+    import types
+    from typing import cast
+
+    distfiles = tmp_path / "distfiles"
+    distfiles.mkdir(exist_ok=True)
+
+    cfg = types.SimpleNamespace()
+    cfg.ensure_distfiles_dir = lambda: str(distfiles)
+    cfg.logger = None  # materialize_source is monkeypatched; logger unused
+    return cast("GlobalConfig", cfg)
+
+
+def _boom(cfg: object, src: object) -> None:
+    raise AssertionError("materialize_source must not be called in dry-run")
+
+
+def test_run_recipe_materializes_sources_before_run(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from ruyi.ruyipkg import build_runner
+
+    calls: list[str] = []
+    monkeypatch.setattr(
+        build_runner, "materialize_source", lambda cfg, src: calls.append(src.name)
+    )
+
+    recipe = _make_project(
+        tmp_path,
+        "RUYI = ruyi_plugin_rev(1)\n"
+        "def build_it(ctx):\n"
+        "    src = ctx.source('src.tar', urls=['http://example.com/src.tar'],\n"
+        "        checksums={'sha256': 'a' * 64}, size=1)\n"
+        "    return ctx.subprocess(argv=['true'], sources=[src])\n"
+        "RUYI.build.schedule_build(build_it)\n",
+    )
+
+    run_recipe(ruyi_logger, recipe, cfg=_fake_cfg(tmp_path))
+    assert calls == ["src.tar"]
+
+
+def test_run_recipe_dry_run_skips_materialization(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from ruyi.ruyipkg import build_runner
+
+    monkeypatch.setattr(build_runner, "materialize_source", _boom)
+
+    recipe = _make_project(
+        tmp_path,
+        "RUYI = ruyi_plugin_rev(1)\n"
+        "def build_it(ctx):\n"
+        "    src = ctx.source('src.tar', urls=['http://example.com/src.tar'],\n"
+        "        checksums={'sha256': 'a' * 64}, size=1)\n"
+        "    return ctx.subprocess(argv=['true'], sources=[src])\n"
+        "RUYI.build.schedule_build(build_it)\n",
+    )
+
+    # Must not call materialize_source; must not raise
+    run_recipe(ruyi_logger, recipe, dry_run=True, cfg=_fake_cfg(tmp_path))
+
+
+def test_run_recipe_source_without_cfg_errors(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger
+) -> None:
+    recipe = _make_project(
+        tmp_path,
+        "RUYI = ruyi_plugin_rev(1)\n"
+        "def build_it(ctx):\n"
+        "    src = ctx.source('src.tar', urls=['http://example.com/src.tar'],\n"
+        "        checksums={'sha256': 'a' * 64}, size=1)\n"
+        "    return ctx.subprocess(argv=['true'], sources=[src])\n"
+        "RUYI.build.schedule_build(build_it)\n",
+    )
+
+    with pytest.raises(RuntimeError, match="source"):
+        run_recipe(ruyi_logger, recipe, dry_run=True)
+
+
+def test_run_recipe_materializes_shared_source_once(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from ruyi.ruyipkg import build_runner
+
+    calls: list[str] = []
+    monkeypatch.setattr(
+        build_runner, "materialize_source", lambda cfg, src: calls.append(src.name)
+    )
+
+    recipe = _make_project(
+        tmp_path,
+        "RUYI = ruyi_plugin_rev(1)\n"
+        "def build_it(ctx):\n"
+        "    src = ctx.source('src.tar', urls=['http://example.com/src.tar'],\n"
+        "        checksums={'sha256': 'a' * 64}, size=1)\n"
+        "    inv1 = ctx.subprocess(argv=['true'], sources=[src])\n"
+        "    inv2 = ctx.subprocess(argv=['true'], sources=[src])\n"
+        "    return [inv1, inv2]\n"
+        "RUYI.build.schedule_build(build_it)\n",
+    )
+
+    run_recipe(ruyi_logger, recipe, cfg=_fake_cfg(tmp_path))
+    assert len(calls) == 1
 
 
 def test_run_recipe_output_dir_override(

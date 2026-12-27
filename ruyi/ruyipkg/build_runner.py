@@ -31,8 +31,10 @@ from ..pluginhost.build_api import (
     ScheduledBuild,
 )
 from .recipe_project import RecipeProject, discover_recipe_project
+from .recipe_source import materialize_source
 
 if TYPE_CHECKING:
+    from ..config import GlobalConfig
     from ..pluginhost.ctx import PluginHostContext
 
 
@@ -72,6 +74,7 @@ def run_recipe(
     dry_run: bool = False,
     output_dir_override: pathlib.Path | None = None,
     skip_abi_scan: bool = False,
+    cfg: "GlobalConfig | None" = None,
 ) -> list[BuildReport]:
     """Load the recipe and execute (or plan, if ``dry_run``) each selected
     scheduled build.
@@ -109,6 +112,7 @@ def run_recipe(
                 user_vars=user_vars or {},
                 dry_run=dry_run,
                 skip_abi_scan=skip_abi_scan,
+                cfg=cfg,
             )
         )
     return reports
@@ -182,18 +186,29 @@ def _execute_one_build(
     user_vars: Mapping[str, str],
     dry_run: bool,
     skip_abi_scan: bool,
+    cfg: "GlobalConfig | None" = None,
 ) -> BuildReport:
+    distfiles_dir = cfg.ensure_distfiles_dir() if cfg is not None else None
     ctx = RecipeBuildCtx(
         project=project,
         name=sb.name,
         recipe_file=sb.recipe_file,
         user_vars=user_vars,
+        distfiles_dir=distfiles_dir,
     )
     ev = phctx.make_evaluator()
     result = ev.eval_function(sb.fn, ctx)
     invocations = _normalize_invocations(sb.name, result)
 
     if dry_run:
+        seen_paths: set[pathlib.Path] = set()
+        for inv in invocations:
+            for src in inv.sources:
+                if src.path not in seen_paths:
+                    seen_paths.add(src.path)
+                    logger.I(
+                        f"[dry-run] would fetch {src.name} from {', '.join(src.urls)}"
+                    )
         for inv in invocations:
             logger.I(f"[dry-run] would run: {' '.join(inv.argv)} (cwd={inv.cwd})")
         return BuildReport(
@@ -206,6 +221,15 @@ def _execute_one_build(
         )
 
     last_exit = 0
+    seen_paths = set()
+    for inv in invocations:
+        for src in inv.sources:
+            if src.path not in seen_paths:
+                seen_paths.add(src.path)
+                # Sources imply distfiles_dir, which implies cfg; ctx.source
+                # would have raised otherwise.
+                assert cfg is not None
+                materialize_source(cfg, src)
     if not skip_abi_scan:
         # Artifacts are produced by external commands, so there is no way to
         # publish them and their sidecars together. Drop old sidecars before
