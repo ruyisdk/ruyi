@@ -11,6 +11,7 @@ from .repo import MetadataRepo, RepoEntry
 
 if TYPE_CHECKING:
     from ..config import GlobalConfig
+    from ..config.news import NewsReadStatusStore
     from ..telemetry.scope import TelemetryScopeConfig
     from .msg import RepoMessageStore
 
@@ -203,7 +204,7 @@ class CompositeRepo(ProvidesPackageManifests):
             return EntityStore(self._gc.logger)
         return repos[-1].entity_store
 
-    def news_store(self) -> NewsItemStore:
+    def news_store(self, rs_store: "NewsReadStatusStore") -> NewsItemStore:
         """Aggregated news across all repos.
 
         News items from all repos are merged by ID. Items with the same ID
@@ -213,8 +214,7 @@ class CompositeRepo(ProvidesPackageManifests):
         repos = self._ensure_repos()
         if len(repos) <= 1:
             if repos:
-                return repos[0].news_store()
-            rs_store = self._gc.news_read_status
+                return repos[0].news_store(rs_store)
             rs_store.load()
             merged = NewsItemStore(rs_store)
             merged.finalize()
@@ -223,11 +223,10 @@ class CompositeRepo(ProvidesPackageManifests):
         # Collect all individual news stores, then merge by transferring
         # parsed items. Higher-priority repos overwrite same (id, lang)
         # pairs because we iterate in ascending priority order.
-        rs_store = self._gc.news_read_status
         rs_store.load()
         merged = NewsItemStore(rs_store)
         for repo in repos:
-            store = repo.news_store()
+            store = repo.news_store(rs_store)
             for ni in store.list(only_unread=False):
                 for nic in ni.langs.values():
                     merged.add_item(ni.id, nic.metadata, nic.post)

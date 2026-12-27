@@ -491,3 +491,47 @@ class TestCompositeRepoMultiEntryMerge:
 
         assert composite.get_profile("low-profile") is None
         assert composite.get_profile_for_arch("riscv64", "low-profile") is None
+
+
+class TestCompositeRepoNewsStore:
+    """Tests for news_store after rs_store was made an explicit parameter."""
+
+    def test_news_store_accepts_rs_store_param(
+        self,
+        tmp_path: pathlib.Path,
+        mock_gm: "MockGlobalModeProvider",
+        ruyi_logger: "RuyiLogger",
+    ) -> None:
+        """news_store(rs_store) must accept a NewsReadStatusStore and return NewsItemStore."""
+        from ruyi.config import GlobalConfig
+        from ruyi.config.news import NewsReadStatusStore
+        from ruyi.ruyipkg.news_store import NewsItemStore
+
+        gc = GlobalConfig(mock_gm, ruyi_logger)
+        entry = _make_entry(local_path=str(tmp_path))
+        _init_repo_dir(tmp_path)
+        composite = CompositeRepo([entry], gc)
+
+        rs_store = NewsReadStatusStore(str(tmp_path / "news-read-status.toml"))
+        result = composite.news_store(rs_store)
+
+        assert isinstance(result, NewsItemStore)
+
+    def test_news_store_empty_repos_accepts_rs_store_param(
+        self,
+        tmp_path: pathlib.Path,
+        mock_gm: "MockGlobalModeProvider",
+        ruyi_logger: "RuyiLogger",
+    ) -> None:
+        """news_store(rs_store) with no active repos must still return NewsItemStore."""
+        from ruyi.config import GlobalConfig
+        from ruyi.config.news import NewsReadStatusStore
+        from ruyi.ruyipkg.news_store import NewsItemStore
+
+        gc = GlobalConfig(mock_gm, ruyi_logger)
+        composite = CompositeRepo([], gc)
+
+        rs_store = NewsReadStatusStore(str(tmp_path / "news-read-status.toml"))
+        result = composite.news_store(rs_store)
+
+        assert isinstance(result, NewsItemStore)
