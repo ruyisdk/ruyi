@@ -12,9 +12,11 @@ callable is invoked with a :class:`RecipeBuildCtx` that returns plans
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+import os
 import pathlib
 from typing import TYPE_CHECKING, NamedTuple
 
+from ..ruyipkg.checksum import SUPPORTED_CHECKSUM_KINDS
 from ..ruyipkg.recipe_project import RecipeProject, safe_join
 
 if TYPE_CHECKING:
@@ -43,6 +45,18 @@ class Invocation:
     cwd: pathlib.Path
     env: Mapping[str, str] = field(default_factory=dict)
     produces: tuple["Artifact", ...] = ()
+    sources: tuple["SourceInput", ...] = ()
+
+
+@dataclass(frozen=True)
+class SourceInput:
+    """A declared source archive to be fetched and cached before building."""
+
+    name: str
+    urls: tuple[str, ...]
+    checksums: Mapping[str, str]
+    size: int
+    path: pathlib.Path
 
 
 @dataclass(frozen=True)
@@ -105,6 +119,12 @@ class RuyiBuildRecipeAPI:
         )
 
 
+def _validate_size(value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise RuntimeError("ctx.source: size must be a non-negative integer")
+    return value
+
+
 def _validate_strip_components(value: object) -> int:
     if not isinstance(value, int) or isinstance(value, bool) or value < 0:
         raise RuntimeError(
@@ -129,11 +149,13 @@ class RecipeBuildCtx:
         name: str,
         recipe_file: pathlib.Path,
         user_vars: Mapping[str, str],
+        distfiles_dir: str | None = None,
     ) -> None:
         self._project = project
         self._name = name
         self._recipe_file = recipe_file
         self._user_vars = dict(user_vars)
+        self._distfiles_dir = distfiles_dir
 
     @property
     def name(self) -> str:
@@ -164,12 +186,49 @@ class RecipeBuildCtx:
             )
         return default
 
+    def source(
+        self,
+        name: str,
+        urls: list[str] | tuple[str, ...],
+        checksums: Mapping[str, str],
+        size: int,
+    ) -> SourceInput:
+        if self._distfiles_dir is None:
+            raise RuntimeError(
+                "ctx.source requires the build-package distfiles directory, "
+                "which is not available here"
+            )
+        if not name or os.path.basename(name) != name or name in {".", ".."}:
+            raise RuntimeError(
+                f"ctx.source: name must be a bare filename with no path separators, "
+                f"got {name!r}"
+            )
+        urls_tuple = tuple(urls)
+        if not urls_tuple:
+            raise RuntimeError("ctx.source: urls must be a non-empty sequence")
+        if not checksums:
+            raise RuntimeError("ctx.source: checksums must be a non-empty mapping")
+        for kind in checksums:
+            if kind not in SUPPORTED_CHECKSUM_KINDS:
+                raise RuntimeError(
+                    f"ctx.source: unsupported checksum kind {kind!r}; "
+                    f"supported: {sorted(SUPPORTED_CHECKSUM_KINDS)}"
+                )
+        return SourceInput(
+            name=name,
+            urls=urls_tuple,
+            checksums=dict(checksums),
+            size=_validate_size(size),
+            path=pathlib.Path(self._distfiles_dir) / name,
+        )
+
     def subprocess(
         self,
         argv: list[str] | tuple[str, ...],
         cwd: str | None = None,
         env: Mapping[str, str] | None = None,
         produces: list["Artifact"] | tuple["Artifact", ...] = (),
+        sources: "list[SourceInput] | tuple[SourceInput, ...]" = (),
     ) -> Invocation:
         if not argv:
             raise RuntimeError("ctx.subprocess: argv must be non-empty")
@@ -185,11 +244,19 @@ class RecipeBuildCtx:
                     "ctx.subprocess: produces entries must be Artifact values "
                     "(returned by ctx.artifact(...))"
                 )
+        sources_tuple = tuple(sources)
+        for s in sources_tuple:
+            if not isinstance(s, SourceInput):
+                raise RuntimeError(
+                    "ctx.subprocess: sources entries must be SourceInput values "
+                    "(returned by ctx.source(...))"
+                )
         return Invocation(
             argv=tuple(argv),
             cwd=resolved_cwd,
             env=env_map,
             produces=produces_tuple,
+            sources=sources_tuple,
         )
 
     def artifact(

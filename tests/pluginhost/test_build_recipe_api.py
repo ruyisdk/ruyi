@@ -7,8 +7,9 @@ import pytest
 
 from ruyi.log import RuyiLogger
 from ruyi.pluginhost.api import RuyiHostAPI
-from ruyi.pluginhost.build_api import RuyiBuildRecipeAPI, ScheduledBuild
+from ruyi.pluginhost.build_api import RecipeBuildCtx, RuyiBuildRecipeAPI, ScheduledBuild
 from ruyi.pluginhost.ctx import PluginHostContext
+from ruyi.ruyipkg.recipe_project import RecipeProject
 
 
 def _make_recipe_phctx(
@@ -184,3 +185,96 @@ def test_call_subprocess_rejected_in_recipe_context(
         host_api.call_subprocess_argv(["/bin/true"])
     with pytest.raises(RuntimeError, match="call_subprocess_argv is not available"):
         host_api.call_subprocess_argv(["/bin/true"], capture_output=True)
+
+
+def _make_ctx(
+    tmp_path: pathlib.Path,
+    *,
+    distfiles_dir: str | None,
+) -> RecipeBuildCtx:
+    project = RecipeProject(
+        root=tmp_path.resolve(),
+        name="test-project",
+        output_dir=tmp_path.resolve() / "out",
+    )
+    return RecipeBuildCtx(
+        project=project,
+        name="test-build",
+        recipe_file=tmp_path / "pkg.star",
+        user_vars={},
+        distfiles_dir=distfiles_dir,
+    )
+
+
+def test_source_returns_input_with_cache_path(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger
+) -> None:
+    ctx = _make_ctx(tmp_path, distfiles_dir=str(tmp_path / "df"))
+    src = ctx.source(
+        name="qemu-10.0.4.tar.xz",
+        urls=["https://example.invalid/qemu-10.0.4.tar.xz"],
+        checksums={"sha256": "ab" * 32},
+        size=123,
+    )
+    assert src.name == "qemu-10.0.4.tar.xz"
+    assert src.urls == ("https://example.invalid/qemu-10.0.4.tar.xz",)
+    assert src.size == 123
+    assert src.path == (tmp_path / "df" / "qemu-10.0.4.tar.xz")
+
+
+def test_source_rejects_name_with_separator(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger
+) -> None:
+    ctx = _make_ctx(tmp_path, distfiles_dir=str(tmp_path / "df"))
+    for bad in ("../escape", "a/b", ".", ".."):
+        with pytest.raises(RuntimeError, match="name"):
+            ctx.source(name=bad, urls=["u"], checksums={"sha256": "ab" * 32}, size=1)
+
+
+def test_source_rejects_empty_urls(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger
+) -> None:
+    ctx = _make_ctx(tmp_path, distfiles_dir=str(tmp_path / "df"))
+    with pytest.raises(RuntimeError, match="urls"):
+        ctx.source(name="x.tar", urls=[], checksums={"sha256": "ab" * 32}, size=1)
+
+
+def test_source_rejects_unsupported_checksum_kind(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger
+) -> None:
+    ctx = _make_ctx(tmp_path, distfiles_dir=str(tmp_path / "df"))
+    with pytest.raises(RuntimeError, match="checksum"):
+        ctx.source(name="x.tar", urls=["u"], checksums={"md5": "ab" * 16}, size=1)
+
+
+def test_source_rejects_empty_checksums(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger
+) -> None:
+    ctx = _make_ctx(tmp_path, distfiles_dir=str(tmp_path / "df"))
+    with pytest.raises(RuntimeError, match="checksum"):
+        ctx.source(name="x.tar", urls=["u"], checksums={}, size=1)
+
+
+def test_source_without_distfiles_dir_errors(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger
+) -> None:
+    ctx = _make_ctx(tmp_path, distfiles_dir=None)
+    with pytest.raises(RuntimeError, match="source"):
+        ctx.source(name="x", urls=["u"], checksums={"sha256": "ab" * 32}, size=1)
+
+
+def test_subprocess_collects_sources(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger
+) -> None:
+    ctx = _make_ctx(tmp_path, distfiles_dir=str(tmp_path / "df"))
+    src = ctx.source(name="x.tar", urls=["u"], checksums={"sha256": "ab" * 32}, size=1)
+    inv = ctx.subprocess(argv=["true"], sources=[src])
+    assert inv.sources == (src,)
+
+
+def test_subprocess_rejects_non_source(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger
+) -> None:
+    ctx = _make_ctx(tmp_path, distfiles_dir=str(tmp_path / "df"))
+    with pytest.raises(RuntimeError, match="sources"):
+        ctx.subprocess(argv=["true"], sources=["nope"])  # type: ignore[list-item]
