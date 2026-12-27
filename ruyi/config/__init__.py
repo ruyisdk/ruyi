@@ -673,7 +673,7 @@ class GlobalConfig:
                 return entry.resolve_root(self.cache_root)
         return os.path.join(self.cache_root, "repos", repo_id)
 
-    @cached_property
+    @property
     def have_overridden_repo_dir(self) -> bool:
         if not self.override_repo_dir:
             return False
