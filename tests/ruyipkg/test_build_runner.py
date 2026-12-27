@@ -535,6 +535,32 @@ def test_run_recipe_materializes_shared_source_once(
     assert len(calls) == 1
 
 
+def test_build_report_includes_sources(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from ruyi.ruyipkg import build_runner
+
+    monkeypatch.setattr(build_runner, "materialize_source", lambda cfg, src: None)
+
+    recipe = _make_project(
+        tmp_path,
+        "RUYI = ruyi_plugin_rev(1)\n"
+        "def build_it(ctx):\n"
+        "    src = ctx.source('src.tar', urls=['http://example.com/src.tar'],\n"
+        "        checksums={'sha256': 'a' * 64}, size=1234)\n"
+        "    return ctx.subprocess(argv=['true'], sources=[src])\n"
+        "RUYI.build.schedule_build(build_it)\n",
+    )
+
+    report = run_recipe(ruyi_logger, recipe, cfg=_fake_cfg(tmp_path))[0]
+    assert len(report.sources) == 1
+    assert report.sources[0].name == "src.tar"
+    text = format_build_report(report)
+    assert "[[sources]]" in text
+    assert 'name = "src.tar"' in text
+    assert "sha256 =" in text
+
+
 def test_run_recipe_output_dir_override(
     tmp_path: pathlib.Path, ruyi_logger: RuyiLogger
 ) -> None:
