@@ -202,9 +202,10 @@ def _execute_one_build(
     result = ev.eval_function(sb.fn, ctx)
     invocations = _normalize_invocations(sb.name, result)
 
+    seen_paths: set[pathlib.Path] = set()
+    deduped_sources: list[SourceInput] = []
+
     if dry_run:
-        seen_paths: set[pathlib.Path] = set()
-        deduped_sources: list[SourceInput] = []
         for inv in invocations:
             for src in inv.sources:
                 if src.path not in seen_paths:
@@ -226,17 +227,17 @@ def _execute_one_build(
         )
 
     last_exit = 0
-    seen_paths = set()
-    deduped_sources = []
     for inv in invocations:
         for src in inv.sources:
             if src.path not in seen_paths:
                 seen_paths.add(src.path)
                 deduped_sources.append(src)
-                # Sources imply distfiles_dir, which implies cfg; ctx.source
-                # would have raised otherwise.
-                assert cfg is not None
-                materialize_source(cfg, src)
+    if deduped_sources:
+        # Sources imply distfiles_dir, which implies cfg; ctx.source would have
+        # raised otherwise.
+        assert cfg is not None
+        for src in deduped_sources:
+            materialize_source(cfg, src)
     if not skip_abi_scan:
         # Artifacts are produced by external commands, so there is no way to
         # publish them and their sidecars together. Drop old sidecars before
