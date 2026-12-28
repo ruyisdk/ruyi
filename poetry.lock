@@ -2,14 +2,14 @@
 
 [[package]]
 name = "argcomplete"
-version = "3.9.1"
+version = "3.9.3"
 description = "Bash tab completion for argparse"
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "argcomplete-3.9.1-py3-none-any.whl", hash = "sha256:5bb5a4babbc5d57d2a5a935a3fd2f544f81085ef0102ef47be573f88b5ac2b21"},
-    {file = "argcomplete-3.9.1.tar.gz", hash = "sha256:d69812b827ca8e5fb8fdac2c2732660f23bc5aa79ff2311379ae4d0c547abbe0"},
+    {file = "argcomplete-3.9.3-py3-none-any.whl", hash = "sha256:ef2964bcf8ec0b46015be696bf5fa2ad78e2f3b176163da58a0439f01a11cc3b"},
+    {file = "argcomplete-3.9.3.tar.gz", hash = "sha256:4a5c5e3fa695b75c0d8691c9240d9720c076f22590009f34f3ee5695f8bef138"},
 ]
 
 [package.extras]
@@ -700,14 +700,14 @@ tests = ["psutil", "pytest (!=3.3.0)", "pytest-cov"]
 
 [[package]]
 name = "markdown-it-py"
-version = "4.3.0"
+version = "4.4.0"
 description = "Python port of markdown-it. Markdown parsing, done right!"
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "markdown_it_py-4.3.0-py3-none-any.whl", hash = "sha256:7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa"},
-    {file = "markdown_it_py-4.3.0.tar.gz", hash = "sha256:91a58fa5b72c71a40cf7177250fd767480d7a2bb3ac426ccfb76fb90305fdaaa"},
+    {file = "markdown_it_py-4.4.0-py3-none-any.whl", hash = "sha256:54aabf22be5c222fb6267aa11bed4c616658c7cee1ba0dc9bd87a1e3258395ad"},
+    {file = "markdown_it_py-4.4.0.tar.gz", hash = "sha256:fd3818d620986c906b06e15cd8d2013a55fe58c948ce1fe6f2ebf926145a0503"},
 ]
 
 [package.dependencies]
@@ -715,9 +715,9 @@ mdurl = ">=0.1,<1.0"
 
 [package.extras]
 benchmarking = ["psutil", "pytest", "pytest-benchmark"]
-compare = ["markdown (>=3.4,<4.0)", "markdown-it-pyrs", "mistletoe (>=1.0,<2.0)", "mistune (>=3.0,<4.0)", "panflute (>=2.3,<3.0)"]
+compare = ["markdown (>=3.4,<4.0)", "markdown-it-pyrs", "mistletoe (>=1.0,<2.0)", "mistune (>=3.0,<4.0)", "panflute (>=2.3,<4.0)"]
 coverage = ["coverage", "pytest-cov"]
-linkify = ["linkify-it-py (>=1,<3)"]
+linkify = ["linkify-it-py (>=2.2.1,<3)"]
 plugins = ["mdit-py-plugins (>=0.5.0)"]
 profiling = ["gprof2dot"]
 rtd = ["ipykernel", "jupyter_sphinx", "mdit-py-plugins (>=0.5.0)", "myst-parser", "pyyaml", "sphinx", "sphinx-book-theme (>=1.0,<2.0)", "sphinx-copybutton", "sphinx-design"]
@@ -898,70 +898,70 @@ files = [
 
 [[package]]
 name = "mypy"
-version = "2.4.1"
+version = "2.5.0"
 description = "Optional static typing for Python"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
 files = [
-    {file = "mypy-2.4.1-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:2b4e0aa029ad0c1d42cc494daf86d1e0efd15dab4db7bd096ece29e8a9689c6a"},
-    {file = "mypy-2.4.1-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:c535efcb91f7e66f41b9bd2b5dbd78900a7609ce88f4c020d668e4c82d082b0b"},
-    {file = "mypy-2.4.1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0724cf95fabc87ca4a2d5b7f276b43f51afce8a3804bde704490b008e377e50b"},
-    {file = "mypy-2.4.1-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:0f0a8b8f5dee799195a3f2670a5b2617ac7193d3563f52dbef42ad6770c6a9db"},
-    {file = "mypy-2.4.1-cp310-cp310-win_amd64.whl", hash = "sha256:d4c343b2a720741a016d720b255e75581a50e2bede61d53250484e18562a1d64"},
-    {file = "mypy-2.4.1-cp310-cp310-win_arm64.whl", hash = "sha256:8e437811ebd26d3e6258efb562a711b385c139be597dffed5e735c801d15c77f"},
-    {file = "mypy-2.4.1-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:79a1e79199e980fb41f219cb3d4746d25c64b0b623840d3ed57df1cdc13a6502"},
-    {file = "mypy-2.4.1-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:4e18d0da3898b3bcd16192f15a206e7b8b8dd0f4a0b3e51aa5bd5c2afe749e2c"},
-    {file = "mypy-2.4.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b69a15fc2e75858d6b15e91ed3a0dcff1a533265183b64734138791fe0f49aa5"},
-    {file = "mypy-2.4.1-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:70971cc0bcb1d3f03d2eb68fa430a6481ccc03558dc001d9534d7e5fa274c392"},
-    {file = "mypy-2.4.1-cp311-cp311-win_amd64.whl", hash = "sha256:6f7225951a277dd0d6add900731d487174b7d24ac133c09d670ed63b4d8cb90d"},
-    {file = "mypy-2.4.1-cp311-cp311-win_arm64.whl", hash = "sha256:be4c03f33c55500191df2ed4a9b5e7edbdd1fff067fe361a5a9b1b5d3262da6e"},
-    {file = "mypy-2.4.1-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:d63737426a048a27705a4eedb828669f4bc0873612a1b46b0b9fe892b2ebaaaf"},
-    {file = "mypy-2.4.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:7344869cad05f073b8cae2826774fa0161e3eb2f5c685b76813574008d77d750"},
-    {file = "mypy-2.4.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:a20ff6cd2af7a670c64f089bfa5fbcebe8ff3bf896c5e6ac7c9862c7960e4494"},
-    {file = "mypy-2.4.1-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:9ed1195502cca32be5ef756b1693477f4991db2f2e34eaa90cc4ad6bea4f9531"},
-    {file = "mypy-2.4.1-cp312-cp312-win_amd64.whl", hash = "sha256:4c194c5d878130fca1ae662dfb1feb6274afbab0b40032c80147377e0ea803d5"},
-    {file = "mypy-2.4.1-cp312-cp312-win_arm64.whl", hash = "sha256:71eda06e5bae51976ce869fda429159c9cec678bd02f25bb197f0265c8f991be"},
-    {file = "mypy-2.4.1-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:3f1613bfe6726169a5680ec3dad5fe1f6d96285c12aded51ad432eadedd39d45"},
-    {file = "mypy-2.4.1-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:680ba5d9f0e3fe0c746b3d14df15f2a718e4bc308a1145616a1ea691ce7c354b"},
-    {file = "mypy-2.4.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:1fb70621535c22fd4b1a0450d37ed1d6c5eb39656a1cebfb189084c12de54ba7"},
-    {file = "mypy-2.4.1-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:4af5ad558033bf71a44a1be149ed61633522824f84c1b6bc2445d3fe2d2a5296"},
-    {file = "mypy-2.4.1-cp313-cp313-win_amd64.whl", hash = "sha256:acdd82cb3a2eb10720e87706a128d75785d005a8c47e36a4973221524f41fc56"},
-    {file = "mypy-2.4.1-cp313-cp313-win_arm64.whl", hash = "sha256:133886ef1a7a8cf673df55d865e41580c6c46aa9b8e31e1325dfe315c038f745"},
-    {file = "mypy-2.4.1-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:c45485061ba08f700acc12cfc8b177e6997e6bc353605babfc0abb081e079456"},
-    {file = "mypy-2.4.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:727890a32f1858c09549eb55a8b234fe990d460450b28f03e8213ef925f1247c"},
-    {file = "mypy-2.4.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:beb254fec368c4e7f7f82a5f310c6470b893ec88a90b66426da971c6826b0453"},
-    {file = "mypy-2.4.1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:ec416d5d2ae689e681f5727e328723f18d8b5dc8c903a146b7851dc5727aad8a"},
-    {file = "mypy-2.4.1-cp314-cp314-pyemscripten_2026_0_wasm32.whl", hash = "sha256:0e95ad0bec03ced9a73b42514208abd24c789e67f0e1eba476e276dd7a2dea3a"},
-    {file = "mypy-2.4.1-cp314-cp314-win_amd64.whl", hash = "sha256:51f742d4154824837ca6e92aa81f00eec222700a3c337bd258e5562a3880d75a"},
-    {file = "mypy-2.4.1-cp314-cp314-win_arm64.whl", hash = "sha256:f44dd4c5ab22df21206dd926c98381ebdbf5bfd696df37dd38ded2d23143fcb6"},
-    {file = "mypy-2.4.1-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:2875280687e64740e6ddcef43bd4c5852ad45ff34549740f6aea3f0373870b93"},
-    {file = "mypy-2.4.1-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:ea0714d2bccaf6d010c970e1d3ba2c9c2add79d2030aad2ef03167d788948276"},
-    {file = "mypy-2.4.1-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:63c6ff0e7ea546943001a91639c9f0c64b60d239268fa5d29e4a6c87f82c2373"},
-    {file = "mypy-2.4.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:a5b5da107dc2c93fb0a22f7a45dbaea5dc131afc7056b5468d78e819f9a138e6"},
-    {file = "mypy-2.4.1-cp314-cp314t-win_amd64.whl", hash = "sha256:c3a4d0c47053cc90035dd3a2c321112b593ad42935d0cbfd747288e1564fa8ca"},
-    {file = "mypy-2.4.1-cp314-cp314t-win_arm64.whl", hash = "sha256:0c5bf267645351887b72903fd2f5fbddcf85234e0e6c4ad94e2fcfb4f0c3f971"},
-    {file = "mypy-2.4.1-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:db599d03e7d60d15f2e0a11665c18bc52a88699fcab990fdf8cecd5be8ac801c"},
-    {file = "mypy-2.4.1-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:c6c7210e40dd423af7d65cbe428b5906d11dc60659337bdae4e5fdf02ce32ed7"},
-    {file = "mypy-2.4.1-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:a2d4a51db92059eecc2c33b2a5194b28585ebfd917292c015fe87a77dbff6cd2"},
-    {file = "mypy-2.4.1-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:01b7718552d017f88d1151f3cc9d6556d778a90bd58060a2c3d87d070f9099fb"},
-    {file = "mypy-2.4.1-cp315-cp315-pyemscripten_2026_5_wasm32.whl", hash = "sha256:3467b1d13000812ab85dc2a3834b9379ec77798ca1bcabe434e23fb21fead692"},
-    {file = "mypy-2.4.1-cp315-cp315-win_amd64.whl", hash = "sha256:080cf64a60b90a73435542feecf4171904cc5710658165b40c6869115d4aa100"},
-    {file = "mypy-2.4.1-cp315-cp315-win_arm64.whl", hash = "sha256:f9118a3f50de264b614861bb11814833a742138ac3c8e2e49a860b6977fb2704"},
-    {file = "mypy-2.4.1-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:9d7dafd56179d296651df9e1844b91c9517c379398f017a2a435d077a28943c1"},
-    {file = "mypy-2.4.1-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d923cec43316f0e6736b8298fd00abeaaf348a091c20e7296b3aebceecb63eca"},
-    {file = "mypy-2.4.1-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d6e081b466e88d4343adffe11aff0f02df34b5b9070b4b700053a0b7294c0be1"},
-    {file = "mypy-2.4.1-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:70196470ac300f444a302a738541101893c2c57804078b33690286a7899149e9"},
-    {file = "mypy-2.4.1-cp315-cp315t-win_amd64.whl", hash = "sha256:de95648e0a6d46fa9929b956ed2c87c5dc9933d4d59945e6390e9d753c74e7c1"},
-    {file = "mypy-2.4.1-cp315-cp315t-win_arm64.whl", hash = "sha256:ef8d5be90032261197ac388d945d8ff4f476c95880798a1911760af64ddfe71f"},
-    {file = "mypy-2.4.1-py3-none-any.whl", hash = "sha256:1784648d6ec8c2b5465e3f26241b845a0b3cb4e56c993c64abe16989e7698999"},
-    {file = "mypy-2.4.1.tar.gz", hash = "sha256:63b590965691e540a335fa74dadf31a7069142f6b72e234689bbd244edf55623"},
+    {file = "mypy-2.5.0-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:72c52d2b13ac416f9af624be74a16b55347b708c35dee91ed1270a82c178f0f4"},
+    {file = "mypy-2.5.0-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:7a43e22e43e9478ff3b7d1d720c2d266a1a0625a5ea270df86e0196b03581f07"},
+    {file = "mypy-2.5.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:5638001789daadc8c18341a159c67241df13ff7e6bf39689799b24da310da2f8"},
+    {file = "mypy-2.5.0-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:a6d02d24653f9dcc373dad2dbf53dba4505510bc18d482c4f4f44e699e86ffdb"},
+    {file = "mypy-2.5.0-cp310-cp310-win_amd64.whl", hash = "sha256:d78e5b0c1d55bcbda5385ce0b4f3e53ab83538431fe35d4635510b9999401d0b"},
+    {file = "mypy-2.5.0-cp310-cp310-win_arm64.whl", hash = "sha256:f7a8cf867c3b8ef32599e8d93cac3ba938114eb1c9d7ac3f975820025d4acd70"},
+    {file = "mypy-2.5.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:5f4d574638f8a0b289374092bc62a49659bba5926dfcd4878ab22a9321fe3129"},
+    {file = "mypy-2.5.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:066e84a9c585c585a0dae979d77b1312d0deac510bf10356ee6aed7581a60253"},
+    {file = "mypy-2.5.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:11c385b2e99fe6541bf39a1655d6c0c8ba80c25cbf2415786d6283a31532e61a"},
+    {file = "mypy-2.5.0-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:979c6979d8595402f641e1d92fcac728bd7e100861b414dc79ac5a58622eff0b"},
+    {file = "mypy-2.5.0-cp311-cp311-win_amd64.whl", hash = "sha256:88add54142a16d9cf0e5a7958f285137223d05f7537c756080e608801ea10fdb"},
+    {file = "mypy-2.5.0-cp311-cp311-win_arm64.whl", hash = "sha256:dc6ea0b1cd7b265c35073566013032cf7449475ec4be295773d317e779cebe27"},
+    {file = "mypy-2.5.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:8577d97e04d5424946d22598d276f03d69c7fd069443396220fb445ff9cf54b5"},
+    {file = "mypy-2.5.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:cff288a0072f26e56b6cc091d75cefd2433bd63f72980c0c85cd77319ac317d1"},
+    {file = "mypy-2.5.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:6fdf0e5acf0a639c394e3bed30cf3993ad9fe005f4a054038f338ec7f24e6754"},
+    {file = "mypy-2.5.0-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:7fa359ceac0bc3268133f0220881b59530eae3eb5e1b762310b67a3dd8384eb4"},
+    {file = "mypy-2.5.0-cp312-cp312-win_amd64.whl", hash = "sha256:7a41bafdd9faa9e4969355cfb5e7f3c7b1ec8640439f96125266fe2a1b6a2bec"},
+    {file = "mypy-2.5.0-cp312-cp312-win_arm64.whl", hash = "sha256:38a5289759cb8f71f666158b509a596fe800dfeae5ec41db09d863c2f7e340b2"},
+    {file = "mypy-2.5.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:c2fc30049c77080454f1001a22137c472ff49ba317d6da4793291cd577a69f94"},
+    {file = "mypy-2.5.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:6df384738df700f6024cf5ceba2a2998a7406ce1afc48c6db02d7c709ce3a6ac"},
+    {file = "mypy-2.5.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d1868a7161f8b540c44da558cc26bb144b58e28a40ecbe10fa35b6406fdc7caf"},
+    {file = "mypy-2.5.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:9823d5196a2242f4b41aa12f0882e534412474e59b8b247290340c9305d70297"},
+    {file = "mypy-2.5.0-cp313-cp313-win_amd64.whl", hash = "sha256:fe22c1860dcdc573f5165d8cedd8fc2dea7f10a2a0d0d990f256d568316b1bbb"},
+    {file = "mypy-2.5.0-cp313-cp313-win_arm64.whl", hash = "sha256:b8bfe678e43a9395e7cfb2eecd8a32c1082b2dbb3ff535b1e0d7c5469ce113d7"},
+    {file = "mypy-2.5.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:86ac6e64870a59544f9c816ed6b57d29c10106d55589688a91f9f5c88362e965"},
+    {file = "mypy-2.5.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:374757f6cc22f88fc2b31a98e9ee3a2fc3be6e8781df49c45606652c261f1a46"},
+    {file = "mypy-2.5.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:605d38296399a280a6cd59a9adcaa5d07559895b165b097ba38a5aa2dc9ea1ca"},
+    {file = "mypy-2.5.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:1e76d44f26896a674bb6dc14f38f360c18711a7d6b67d497ef9655b90952695c"},
+    {file = "mypy-2.5.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl", hash = "sha256:21888af96ed2a5fa88834f983c08ec76c89bd5bbe1a5e7288571f911bd62058e"},
+    {file = "mypy-2.5.0-cp314-cp314-win_amd64.whl", hash = "sha256:e4e8123e76ac3a6ff0ecf15d2194080a338a24f2edb1cb8d4eee8a89d4b68db9"},
+    {file = "mypy-2.5.0-cp314-cp314-win_arm64.whl", hash = "sha256:287565d5285f859fc46aaa0ed8e630fdb375f7b6f702dca20da90f70014dcac2"},
+    {file = "mypy-2.5.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:57bdd5561eb337db98fc2ee578923f6d422c79702502f2a9682ca5d92b457628"},
+    {file = "mypy-2.5.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:b8e5f443cf3a099d099800f49eee4f7d06769b439988d560d1650b55c34fd5f0"},
+    {file = "mypy-2.5.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:bf97d746d943375f8428be34819132e4d3f038bc6a073187feffc4d38d627204"},
+    {file = "mypy-2.5.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:1020a5b500fc96cd100e9a64d803e84ac09e990715d5a33c6fee44b9b5247e19"},
+    {file = "mypy-2.5.0-cp314-cp314t-win_amd64.whl", hash = "sha256:b526245a7329a13b0af924cbd36145f25203df67362970f21e53b07fb4524337"},
+    {file = "mypy-2.5.0-cp314-cp314t-win_arm64.whl", hash = "sha256:da2eb7f67909e4337a5f2bccae7dbfa548fa38242c68898782d7231861ef71e2"},
+    {file = "mypy-2.5.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:71b74bd52dd8c603eb768afec3594ba847440deca8a96e4e35e94eb5aa3ecded"},
+    {file = "mypy-2.5.0-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:83d07226415d022d145e080cb3998a7ddb6b48d637ab6bf8d1a618bb9ac4bfa1"},
+    {file = "mypy-2.5.0-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:15bacc3d66716462b15ea4137193b2282488a7c6c95da07540e23311423df21b"},
+    {file = "mypy-2.5.0-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:95f1b7e4e1f354d6fc38bf56b94247d98669bc122d42e60d470a715b816802b0"},
+    {file = "mypy-2.5.0-cp315-cp315-pyemscripten_2026_5_wasm32.whl", hash = "sha256:c15003fbca641d90c74228c591ba98d6b7c89aa628ccfa5e9e9f0c0fa549fb06"},
+    {file = "mypy-2.5.0-cp315-cp315-win_amd64.whl", hash = "sha256:fe61ae93be7742cb0c973a7120564d4b643a61b2f281c0a623a9f3127083c03d"},
+    {file = "mypy-2.5.0-cp315-cp315-win_arm64.whl", hash = "sha256:65938ac5df5a610602073ed43317c6b78c259336fabf398b6192b095ea2988e8"},
+    {file = "mypy-2.5.0-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:83c3f5c8a3d6a48c1b9690ce98ec3a0ab9d0690ef8d9d041dcf62dd3e3b9762b"},
+    {file = "mypy-2.5.0-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:1d2528bdd831084f28f89370bc1af710bc951e9d48c9e612095b7757414fa04f"},
+    {file = "mypy-2.5.0-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0a851fbdf56e4cb1e059e3615a84f7617660c21dc325b0a3d7b2688432e3199d"},
+    {file = "mypy-2.5.0-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:399cb492e1bf04f634455d8836e9aee173a2d4d689758ae497f1534b0eb399a9"},
+    {file = "mypy-2.5.0-cp315-cp315t-win_amd64.whl", hash = "sha256:dd11b74009db64d76ac707c0b1bfebfebb563e37fc82d9755e8fa3dad81c1a5e"},
+    {file = "mypy-2.5.0-cp315-cp315t-win_arm64.whl", hash = "sha256:f7ec6245a9ee03908fd4d90a2d497dc28c40ba21cbe8f5051aacc8c8aafd3f74"},
+    {file = "mypy-2.5.0-py3-none-any.whl", hash = "sha256:88211867b27b86e0ddaabe12a3f303a654679aa49b3b42f8f8774c5678b18370"},
+    {file = "mypy-2.5.0.tar.gz", hash = "sha256:98b7f06ae06aa27862e051eb6ac72292f23f6dc2db0a38086febec62d4256ad6"},
 ]
 
 [package.dependencies]
-ast-serialize = ">=0.12.1,<1.0.0"
-librt = {version = ">=0.16.0", markers = "platform_python_implementation != \"PyPy\""}
-mypy_extensions = ">=1.0.0"
+ast-serialize = ">=0.13.1,<1.0.0"
+librt = {version = ">=0.17.0", markers = "platform_python_implementation != \"PyPy\""}
+mypy_extensions = ">=1.2.0"
 pathspec = ">=1.0.0"
 typing_extensions = [
     {version = ">=4.6.0", markers = "python_version < \"3.15\""},
@@ -970,7 +970,7 @@ typing_extensions = [
 
 [package.extras]
 dmypy = ["psutil (>=4.0)"]
-faster-cache = ["orjson"]
+faster-cache = ["meteorjson"]
 install-types = ["pip"]
 mypyc = ["setuptools (>=50)"]
 reports = ["lxml"]
@@ -1005,13 +1005,13 @@ completion = ["shtab (>=1.11)"]
 
 [[package]]
 name = "nuitka"
-version = "4.4.3"
+version = "4.4.4"
 description = "Python compiler with full language support and CPython compatibility"
 optional = false
 python-versions = "*"
 groups = ["dist"]
 files = [
-    {file = "nuitka-4.4.3.tar.gz", hash = "sha256:e6fbbd2890b697befcc974d8afbd699d0e5d25c1960cd8a7461a0297fdaa6950"},
+    {file = "nuitka-4.4.4.tar.gz", hash = "sha256:9bd3f93943d96f2688a25a23879560c4aa0b95c9c4b8033f88f718669273c4e5"},
 ]
 
 [package.extras]
@@ -1106,107 +1106,107 @@ files = [
 
 [[package]]
 name = "pygit2"
-version = "1.21.0"
+version = "1.21.1"
 description = "Python bindings for libgit2."
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "pygit2-1.21.0-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:5fb4d28403b1d54e2d9221f969c320d44a9494c9aa2de75a67133437c2d5ede2"},
-    {file = "pygit2-1.21.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:bae9be6141ac2656b0da16283783f68b2954628de3579a4fdf1c42e65943b717"},
-    {file = "pygit2-1.21.0-cp311-cp311-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:79976b23d4e8c115aa0c3dfee0a914703e4809dad6ae2b9767dadb811e73ee21"},
-    {file = "pygit2-1.21.0-cp311-cp311-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:a3aa0ab1b8891ece863dd7f431ff20590901f0e8e2796ed5bfabbe2601f25738"},
-    {file = "pygit2-1.21.0-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0f01f7bb6e5a846ffa72224f512965587c052f7bd5983b421b3290baf931a501"},
-    {file = "pygit2-1.21.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:2907f0cdffaf203edaad43f2660ab311826b2fc43c4da21aa716edb359755889"},
-    {file = "pygit2-1.21.0-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:7328e28f34d3eb2e16e48de7ecb864c05d1c4a9ea68d05d1e771ca606962e169"},
-    {file = "pygit2-1.21.0-cp311-cp311-musllinux_1_2_riscv64.whl", hash = "sha256:492ca0687b88b10f154b80cfeaca33018111337237cd9016296f80ecb22f8e2a"},
-    {file = "pygit2-1.21.0-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:1e27ef871005f4063e02fabf96ef5d54be16daa84689ce51fd4cee2d99f7f26c"},
-    {file = "pygit2-1.21.0-cp311-cp311-win32.whl", hash = "sha256:2ed86febd4a11e62df5d55abd95588f88a65e6fac5888d3d2dbf9ec7a58a9f61"},
-    {file = "pygit2-1.21.0-cp311-cp311-win_amd64.whl", hash = "sha256:ff5a0054bf1fb97106322287b83cb689377a0809ad9c4f1b9dfcc489f14f826f"},
-    {file = "pygit2-1.21.0-cp311-cp311-win_arm64.whl", hash = "sha256:0bfd6139d8cc70e61eb4cbb8b6aeb8d1b7d7c33d41418c9cc8eb017999b2e161"},
-    {file = "pygit2-1.21.0-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:26815af93d9afa219389da473dd47099145c7896a75626d1cdc399f556e318f4"},
-    {file = "pygit2-1.21.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:4d0b1e9964e9045cd22f0274c613e15cc80de05067c1d44a49eac223feecf6c8"},
-    {file = "pygit2-1.21.0-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a014f031152791ec763bd03de76e0aa7f82b41244ae4b61901dd54e253273b64"},
-    {file = "pygit2-1.21.0-cp312-cp312-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:e18a298f6f03b121c6b2d64812f9c1507873ce818b3d48715e1f3ae1cdaf7296"},
-    {file = "pygit2-1.21.0-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:da25b9d0607e0ea2ba64f4dfed93a9cc13be12137f4cbf7d83e3ce8a071e9839"},
-    {file = "pygit2-1.21.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:80db9b3d431cfdae5ca81458589600f9048e295cf51ed9a52b70ac26cbe3bb3b"},
-    {file = "pygit2-1.21.0-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:788c262ebf3887d97fdd7bd9080915fec814d1d5c91be444d2d4f388b8839e1d"},
-    {file = "pygit2-1.21.0-cp312-cp312-musllinux_1_2_riscv64.whl", hash = "sha256:d01c3155f448d83ffc56a08652a9a92a957847284e4e51cbe175ee5e92218a6d"},
-    {file = "pygit2-1.21.0-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:43c85394844689764d8871ce3926f59d756aeb9c4e5767e33daf7787e31c7c41"},
-    {file = "pygit2-1.21.0-cp312-cp312-win32.whl", hash = "sha256:a0127e93db7c7bdce9e8add44acf053cee3a10f8e248803d8bb47c22b4d04103"},
-    {file = "pygit2-1.21.0-cp312-cp312-win_amd64.whl", hash = "sha256:b570ff916491c62ab8fedde826283f83295c843e68711e1efc1b68689ef32bf0"},
-    {file = "pygit2-1.21.0-cp312-cp312-win_arm64.whl", hash = "sha256:443d4a42764a3f6e8fd4921aac01d6cdfba7edbfaf6b623e1773c66e98c385e7"},
-    {file = "pygit2-1.21.0-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:80bf39d9d7f40ea3f2f7a7ee3459fd009e799c663f7ec8f737fc259b55c70873"},
-    {file = "pygit2-1.21.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:6c3b8c36d696474c03d98cdee6ef3d4c4c6e98f327343391d8a37eef0a744ff4"},
-    {file = "pygit2-1.21.0-cp313-cp313-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:54e840217eec65d87edcbbf7f262c56ceca7905733ed582d3e30b3fb9fae0f30"},
-    {file = "pygit2-1.21.0-cp313-cp313-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:1fd4e97c91733248336a14f93b8e7dc090a112b3a1890c92e635ad9528bd5161"},
-    {file = "pygit2-1.21.0-cp313-cp313-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:464028f2240302b4f98fcf93b9e5c70efa88fc85cd7d0d857019e243d208f07f"},
-    {file = "pygit2-1.21.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:5d2cc96a545dcc8e31342fc1b6ac7a74b8c5c761bd447c39d77f868194ae3389"},
-    {file = "pygit2-1.21.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:773f3ecc7a303488437b637f4de873c8d81b3626468d1e8ab6bac487bf6ac480"},
-    {file = "pygit2-1.21.0-cp313-cp313-musllinux_1_2_riscv64.whl", hash = "sha256:a8e150a9b61a3ea81131f013f53e9c5b6fe4f1f2eb6e7adcee6111f3d6836461"},
-    {file = "pygit2-1.21.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:abc510a7c1de632d8b5e68fe3f3a92c91994bc6dc51764a496575e1b9197d1ca"},
-    {file = "pygit2-1.21.0-cp313-cp313-win32.whl", hash = "sha256:d0bc23311ebd1394e7aaaf3c98212fb41b26448a802806111205888c4b5fdbca"},
-    {file = "pygit2-1.21.0-cp313-cp313-win_amd64.whl", hash = "sha256:e1220b5820aba42fcb921c9039a937f062a116a949f5e0b94ea9f9953a013df0"},
-    {file = "pygit2-1.21.0-cp313-cp313-win_arm64.whl", hash = "sha256:8e174b2aca515b5999510fb4b3c045343da077d9ab41fd205973ca43dd89e5f0"},
-    {file = "pygit2-1.21.0-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:5c4fd435b46686059e7a1212746d94fd4dcd83152c1bef410a4bbe4f60109549"},
-    {file = "pygit2-1.21.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:3e318c9ce3e8f288991bba75135cef4d9c2b82c22d378bdc7f9dcb999b72e5ab"},
-    {file = "pygit2-1.21.0-cp314-cp314-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:9536a8ba560967d1cfd4204d72f1760588092d872107ab7463a825472096573b"},
-    {file = "pygit2-1.21.0-cp314-cp314-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:aa7a4566b7b1b14944efe67b2dd1e1db7d4287cb6584e5607afa8abb010cc91e"},
-    {file = "pygit2-1.21.0-cp314-cp314-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:979cab50336c052e755451ce17ff0d10c5750af69e592472b8c1a07dfe5518aa"},
-    {file = "pygit2-1.21.0-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:f70535db8f62c44eb25cf3bdf11b23e5436355ad610057d7da9534431b7efea2"},
-    {file = "pygit2-1.21.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:050c93716a90323026e09f2a2d4508497304d0a407bd4b5c17e39905f20e2d85"},
-    {file = "pygit2-1.21.0-cp314-cp314-musllinux_1_2_riscv64.whl", hash = "sha256:bb04cc66c327008196e7da9c0199f5de4125ebfdfdd9653e0e001bd35478015d"},
-    {file = "pygit2-1.21.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:0ac8f494a14a4eaccbb5e81720516a2dde68e4670b0559e07b94736f9e728930"},
-    {file = "pygit2-1.21.0-cp314-cp314-win32.whl", hash = "sha256:9c27d28d640faaeb08b29bf4c2dd7765208f76a05b02685f8939a24bc46ec2a1"},
-    {file = "pygit2-1.21.0-cp314-cp314-win_amd64.whl", hash = "sha256:54385e2fc06925062190dafe5f861be68de260eb83efc6926a51e36c9c376eb6"},
-    {file = "pygit2-1.21.0-cp314-cp314-win_arm64.whl", hash = "sha256:dd29d05e5e9c32669d91852f15fa9f18b1d104900d7e652c4e56ef229fcad88b"},
-    {file = "pygit2-1.21.0-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:6d38c9206aa7fd3fd078950e2a4a09078f688349163ad6d340917a7605aa6185"},
-    {file = "pygit2-1.21.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:54f4ee4c05f4054d0b963f41c1824b1f6ab6467515a03b23b396b2413561716b"},
-    {file = "pygit2-1.21.0-cp314-cp314t-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:9e84f111a903026ace5cba18dbb8466d842ee187873ebbaad766f7e2edd63ce6"},
-    {file = "pygit2-1.21.0-cp314-cp314t-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:50dadc5feb1763df8371b358044cc1370156a5fdfc8fd277628d9a17224867e3"},
-    {file = "pygit2-1.21.0-cp314-cp314t-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:7c444803615cb98f1bc6206c1cfb82c8a0525063855fadc55845fed0383be82a"},
-    {file = "pygit2-1.21.0-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:d0679add953c34b6d42a7559825d0d6f03e4b36dfad130b099185d14c7156f40"},
-    {file = "pygit2-1.21.0-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:c42b29813081ae5453458c17c7c4957e88e8a9c01a3de4bd4c25b8760c4cadc9"},
-    {file = "pygit2-1.21.0-cp314-cp314t-musllinux_1_2_riscv64.whl", hash = "sha256:b65bc113685bf287c0c4ac6272fce4ea210ca76a72d037f869056464e73785c0"},
-    {file = "pygit2-1.21.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:2f863077879a97f143c576ab61118a1e75f1b5b45af06c7019ab87803cd77030"},
-    {file = "pygit2-1.21.0-cp314-cp314t-win32.whl", hash = "sha256:3197cb7b2acda83f578974b6f43a725e3ba20bd64c65b2cd7b79913201e019e9"},
-    {file = "pygit2-1.21.0-cp314-cp314t-win_amd64.whl", hash = "sha256:7abe2ac0a1dcd16ab3dca36bae681be6be9bc9ecd6b56a9a8155bb215aa4107b"},
-    {file = "pygit2-1.21.0-cp314-cp314t-win_arm64.whl", hash = "sha256:f71e9475c2151209e5cb3cacfeb82c4a5d55a142deb9240d0d072fb71ac10732"},
-    {file = "pygit2-1.21.0-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:e3d3e788d70b9227f61f629ab3e1075dc2b4f14f1d451df711d506d67939fdc1"},
-    {file = "pygit2-1.21.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:7723fe2924871b1b17d591849400d962a5a7522e5456812bca870c8a6294e3be"},
-    {file = "pygit2-1.21.0-cp315-cp315-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:c4c23e89a0e4ddd79745d33d3b1cd59e2769e34e8d75f39d1ea92e323497cb88"},
-    {file = "pygit2-1.21.0-cp315-cp315-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:a5e02582c208635d6ab39f60fff99ac82a9056defa9d1cf6d46f88c854995aa1"},
-    {file = "pygit2-1.21.0-cp315-cp315-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:8666cf7234d012c7a3860db2575ebd44b0a3e4955ad193376e50e118301b4dc7"},
-    {file = "pygit2-1.21.0-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:f7a7903fc799b0b7557599c8d119110084368e21ce3bf1ed697cadc35559fa01"},
-    {file = "pygit2-1.21.0-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:c63e1acc67fa5a1caf59e8750a35782a522dcbc11dfd301bdce5c534f4f99193"},
-    {file = "pygit2-1.21.0-cp315-cp315-musllinux_1_2_riscv64.whl", hash = "sha256:33ff0c54476d519ae477ad7e7429b4bbad94bcf19cfcf21814d31b32c91cc2e4"},
-    {file = "pygit2-1.21.0-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:32c77e6e4c767916df2a8dfc1f55fc94360bc1835412d861dfd4054fb969da88"},
-    {file = "pygit2-1.21.0-cp315-cp315-win32.whl", hash = "sha256:7811cbe7b233cb09519ac6d92ce1ff6f5d808b9f564ba354df3c9d3dbe902b2b"},
-    {file = "pygit2-1.21.0-cp315-cp315-win_amd64.whl", hash = "sha256:800430642dfc7db1c6d8224f4082d1220eaf4ce04f93f4f03bf9d4e681bd15dd"},
-    {file = "pygit2-1.21.0-cp315-cp315-win_arm64.whl", hash = "sha256:b9af8ba169eede2ef354e50ca10b218a51e0e8e2e7d55dde0e15635a07e2647f"},
-    {file = "pygit2-1.21.0-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:95f7b6fc7824046979c6244a199306df8e4a6d133085a913c65797005519ad43"},
-    {file = "pygit2-1.21.0-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:24196f1938c4743f4906a2ffca44b6f229e92fdcffb690c3309f6bcb11120118"},
-    {file = "pygit2-1.21.0-cp315-cp315t-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:b5db0c9cc91d7ee33c8609859240f91b139d8f58b70ac13c1326e48362af70bf"},
-    {file = "pygit2-1.21.0-cp315-cp315t-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:d0b591e488dcfb5fa8e31ddfea5c1139cbf8b3a69263660081e2a36095c5ed15"},
-    {file = "pygit2-1.21.0-cp315-cp315t-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:80c99ce097406d09e3e599facc241356711fc25de9fc09a0374b8832ab0a1916"},
-    {file = "pygit2-1.21.0-cp315-cp315t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:50e9175cd7e14649b761eb5b81958bdbbc3b7c5840e2205a7ace8edb95a435ef"},
-    {file = "pygit2-1.21.0-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:9f81669d37fe6675ead2cffa959947f31bf51bb03c46556d253ae58bdabe5698"},
-    {file = "pygit2-1.21.0-cp315-cp315t-musllinux_1_2_riscv64.whl", hash = "sha256:48fe4c5b9ea0c64fd24230454e8eb457b816b53b350f4bc1b07904deb98745e2"},
-    {file = "pygit2-1.21.0-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:36fd709e01cd92d6cafb7e1e2fcbec261be536c932df550c972ff8c5481737a8"},
-    {file = "pygit2-1.21.0-cp315-cp315t-win32.whl", hash = "sha256:c1a23cb69615f764d617d579cba25ea699c94dc9500ee41a860f6c1e707e34af"},
-    {file = "pygit2-1.21.0-cp315-cp315t-win_amd64.whl", hash = "sha256:f3506d6d7f059f56781bbfac6367106eb0c8c603552e35a62c0352af8f7933f3"},
-    {file = "pygit2-1.21.0-cp315-cp315t-win_arm64.whl", hash = "sha256:4d73982a65b4622f435ec38c10573dcf7649cba0048d68c2326409cb46d12609"},
-    {file = "pygit2-1.21.0-pp311-pypy311_pp80-macosx_10_15_x86_64.whl", hash = "sha256:09fa2dcf5a52b1e670af7ea0c5f222d0c209643858532695b730e052a116b270"},
-    {file = "pygit2-1.21.0-pp311-pypy311_pp80-macosx_11_0_arm64.whl", hash = "sha256:7d31c53b4b674af963c80779689d1f3b496e48cec27fb421dfd37f8d34786c7f"},
-    {file = "pygit2-1.21.0-pp311-pypy311_pp80-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:44594e63eedc10d20263b605bee01d691c4e895b86fe5ee1886077edd2102b3c"},
-    {file = "pygit2-1.21.0-pp311-pypy311_pp80-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f7e7facef7f8c69a8c01e521e4075d01a30e21a3954e387bbfbdb3e7ca2dfc70"},
-    {file = "pygit2-1.21.0-pp311-pypy311_pp80-win_amd64.whl", hash = "sha256:f8e3ef4b8ae1d68339c94e2e0e2349998d77df8a287416b056918210ad94fdde"},
-    {file = "pygit2-1.21.0-pp312-pypy312_pp80-macosx_10_15_x86_64.whl", hash = "sha256:6a667659924a25ad65218da9591a899836daf748ba8232a6d26142297ed2cb16"},
-    {file = "pygit2-1.21.0-pp312-pypy312_pp80-macosx_11_0_arm64.whl", hash = "sha256:da21417ae9f83051ccbab160f7f50708d2885585c2a2b7095d6e6e0d9487e188"},
-    {file = "pygit2-1.21.0-pp312-pypy312_pp80-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:0640b8bbfff07e6ff30fb3468637e04e7ecd6ae6b14084cd84836525b4d043e7"},
-    {file = "pygit2-1.21.0-pp312-pypy312_pp80-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:fdfc37da0d969d5bd53ebe21b99c2a36b67bef124bd02c23a29c1f136b197c7d"},
-    {file = "pygit2-1.21.0-pp312-pypy312_pp80-win_amd64.whl", hash = "sha256:f853b0819e136be6096f25c05fe6075f0c829fac80ee359c3006f51162a8751f"},
-    {file = "pygit2-1.21.0.tar.gz", hash = "sha256:1e987fbef899d1bf12aecc10b33acc917d60266ca114428dfc260df4451a555f"},
+    {file = "pygit2-1.21.1-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:b61877a1a4ac32bb4df0a2613c4a952f9ceb47ebeef4e3c77594c0aa883ba177"},
+    {file = "pygit2-1.21.1-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:4cfa1c1f8c9e7ca9d8488edc55994f7b716019ae94ef9f22d264989e75175a9a"},
+    {file = "pygit2-1.21.1-cp311-cp311-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:7be1cda2ee8d31ba8e31977d4df370553f7ba45d277336758e6bddf733fc51f1"},
+    {file = "pygit2-1.21.1-cp311-cp311-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:6272fa9fb0e0c695b5785d2be6b5706f376d66ec4b2e182f8277b62158c23812"},
+    {file = "pygit2-1.21.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:8781d0a791628ad267525a74dfed9f4cc052bb256d0366eebe77242b4078b3c4"},
+    {file = "pygit2-1.21.1-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:bd859e000ce48465e0a497a97bc40f1b28248062349efa50f0b45f009eb7f95f"},
+    {file = "pygit2-1.21.1-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:c5b0b7079e19366347f62b2c4ee55f7dac13eb2fd501077a41347165aee92639"},
+    {file = "pygit2-1.21.1-cp311-cp311-musllinux_1_2_riscv64.whl", hash = "sha256:cba8ce28253ae4e1d373621e54422e257b80f53f9287dcade6058d46c7a4684f"},
+    {file = "pygit2-1.21.1-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:c5f47210bbb2e8811786bc1a97cdbacf925314c525f8ecf908c13ddd7ef2152d"},
+    {file = "pygit2-1.21.1-cp311-cp311-win32.whl", hash = "sha256:c913a6167f4840bf6703cf59efa1de2c939fe27bc02db1377d11bff0b38dc19e"},
+    {file = "pygit2-1.21.1-cp311-cp311-win_amd64.whl", hash = "sha256:6a6b4ad1de725a46b3b46c88443a434fbee8f5516b5405adbf1882323cc225ec"},
+    {file = "pygit2-1.21.1-cp311-cp311-win_arm64.whl", hash = "sha256:e8034662b1560ce4efb75d156820d52d51c382c1e6e2a76dc36d7978ec7c36d7"},
+    {file = "pygit2-1.21.1-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:701f7d90076a87efd6b4c4b7fc1850f4e92c47a598e610e22351e19b0e07266b"},
+    {file = "pygit2-1.21.1-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:108a88bda36aeeb1fe5c2bfce9942b94883bef9efdbc8a8da09371ce9e1d9e6f"},
+    {file = "pygit2-1.21.1-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:650d4ee596654177a41bac8e6266e3b42106cf31fddd698e962bc68748f5c1ca"},
+    {file = "pygit2-1.21.1-cp312-cp312-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:b45d9e9fa744d01eef82046ffaf297af6893bf6d2faacbb774a9152affa9d85c"},
+    {file = "pygit2-1.21.1-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:3543e726e2e392dd8e4886ae0a15c8f0778a0c0c1e132938249fd7af6a470c39"},
+    {file = "pygit2-1.21.1-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:2470b9cdf8387e43c85900509df6058cef22f0f8ddfca8f0779f43cd929e0805"},
+    {file = "pygit2-1.21.1-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:051057feff2409085eb2a89e95a341b0fed5ef5a87a72f71e10f371b19510dcb"},
+    {file = "pygit2-1.21.1-cp312-cp312-musllinux_1_2_riscv64.whl", hash = "sha256:f2361e706e0bd5ee4709a87770553e9b05644f32bd7019918ea220fbb40d2ee0"},
+    {file = "pygit2-1.21.1-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:d312801bbf72feddeee334c163ee14a95c7e83a0d62533fd49ab360371235016"},
+    {file = "pygit2-1.21.1-cp312-cp312-win32.whl", hash = "sha256:8804036cd61bf623a1a23cb7841399696113d713b5ed5b608064e36d80d2f5f1"},
+    {file = "pygit2-1.21.1-cp312-cp312-win_amd64.whl", hash = "sha256:6e1d4b0156cedd335afa79471cbd316a010fef7424abfa0681f3ccd002d104ee"},
+    {file = "pygit2-1.21.1-cp312-cp312-win_arm64.whl", hash = "sha256:6ecac1fd9f2cd88cee7fdba1ac8d3d84dce70658f504990d1dac96a27b765c67"},
+    {file = "pygit2-1.21.1-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:7f2ade15162f267e43c43e804a45f18e7ac65429770aabef98fcd76595277a16"},
+    {file = "pygit2-1.21.1-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:50f029d7101315febf1a2a69296dbfdd5c950226d54e81fc33558b5b3e7c29bd"},
+    {file = "pygit2-1.21.1-cp313-cp313-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a0ff2fd0caccb208738b1f7218eb6862438e4d7c9b1fad96c13a32c88aab0871"},
+    {file = "pygit2-1.21.1-cp313-cp313-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:392ab2a01c9ea6f5d0b27d1916ef38f27a9baa72aea343119a668fdfab325fdc"},
+    {file = "pygit2-1.21.1-cp313-cp313-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:688b5bb479101e4f7d4b040268cb114de0163aa06de4fee79c3c615c22a76743"},
+    {file = "pygit2-1.21.1-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:313891fae880af68a47d70da12fa685684b73927ce8953cf80416975600659ff"},
+    {file = "pygit2-1.21.1-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:8e1e9bc68c5fc5d2dc92a00e65d8fa10c366f42822f5119ab64bcd41954c965d"},
+    {file = "pygit2-1.21.1-cp313-cp313-musllinux_1_2_riscv64.whl", hash = "sha256:df4424a243a425bef430cfef4368fed3ad0a0003ba6dd9413b4846d33f9c387f"},
+    {file = "pygit2-1.21.1-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:bf195e2eddc0ba412ea0db57fa22cf23413f4114be3d31a94177a85bc98b03cf"},
+    {file = "pygit2-1.21.1-cp313-cp313-win32.whl", hash = "sha256:625daa400c743f158c27cc103abd822f61823b9ed77567401c06933809276063"},
+    {file = "pygit2-1.21.1-cp313-cp313-win_amd64.whl", hash = "sha256:bc8ef8d5172145170c7f4a842b71a7e88a8a7b1c9208baacd9bb39ce20f5a6b9"},
+    {file = "pygit2-1.21.1-cp313-cp313-win_arm64.whl", hash = "sha256:91c534528ffa7ef5a027792371618c5265bd179007a47a4d0c1d86e264ad7e39"},
+    {file = "pygit2-1.21.1-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:3b740c9f75404c1d461580b535250cdec81909d5e91a6e4b0de999760dc8ddfb"},
+    {file = "pygit2-1.21.1-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:8fda9743722311e0eb5f380633276620d2e13b2fa78147537cc07b225d36db65"},
+    {file = "pygit2-1.21.1-cp314-cp314-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:e2449bebbd72a532006b62a229ec6001aa9e7f6d50ce8ab2dcc3a1eda048a75d"},
+    {file = "pygit2-1.21.1-cp314-cp314-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:e93e1bc35adbab2f5e558ed3ab917e4aeae7e5e54265a17d8f02a21cab2a2213"},
+    {file = "pygit2-1.21.1-cp314-cp314-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c0662c0ab12e706fcb7a4cadde7b116af6ad70c7da627deaf50efbabbcf9f98b"},
+    {file = "pygit2-1.21.1-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:3f165ac458094ab4c8008128444e2f06ecab8d74c627fcf629ef6f7782d3ed75"},
+    {file = "pygit2-1.21.1-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:8a2fa0b1fbc82ccd4f338aaece7135906df260efe8859b2bebc74a9198d13788"},
+    {file = "pygit2-1.21.1-cp314-cp314-musllinux_1_2_riscv64.whl", hash = "sha256:99a678bf3545e5da23d4c02438a0a2c8d429a00569cb1368e7f488417634a3ac"},
+    {file = "pygit2-1.21.1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:9c40449b58ca2ce8eb889a90bbb3882006819d49f88320a1f47c29b9f26f3197"},
+    {file = "pygit2-1.21.1-cp314-cp314-win32.whl", hash = "sha256:153c620ce00028488cad96bed965db5050db15c376bbdf7bf5dcc8d5e8b299c8"},
+    {file = "pygit2-1.21.1-cp314-cp314-win_amd64.whl", hash = "sha256:b3cff308f1333ea11cc06beaba46acb023895e5e05695458e5482abe1ac00e14"},
+    {file = "pygit2-1.21.1-cp314-cp314-win_arm64.whl", hash = "sha256:242f1e7ef63ebf025abf27714a7fba4515502bd8229dfe6c241fb2099b87b66c"},
+    {file = "pygit2-1.21.1-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:3713962514a7a05061a98ce2e745e31538906467688262e068ca346ed7d9a730"},
+    {file = "pygit2-1.21.1-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:04852f35c4ad2f58dd5e70104af1a2709126c280287c3b0db3e0ffaf9f3f598a"},
+    {file = "pygit2-1.21.1-cp314-cp314t-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:62b1579bdf1d009e01f77ce0e4324a88ac47d080ce6a1f20bac5b147d648bcec"},
+    {file = "pygit2-1.21.1-cp314-cp314t-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:95b8e7991e9cc0cb457193b41d0ae461721700b1efc27f210049569c391a557b"},
+    {file = "pygit2-1.21.1-cp314-cp314t-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:1224bcf660e1c94a6c2e5ea5115b0d91979c5a0d16bde7d9e47bb6819505b025"},
+    {file = "pygit2-1.21.1-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:436e8c8f39e3fdbba1ffcfff1af6331b6df6396eba3aac4a8057951dfb5e1fc1"},
+    {file = "pygit2-1.21.1-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:5a0f7032710c6eae0928f28d2827107ca2040ed58fff5d1d5fd241f9f93d611c"},
+    {file = "pygit2-1.21.1-cp314-cp314t-musllinux_1_2_riscv64.whl", hash = "sha256:0a113b5fcb96bce158109ef3a23012e3632913392037b028c8fdd3238eb77baa"},
+    {file = "pygit2-1.21.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:31b4b9a8db2cbb37d268bdac02f6ca254f19223ab32b5218cc2785a1e4abfb97"},
+    {file = "pygit2-1.21.1-cp314-cp314t-win32.whl", hash = "sha256:7064d1fd8b8b775f8f6f719d7b6dff5013d456239e4c10e04a448fcb2076f576"},
+    {file = "pygit2-1.21.1-cp314-cp314t-win_amd64.whl", hash = "sha256:11fd976d4cd172c73467b3f526e75eb0336faa8ba9a529ecd48ea4d07d918e62"},
+    {file = "pygit2-1.21.1-cp314-cp314t-win_arm64.whl", hash = "sha256:6075ad42abdf1a78278f24105132f512330ad1bd8c75e2614cd14b9ba03a116e"},
+    {file = "pygit2-1.21.1-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:6ef5ebd2a6b063e85ec4fcad898caa1fe3d6415b1b69a4fcce13b281f2cc0a13"},
+    {file = "pygit2-1.21.1-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:b35c674a06f4e8e51274921aeacde2649f2afa4cee1ad9a813cc05a2c9aee92f"},
+    {file = "pygit2-1.21.1-cp315-cp315-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:22f51a3a26b10d6a6d29084447c455a6c1ea7bec32cfdff1a837aa4ee989ce77"},
+    {file = "pygit2-1.21.1-cp315-cp315-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:56ae6534e303c89bb9b88fbde2d508ec0d76e20cc238066343ff90aef9176dbf"},
+    {file = "pygit2-1.21.1-cp315-cp315-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:436761f12b608016479e0b08dc18e99cede480e484450503c203105c6473cc97"},
+    {file = "pygit2-1.21.1-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:0c8bb7c224d15ca101b39169b07219de856bb5293586c03fe790b9fae36beea0"},
+    {file = "pygit2-1.21.1-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:84f72c6c53d696dfb8da708d09b181bd754789c3eb1f2eacce273d8c196ae635"},
+    {file = "pygit2-1.21.1-cp315-cp315-musllinux_1_2_riscv64.whl", hash = "sha256:46c44c208d7e46f8e9118303fa92d666d389a17ae00467008a66234428eefa47"},
+    {file = "pygit2-1.21.1-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:6df3f0cf64d2b4c3392e68ef4060910630620bb840bf7691d120c5f24136a605"},
+    {file = "pygit2-1.21.1-cp315-cp315-win32.whl", hash = "sha256:30e32f48ee5a46f00908b427a81513639a118340661b74c76c550e8d1e71bf08"},
+    {file = "pygit2-1.21.1-cp315-cp315-win_amd64.whl", hash = "sha256:0570d35280304d7e34fe6536d526579037f5dfe6eba89a27c8d133af1865ea45"},
+    {file = "pygit2-1.21.1-cp315-cp315-win_arm64.whl", hash = "sha256:b7147b68cafd4074256538d72f26674f3f059f940ed0db35810f1192945cc73d"},
+    {file = "pygit2-1.21.1-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:73b521b1385b7417bb39fb73c1e72d39864e68f70d250b559168262002f7acc4"},
+    {file = "pygit2-1.21.1-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:fa1ef359e365d1dbe1ea543f0dd93af5d8b1b185e34ee82142defc6b4e22004e"},
+    {file = "pygit2-1.21.1-cp315-cp315t-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:e958193cff83a5daa22e86ca161cb43be1c72b923b7ff982eaef46ec73d382ba"},
+    {file = "pygit2-1.21.1-cp315-cp315t-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:efa3f1dff72933f5ad23fc3cae46df075a40ccb1b4ced191cf8e8ba6a8b6cdc3"},
+    {file = "pygit2-1.21.1-cp315-cp315t-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b0988573edeb27a53d3a5284c9b458396ddf62ff43081eae5fd6cf6ff1089302"},
+    {file = "pygit2-1.21.1-cp315-cp315t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:45d6ef8983acb4d6f49378f39c066b088ea6d6970468b3107271891f231fa2d7"},
+    {file = "pygit2-1.21.1-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:22dde28c68a1b49fb470a348ce0b8a5332e2e2c4faba85a20cd2d251e1666da9"},
+    {file = "pygit2-1.21.1-cp315-cp315t-musllinux_1_2_riscv64.whl", hash = "sha256:9585969d50cdf3076c447746209852f0b5350392ec9ee631d73cd4833f8a87f4"},
+    {file = "pygit2-1.21.1-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:5cba61dcbf8ee4226d6cd7613f1125bc4a9f93fa0876e6ed7c80dbea3d5d5ac7"},
+    {file = "pygit2-1.21.1-cp315-cp315t-win32.whl", hash = "sha256:1dd299b28516ba9b1450370159eea5ba533047e5f4be142f62a7a9d25268b7e2"},
+    {file = "pygit2-1.21.1-cp315-cp315t-win_amd64.whl", hash = "sha256:a60bb06741873b7743b28cf9ef7bf518ec43053515bc57f4d04e1c2cd842b059"},
+    {file = "pygit2-1.21.1-cp315-cp315t-win_arm64.whl", hash = "sha256:6fda1da113ab15e8b3dca2f2b828b062a43e2deb815e4a07f00e5ff73f1d4572"},
+    {file = "pygit2-1.21.1-pp311-pypy311_pp80-macosx_10_15_x86_64.whl", hash = "sha256:1fa92d290180782b5713864f51228fcdc7e7d73720ba17151e4008dd92281fd6"},
+    {file = "pygit2-1.21.1-pp311-pypy311_pp80-macosx_11_0_arm64.whl", hash = "sha256:bffd8bdb51d6af4fe646428d6915a772c58b408455d5f0a061ede224bde2de3d"},
+    {file = "pygit2-1.21.1-pp311-pypy311_pp80-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a3173edebcb3e3432db19814303c60d6db3c5d15b050bb36c4ac30eee37d1662"},
+    {file = "pygit2-1.21.1-pp311-pypy311_pp80-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:8fe64ecedd52f986c0a514f00609fdc9027aa6c13ae0e508d69b5c14f5ed72c2"},
+    {file = "pygit2-1.21.1-pp311-pypy311_pp80-win_amd64.whl", hash = "sha256:8e42745b9134366a914807969097df23c8ccab2956846040b8a125c9917ab545"},
+    {file = "pygit2-1.21.1-pp312-pypy312_pp80-macosx_10_15_x86_64.whl", hash = "sha256:ff5854d4ad7a6bac096ac7c23ecbf26c1eda14f70cab7f07ac76f9e2a5f9c9fc"},
+    {file = "pygit2-1.21.1-pp312-pypy312_pp80-macosx_11_0_arm64.whl", hash = "sha256:f135925dfe19058acc441237094c14c17101cb2453d4cc9f21eafbd3fe95e5a5"},
+    {file = "pygit2-1.21.1-pp312-pypy312_pp80-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:15258909eb002ae813c924929de3b1be1e4869c71c1cf60f01d5e05757343703"},
+    {file = "pygit2-1.21.1-pp312-pypy312_pp80-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:8951e0f7b0f4d31e85d48571153e495d8b2b66b7bd276a50020d7bc6df14a756"},
+    {file = "pygit2-1.21.1-pp312-pypy312_pp80-win_amd64.whl", hash = "sha256:cdfe68f2ddf255361609fa3af9068894deaef0cb91a88b814058f0bc301aaf72"},
+    {file = "pygit2-1.21.1.tar.gz", hash = "sha256:b83b81c05b2aa9552ed0a8d5a5d1c23f6e5526c2cae1478846718bd1fa35433a"},
 ]
 
 [package.dependencies]
@@ -1214,14 +1214,14 @@ cffi = ">=2.0"
 
 [[package]]
 name = "pygments"
-version = "2.21.0"
+version = "2.21.1"
 description = "Pygments is a syntax highlighting package written in Python."
 optional = false
 python-versions = ">=3.9"
 groups = ["main", "dev"]
 files = [
-    {file = "pygments-2.21.0-py3-none-any.whl", hash = "sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"},
-    {file = "pygments-2.21.0.tar.gz", hash = "sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c"},
+    {file = "pygments-2.21.1-py3-none-any.whl", hash = "sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6"},
+    {file = "pygments-2.21.1.tar.gz", hash = "sha256:53c6f74de0141a082ac434e208b3f467b4698804b75b40e5e1570f331b04243d"},
 ]
 
 [package.extras]
@@ -1440,42 +1440,42 @@ jupyter = ["ipywidgets (>=7.5.1,<9)"]
 
 [[package]]
 name = "ruff"
-version = "0.17.7"
+version = "0.17.8"
 description = "An extremely fast Python linter and code formatter, written in Rust."
 optional = false
 python-versions = ">=3.7"
 groups = ["dev"]
 files = [
-    {file = "ruff-0.17.7-py3-none-linux_armv6l.whl", hash = "sha256:21434120bed4413219f624dc04125ba422a9fc9bf4cf1213531b97f1197a3d10"},
-    {file = "ruff-0.17.7-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:e0c44e4a0c62d8e14a33bae9858f95877c84eacc88caee8bc9e03a1bec3eb238"},
-    {file = "ruff-0.17.7-py3-none-macosx_11_0_arm64.whl", hash = "sha256:3a1bbc782cf763ebb988372c60d63ec789b57909acbe755e68d1c1a797f0c90e"},
-    {file = "ruff-0.17.7-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:41cd3bef2a845d39dbda78bebee7e5b87d69a22e21a095575be53cd847f55317"},
-    {file = "ruff-0.17.7-py3-none-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:ab4ec74f703b4f268742013c3ea0de5c532c1c234f43eebd8b03be6d6407db4c"},
-    {file = "ruff-0.17.7-py3-none-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:699e0f54294962ee15cdf3aff81cbdfb9f3beb7785b397d8a13b622b8b258251"},
-    {file = "ruff-0.17.7-py3-none-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:07883a843afd3bc75e484363c0ea6d32e983cd87e40c58601f7792c064a9e12e"},
-    {file = "ruff-0.17.7-py3-none-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:b16bc3ef5265807c01f9121eb45f9a06deefe3ad5c459f933b3ce9055f6a9e59"},
-    {file = "ruff-0.17.7-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:2efb76d650e55ea77211887e8ebfad1ba419e289fe17ec2db543bdc07553489f"},
-    {file = "ruff-0.17.7-py3-none-manylinux_2_31_riscv64.whl", hash = "sha256:c8bfa02dcaadfe0d207470ee0ec72146e6c9d9c6344883c941681f48ffd72d73"},
-    {file = "ruff-0.17.7-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:9277cff36ca5b733e9a20d5ab6c72728477f11215d44c68fec033bd9bf42a4e4"},
-    {file = "ruff-0.17.7-py3-none-musllinux_1_2_armv7l.whl", hash = "sha256:6fa5ef81d44ddfaa149ed7c837287537da050272b0127af0449e9c97b2e34d10"},
-    {file = "ruff-0.17.7-py3-none-musllinux_1_2_i686.whl", hash = "sha256:f7719af6a816271e40e3b1744952a2864df20104a172b0cebb711cf4ba1bbb82"},
-    {file = "ruff-0.17.7-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:92210232f44599ec0eebe5ab3464064f73a4c0472ecc40b7e6d5c7cc2a7542fe"},
-    {file = "ruff-0.17.7-py3-none-win32.whl", hash = "sha256:d2527c1c60390bea5673730609244654bec120c9360071ea1b1669b95302f884"},
-    {file = "ruff-0.17.7-py3-none-win_amd64.whl", hash = "sha256:ce9915aa189ff1155a9c63b3fd65127735e7b1c7029cea164fed28e26088df3a"},
-    {file = "ruff-0.17.7-py3-none-win_arm64.whl", hash = "sha256:cc801abca6532236c7786cb54197dad6b173157af6e4da5b48706e25e2693b9d"},
-    {file = "ruff-0.17.7.tar.gz", hash = "sha256:74362b58b8ddc34a6f7072b338e2d03022c4469debaad8a9b8079fe8ee73cc8c"},
+    {file = "ruff-0.17.8-py3-none-linux_armv6l.whl", hash = "sha256:94fd372d8e90cb23893354cc2225efcc36620659b7ecbb3c993d16c1ef1c0dae"},
+    {file = "ruff-0.17.8-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:2d0b10cb54b8b27767f1d1e4380be7073e35782706b8558b647f06d81769182b"},
+    {file = "ruff-0.17.8-py3-none-macosx_11_0_arm64.whl", hash = "sha256:c868910abb6414d441e2fd2107c26ab535f54989c9801db3779b15a4a35f92df"},
+    {file = "ruff-0.17.8-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:587f1062e2ad0edcee1531ec91658b4fc2380c3773c7ea94db4a4d9348002efe"},
+    {file = "ruff-0.17.8-py3-none-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:5f911a0f292b81f9c22c5f1631e8aae7eca27a504297a49215af2eb42282bfbd"},
+    {file = "ruff-0.17.8-py3-none-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:a075991ca59c12f20d78c89e4e461449ef91e5eb723d62aa8a471caaa753c35c"},
+    {file = "ruff-0.17.8-py3-none-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:4df43606bfb61b83e832f78b561b77b9906e4204699ed55e56b0c5ad1fa7fb4b"},
+    {file = "ruff-0.17.8-py3-none-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:e38042321446dd24bd5204cab6aac498f01565ee4710d84c0ffaa1bc092a8a24"},
+    {file = "ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:c7bd5ecaa7d7546b337e0219be60a935b1bb9ef390fa337c7879b691bc022824"},
+    {file = "ruff-0.17.8-py3-none-manylinux_2_31_riscv64.whl", hash = "sha256:32e7799f9786c9247209890d60192fb13a79dba6fbf3563b4fa36e045e46ec4e"},
+    {file = "ruff-0.17.8-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:fa99ad7d33d49ef792889959f9916ca37cf4ad87f5b796a36ab0dbd3c31c1e40"},
+    {file = "ruff-0.17.8-py3-none-musllinux_1_2_armv7l.whl", hash = "sha256:9c84f91cdd882f8ac036c1fb18f9db3dd22f4dd7c8bb3cb293269a2c11aca71c"},
+    {file = "ruff-0.17.8-py3-none-musllinux_1_2_i686.whl", hash = "sha256:6dc7334818f4479f68919e4e18ecc4c17915738c738b7d3124724b64356213f0"},
+    {file = "ruff-0.17.8-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:7e7c2dfccb55165da4030be2bef959aaf5e5d80aa8b4e47c6d37089ef3fcf909"},
+    {file = "ruff-0.17.8-py3-none-win32.whl", hash = "sha256:50575bffb2dca4d030675804713f9530aa96d5051af66311d42e5d791c80fdbe"},
+    {file = "ruff-0.17.8-py3-none-win_amd64.whl", hash = "sha256:8113402adfdac5d658656755bc8c56f457d28a9396aa6668c97d14df7f6a46d2"},
+    {file = "ruff-0.17.8-py3-none-win_arm64.whl", hash = "sha256:905fbc444636ab1625d9344b7a73053224a1012d18341d589cdce69b8f924c04"},
+    {file = "ruff-0.17.8.tar.gz", hash = "sha256:8e95a0096bebf3ac5d6eb70e10ec8c72be80d33591d6edd1c5c6bc999650f248"},
 ]
 
 [[package]]
 name = "semver"
-version = "3.2.1"
+version = "3.2.2"
 description = "Python helper for Semantic Versioning (https://semver.org)"
 optional = false
-python-versions = ">=3.10"
+python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "semver-3.2.1-py3-none-any.whl", hash = "sha256:51f2a9e3d7104549ee62a6e8951a9bcec81d4b9b99b4525b268ce2d42f137278"},
-    {file = "semver-3.2.1.tar.gz", hash = "sha256:0758c6e930eaa92d1fa6522cdfaed9f1d7d960e969e690a9438bbcf87fbe8cde"},
+    {file = "semver-3.2.2-py3-none-any.whl", hash = "sha256:7ae23e812c4c274ddc842d5a4283b24d0da11418c2957ffb0c29220c4c36012c"},
+    {file = "semver-3.2.2.tar.gz", hash = "sha256:ac792a1e542488942e6f13c86a5357c32aa2563a7c5f40b05fd5ff6ef6049dc1"},
 ]
 
 [package.extras]
@@ -1544,14 +1544,14 @@ types-cffi = "*"
 
 [[package]]
 name = "types-pyyaml"
-version = "6.0.12.20261215"
+version = "6.0.12.20261226"
 description = "Typing stubs for PyYAML"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
 files = [
-    {file = "types_pyyaml-6.0.12.20261215-py3-none-any.whl", hash = "sha256:164b8caaa810f5381929361f8ae81d8b90324ae42582bd8caa7319a8d5896c3d"},
-    {file = "types_pyyaml-6.0.12.20261215.tar.gz", hash = "sha256:fe06f3a00fea10facdcfadf0acbd0ba3fe9c91e24cf1e10a6a92e95f670b563e"},
+    {file = "types_pyyaml-6.0.12.20261226-py3-none-any.whl", hash = "sha256:2d7464f60c2ebd63502e8498f3d5dd04c5eb36b22bf2610855ca9a73ed5809c3"},
+    {file = "types_pyyaml-6.0.12.20261226.tar.gz", hash = "sha256:bc72ae110960900c6538e9c1e734d8a79f322479984ed85a1dbd4e0198da20b1"},
 ]
 
 [[package]]
