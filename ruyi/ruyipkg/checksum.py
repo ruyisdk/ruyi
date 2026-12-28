@@ -1,13 +1,29 @@
 from collections.abc import Iterable
 import hashlib
-from typing import BinaryIO, Final
+import sys
+from typing import TYPE_CHECKING, BinaryIO, Final, Protocol, Self
+
+if TYPE_CHECKING:
+    if sys.version_info >= (3, 12):
+        from collections.abc import Buffer
+    else:
+        from typing_extensions import Buffer
 
 from ..i18n import _
 
 SUPPORTED_CHECKSUM_KINDS: Final = {"sha256", "sha512"}
 
 
-def get_hash_instance(kind: str) -> "hashlib._Hash":
+class _Hasher(Protocol):
+    """Based on hashlib.py docstring."""
+
+    def update(self, data: "Buffer", /) -> None: ...
+    def digest(self) -> bytes: ...
+    def hexdigest(self) -> str: ...
+    def copy(self) -> Self: ...
+
+
+def get_hash_instance(kind: str) -> _Hasher:
     if kind not in SUPPORTED_CHECKSUM_KINDS:
         raise ValueError(_("checksum algorithm {kind} not supported").format(kind=kind))
     return hashlib.new(kind)
