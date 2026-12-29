@@ -181,6 +181,42 @@ def _invalidate_stale_sidecars(invocations: Sequence[Invocation]) -> None:
                     pass
 
 
+def _dedup_sources(invocations: "list[Invocation]") -> list[SourceInput]:
+    """Collect every invocation's sources into cache-path-unique order.
+
+    Two declarations resolving to the same cache path must carry identical
+    content metadata, since the shared distfiles cache holds one file per
+    path. Conflicting declarations that share a path raise, so a build can
+    never silently materialize one archive and feed it to a command that
+    declared different content.
+    """
+
+    def _identity(src: SourceInput) -> tuple[object, ...]:
+        return (
+            src.name,
+            tuple(src.urls),
+            tuple(sorted(src.checksums.items())),
+            src.size,
+            src.fetch_restricted,
+        )
+
+    seen: dict[pathlib.Path, SourceInput] = {}
+    ordered: list[SourceInput] = []
+    for inv in invocations:
+        for src in inv.sources:
+            prev = seen.get(src.path)
+            if prev is None:
+                seen[src.path] = src
+                ordered.append(src)
+            elif _identity(prev) != _identity(src):
+                raise RuntimeError(
+                    f"conflicting source declarations map to the same cache "
+                    f"path {src.path}: {prev.name!r} and {src.name!r} differ in "
+                    f"their declared urls, checksums, or size"
+                )
+    return ordered
+
+
 def _execute_one_build(
     logger: RuyiLogger,
     phctx: "PluginHostContext[Any, Any]",
@@ -206,18 +242,10 @@ def _execute_one_build(
     result = ev.eval_function(sb.fn, ctx)
     invocations = _normalize_invocations(sb.name, result)
 
-    seen_paths: set[pathlib.Path] = set()
-    deduped_sources: list[SourceInput] = []
-
     if dry_run:
-        for inv in invocations:
-            for src in inv.sources:
-                if src.path not in seen_paths:
-                    seen_paths.add(src.path)
-                    deduped_sources.append(src)
-                    logger.I(
-                        f"[dry-run] would fetch {src.name} from {', '.join(src.urls)}"
-                    )
+        deduped_sources = _dedup_sources(invocations)
+        for src in deduped_sources:
+            logger.I(f"[dry-run] would fetch {src.name} from {', '.join(src.urls)}")
         for inv in invocations:
             logger.I(f"[dry-run] would run: {' '.join(inv.argv)} (cwd={inv.cwd})")
         return BuildReport(
@@ -231,11 +259,7 @@ def _execute_one_build(
         )
 
     last_exit = 0
-    for inv in invocations:
-        for src in inv.sources:
-            if src.path not in seen_paths:
-                seen_paths.add(src.path)
-                deduped_sources.append(src)
+    deduped_sources = _dedup_sources(invocations)
     if deduped_sources:
         # Sources imply distfiles_dir, which implies cfg; ctx.source would have
         # raised otherwise.

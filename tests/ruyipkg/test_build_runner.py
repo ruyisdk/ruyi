@@ -535,6 +535,34 @@ def test_run_recipe_materializes_shared_source_once(
     assert len(calls) == 1
 
 
+def test_run_recipe_rejects_conflicting_sources_sharing_a_path(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from ruyi.ruyipkg import build_runner
+
+    def _boom(cfg: object, src: object) -> None:
+        raise AssertionError("must raise before materializing any source")
+
+    monkeypatch.setattr(build_runner, "materialize_source", _boom)
+
+    recipe = _make_project(
+        tmp_path,
+        "RUYI = ruyi_plugin_rev(1)\n"
+        "def build_it(ctx):\n"
+        "    a = ctx.source('src.tar', urls=['http://example.com/a'],\n"
+        "        checksums={'sha256': 'a' * 64}, size=1)\n"
+        "    b = ctx.source('src.tar', urls=['http://example.com/b'],\n"
+        "        checksums={'sha256': 'b' * 64}, size=2)\n"
+        "    inv1 = ctx.subprocess(argv=['true'], sources=[a])\n"
+        "    inv2 = ctx.subprocess(argv=['true'], sources=[b])\n"
+        "    return [inv1, inv2]\n"
+        "RUYI.build.schedule_build(build_it)\n",
+    )
+
+    with pytest.raises(RuntimeError, match="conflicting source"):
+        run_recipe(ruyi_logger, recipe, cfg=_fake_cfg(tmp_path))
+
+
 def test_build_report_includes_sources(
     tmp_path: pathlib.Path, ruyi_logger: RuyiLogger, monkeypatch: pytest.MonkeyPatch
 ) -> None:
