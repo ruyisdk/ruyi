@@ -257,3 +257,50 @@ def test_repos_no_remote_or_local(tmp_path: pathlib.Path) -> None:
     recipe.write_text("")
     with pytest.raises(RecipeProjectError, match="repos\\[0\\]"):
         discover_recipe_project(recipe)
+
+
+def test_repos_duplicate_id(tmp_path: pathlib.Path) -> None:
+    _write_marker(
+        tmp_path,
+        'format = "v1"\n'
+        "[[repos]]\n"
+        'id = "pinned-index"\n'
+        'local = "a"\n'
+        "[[repos]]\n"
+        'id = "pinned-index"\n'
+        'local = "b"\n',
+    )
+    recipe = tmp_path / "x.star"
+    recipe.write_text("")
+    with pytest.raises(RecipeProjectError, match="duplicate repo id"):
+        discover_recipe_project(recipe)
+
+
+def test_repos_non_boolean_active(tmp_path: pathlib.Path) -> None:
+    _write_marker(
+        tmp_path,
+        'format = "v1"\n'
+        "[[repos]]\n"
+        'id = "pinned-index"\n'
+        'local = "packages-index"\n'
+        'active = "false"\n',
+    )
+    recipe = tmp_path / "x.star"
+    recipe.write_text("")
+    with pytest.raises(RecipeProjectError, match="active must be a boolean"):
+        discover_recipe_project(recipe)
+
+
+def test_repos_non_integer_priority(tmp_path: pathlib.Path) -> None:
+    _write_marker(
+        tmp_path,
+        'format = "v1"\n'
+        "[[repos]]\n"
+        'id = "pinned-index"\n'
+        'local = "packages-index"\n'
+        'priority = "high"\n',
+    )
+    recipe = tmp_path / "x.star"
+    recipe.write_text("")
+    with pytest.raises(RecipeProjectError, match="priority must be an integer"):
+        discover_recipe_project(recipe)

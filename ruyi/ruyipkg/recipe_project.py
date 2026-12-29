@@ -155,6 +155,7 @@ def _parse_repos(
     if not isinstance(raw, list):
         raise RecipeProjectError(f"{marker}: [[repos]] must be an array of tables")
     entries: list[RepoEntry] = []
+    seen_ids: set[str] = set()
     for idx, item in enumerate(raw):
         if not isinstance(item, dict):
             raise RecipeProjectError(f"{marker}: repos[{idx}] must be a table")
@@ -164,6 +165,12 @@ def _parse_repos(
                 f"{marker}: repos[{idx}].id must match [a-z0-9][a-z0-9_-]* "
                 f"(got {repo_id!r})"
             )
+        if repo_id in seen_ids:
+            raise RecipeProjectError(
+                f"{marker}: duplicate repo id {repo_id!r}; each declared source "
+                f"must have a distinct id"
+            )
+        seen_ids.add(repo_id)
         remote_raw = item.get("remote")
         remote: str | None = str(remote_raw) if remote_raw is not None else None
         local_raw = item.get("local")
@@ -180,6 +187,17 @@ def _parse_repos(
             raise RecipeProjectError(
                 f"{marker}: repos[{idx}] must specify at least one of 'remote' or 'local'"
             )
+        priority_raw = item.get("priority", DEFAULT_REPO_PRIORITY)
+        if isinstance(priority_raw, bool) or not isinstance(priority_raw, int):
+            raise RecipeProjectError(
+                f"{marker}: repos[{idx}].priority must be an integer "
+                f"(got {priority_raw!r})"
+            )
+        active_raw = item.get("active", True)
+        if not isinstance(active_raw, bool):
+            raise RecipeProjectError(
+                f"{marker}: repos[{idx}].active must be a boolean (got {active_raw!r})"
+            )
         entries.append(
             RepoEntry(
                 id=repo_id,
@@ -187,8 +205,8 @@ def _parse_repos(
                 remote=remote,
                 branch=str(item.get("branch", "main")),
                 local_path=local_path,
-                priority=int(item.get("priority", DEFAULT_REPO_PRIORITY)),
-                active=bool(item.get("active", True)),
+                priority=priority_raw,
+                active=active_raw,
                 is_system=False,
             )
         )
