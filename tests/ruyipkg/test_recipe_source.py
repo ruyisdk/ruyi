@@ -1,5 +1,3 @@
-"""Tests for the source-input fetch-and-verify helper."""
-
 import hashlib
 import pathlib
 from typing import Any

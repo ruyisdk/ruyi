@@ -1,5 +1,3 @@
-"""Tests for RuyiBuildRecipeAPI (B5)."""
-
 import pathlib
 from typing import Any
 

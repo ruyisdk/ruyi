@@ -1,5 +1,3 @@
-"""Utilities for parsing mount information from /proc/self/mounts."""
-
 import pathlib
 import re
 from typing import NamedTuple

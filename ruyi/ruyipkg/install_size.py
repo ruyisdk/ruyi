@@ -1,5 +1,3 @@
-"""Compute install size metadata for distfile artifacts."""
-
 import io
 import mmap
 import os

@@ -1,5 +1,3 @@
-"""Plugin-facing API for the ``jinja2-v1`` feature."""
-
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar

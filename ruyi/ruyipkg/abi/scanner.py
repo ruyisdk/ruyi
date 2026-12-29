@@ -1,5 +1,3 @@
-"""Per-ELF fact extraction, combining raw capture and interpretation."""
-
 from collections.abc import Sequence
 import dataclasses
 import hashlib

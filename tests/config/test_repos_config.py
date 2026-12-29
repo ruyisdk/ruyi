@@ -1,5 +1,3 @@
-"""Tests for [[repos]] config parsing and validation."""
-
 from typing import TYPE_CHECKING
 
 from ruyi.config import GlobalConfig
