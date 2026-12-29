@@ -58,6 +58,7 @@ class SourceInput:
     checksums: Mapping[str, str]
     size: int
     path: pathlib.Path
+    fetch_restricted: bool = False
 
 
 @dataclass(frozen=True)
@@ -274,6 +275,7 @@ class RecipeBuildCtx:
             checksums=dict(checksums),
             size=_validate_size(size),
             path=pathlib.Path(self._distfiles_dir) / name,
+            fetch_restricted=decl.is_restricted("fetch"),
         )
 
     def _source_explicit(
