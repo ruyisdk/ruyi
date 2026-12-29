@@ -1,5 +1,3 @@
-"""Aggregate per-ELF records into a package-level ABI summary."""
-
 from collections.abc import Sequence
 
 from .model import ABISummary, ElfABIRecord, VersionNeed

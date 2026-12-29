@@ -1,5 +1,3 @@
-"""Conflict checking and atomic publication of integration managed files."""
-
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 import difflib

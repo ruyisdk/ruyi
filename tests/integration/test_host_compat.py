@@ -1,5 +1,3 @@
-"""Integration tests for host compatibility in list and install."""
-
 import json
 from typing import Any, cast
 

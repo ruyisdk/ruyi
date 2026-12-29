@@ -1,5 +1,3 @@
-"""Lifecycle tests for publishing package integrations during install."""
-
 import argparse
 from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import replace

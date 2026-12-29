@@ -1,5 +1,3 @@
-"""Persistence for integration snapshots and content-addressed blobs."""
-
 from collections.abc import Mapping
 import hashlib
 import json

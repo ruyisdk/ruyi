@@ -1,5 +1,3 @@
-"""Tests for the integration template renderer."""
-
 from pathlib import Path
 
 from jinja2 import TemplateError

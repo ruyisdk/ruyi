@@ -1,5 +1,3 @@
-"""Tests for integration hook execution and snapshot construction."""
-
 from collections.abc import Mapping
 import hashlib
 import pathlib

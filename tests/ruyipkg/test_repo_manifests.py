@@ -1,5 +1,3 @@
-"""Tests for package manifest discovery in metadata repositories."""
-
 import io
 import pathlib
 from typing import Final

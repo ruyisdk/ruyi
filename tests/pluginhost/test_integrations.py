@@ -1,5 +1,3 @@
-"""Tests for on-demand integration entrypoint loading."""
-
 from collections.abc import Mapping
 
 import pytest

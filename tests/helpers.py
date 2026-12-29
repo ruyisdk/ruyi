@@ -1,5 +1,3 @@
-"""Shared test-environment helpers."""
-
 import pathlib
 import platform
 import sys

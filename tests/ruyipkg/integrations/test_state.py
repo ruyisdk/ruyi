@@ -1,5 +1,3 @@
-"""Tests for integration state persistence."""
-
 import hashlib
 import json
 import pathlib

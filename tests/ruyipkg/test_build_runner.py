@@ -1,5 +1,3 @@
-"""Tests for the recipe build runner (B7)."""
-
 import pathlib
 from typing import TYPE_CHECKING
 

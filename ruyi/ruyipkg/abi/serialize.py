@@ -1,5 +1,3 @@
-"""Deterministic canonical TOML serialization of an ABI report."""
-
 from collections.abc import Mapping
 from typing import Any
 

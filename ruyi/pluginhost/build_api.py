@@ -37,7 +37,7 @@ class ScheduledBuild(NamedTuple):
 class Invocation:
     """A declarative plan for a single subprocess invocation.
 
-    Produced by ``ctx.subprocess(...)``. The executor (B7) is responsible
+    Produced by ``ctx.subprocess(...)``. The executor is responsible
     for actually running it and, after a zero-exit, resolving the
     :class:`Artifact` globs in :attr:`produces`.
     """

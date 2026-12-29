@@ -1,9 +1,3 @@
-"""Integration tests for multi-repo workflows.
-
-Tests full round-trips through the CLI: repo add/remove/enable/disable,
-list with priority shadowing, and package listing across repos.
-"""
-
 import pathlib
 
 import pygit2

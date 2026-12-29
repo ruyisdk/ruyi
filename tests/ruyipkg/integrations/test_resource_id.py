@@ -1,5 +1,3 @@
-"""Tests for integration resource identifiers."""
-
 import pytest
 
 from ruyi.ruyipkg.integrations.resource_id import encode_component, resource_id

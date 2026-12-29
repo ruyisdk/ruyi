@@ -1,5 +1,3 @@
-"""Integration hook execution and snapshot construction."""
-
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 import hashlib

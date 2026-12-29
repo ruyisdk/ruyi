@@ -1,5 +1,3 @@
-"""First-run (Out-of-the-box) experience for ``ruyi``."""
-
 from collections.abc import Callable
 import os
 import sys
