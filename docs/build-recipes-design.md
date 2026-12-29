@@ -112,9 +112,9 @@ def build_qemu_riscv_upstream(ctx):
 
 ### 固定软件源集合
 
-配方项目的标记文件声明本项目构建时所依据的软件源集合，并复用主配置 `[[repos]]` 条目的字段形状（`id`、`remote`、`branch`、`local`、`priority`、`active`）。`ruyi admin build-package` 构建时仅采用标记文件声明的软件源集合，从而不引入用户环境中的任何软件源配置，也不隐含名为 `ruyisdk` 的默认软件源。参与解析的每一个软件源均须在标记文件中显式列出，且 overlay 优先级由其 `priority` 决定。
+配方项目的标记文件声明本项目构建时所依据的软件源集合，且每个条目复用主配置 `[[repos]]` 本地形态的字段形状（`id`、`local`、`priority`、`active`）。`ruyi admin build-package` 构建时仅采用标记文件声明的软件源集合，从而不引入用户环境中的任何软件源配置，也不隐含名为 `ruyisdk` 的默认软件源。参与解析的每一个软件源均须在标记文件中显式列出，且 overlay 优先级由其 `priority` 决定。
 
-对于仅含 `local`、不含 `remote` 的条目，Ruyi 视其为本地软件源：按既有路径读取其内容，且不执行同步。以 git submodule 形式固定于某提交的 packages-index 即以此形态被声明，且其 gitlink 即为版本固定点。
+标记文件声明的软件源均为本地软件源：Ruyi 按既有路径读取其内容，且不执行同步。以 git submodule 形式固定于某提交的 packages-index 即以此形态被声明，且其 gitlink 即为版本固定点。对于声明 `remote` 的条目，实现须予以拒绝；由配方请求的远程软件源另涉独立的缓存、同步与隔离语义，故对其支持留待后续设计。
 
 对于标记文件内相对形式的 `local` 路径，以标记文件所在目录为基准解析；绝对路径亦被接受。该规则使固定软件源的声明在仓库克隆、CI 检出等场景下保持可移植。用户主配置中的 `local` 仍要求绝对路径。
 

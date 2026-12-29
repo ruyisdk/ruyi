@@ -171,22 +171,20 @@ def _parse_repos(
                 f"must have a distinct id"
             )
         seen_ids.add(repo_id)
-        remote_raw = item.get("remote")
-        remote: str | None = str(remote_raw) if remote_raw is not None else None
-        local_raw = item.get("local")
-        local_path: str | None
-        if local_raw is not None:
-            local_p = pathlib.Path(str(local_raw))
-            if local_p.is_absolute():
-                local_path = str(local_p)
-            else:
-                local_path = str((root / local_p).resolve())
-        else:
-            local_path = None
-        if remote is None and local_path is None:
+        if item.get("remote") is not None:
             raise RecipeProjectError(
-                f"{marker}: repos[{idx}] must specify at least one of 'remote' or 'local'"
+                f"{marker}: repos[{idx}] declares 'remote'; recipe source repos "
+                f"must be local (e.g. a pinned submodule), as remote sources are "
+                f"not yet supported"
             )
+        local_raw = item.get("local")
+        if local_raw is None:
+            raise RecipeProjectError(f"{marker}: repos[{idx}] must specify 'local'")
+        local_p = pathlib.Path(str(local_raw))
+        if local_p.is_absolute():
+            local_path = str(local_p)
+        else:
+            local_path = str((root / local_p).resolve())
         priority_raw = item.get("priority", DEFAULT_REPO_PRIORITY)
         if isinstance(priority_raw, bool) or not isinstance(priority_raw, int):
             raise RecipeProjectError(
@@ -202,7 +200,7 @@ def _parse_repos(
             RepoEntry(
                 id=repo_id,
                 name=str(item.get("name", repo_id)),
-                remote=remote,
+                remote=None,
                 branch=str(item.get("branch", "main")),
                 local_path=local_path,
                 priority=priority_raw,
