@@ -41,12 +41,16 @@ def materialize_source(
     """Ensure ``src.path`` holds the declared archive, verified against
     ``src.checksums`` and ``src.size``.
 
-    Raises if all mirrors are exhausted or a checksum mismatch persists.
+    Mirrors :meth:`Distfile.ensure`: an undersized cached file is resumed
+    rather than discarded, an oversized one is removed, and a
+    fetch-restricted archive is never downloaded automatically. Raises if
+    all mirrors are exhausted or a checksum mismatch persists.
     """
     from .fetcher import BaseFetcher
 
     src.path.parent.mkdir(parents=True, exist_ok=True)
 
+    resume = False
     if src.path.exists():
         actual_size = src.path.stat().st_size
         if actual_size == src.size:
@@ -56,11 +60,27 @@ def materialize_source(
                 return
             # File removed by _verify; fall through to fetch.
             env.logger.D(f"re-fetching {src.path}")
-        else:
+        elif actual_size < src.size:
             env.logger.D(
-                f"file {src.path} has wrong size ({actual_size} != {src.size}); re-fetching"
+                f"file {src.path} appears incomplete: size {actual_size} < {src.size}; resuming"
+            )
+            resume = True
+        else:
+            env.logger.W(
+                f"file {src.path} is corrupt: size too big "
+                f"({actual_size} > {src.size}); deleting"
             )
             os.remove(src.path)
 
+    if src.fetch_restricted:
+        # A fetch is required but the archive is fetch-restricted, so it
+        # cannot be downloaded automatically. Mirror Distfile's behavior:
+        # notify the user to place the file manually and stop.
+        env.logger.F(
+            f"the source archive '{src.name}' cannot be automatically fetched; "
+            f"place it at {src.path} manually and retry"
+        )
+        raise SystemExit(1)
+
     fetcher = BaseFetcher.new(env, list(src.urls), str(src.path))
-    fetcher.fetch(post_fetch_validator=lambda: _verify(env, src))
+    fetcher.fetch(resume=resume, post_fetch_validator=lambda: _verify(env, src))

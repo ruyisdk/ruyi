@@ -291,10 +291,14 @@ class _FakeRepo:
 
 
 class _FakeDistfileDecl:
-    def __init__(self, name: str) -> None:
+    def __init__(self, name: str, *, fetch_restricted: bool = False) -> None:
         self.name = name
         self.checksums: dict[str, str] = {"sha256": "ab" * 32, "sha512": "cd" * 64}
         self.size: int = 999
+        self._fetch_restricted = fetch_restricted
+
+    def is_restricted(self, kind: str) -> bool:
+        return kind == "fetch" and self._fetch_restricted
 
 
 class _FakeSourceDecl:
@@ -310,9 +314,11 @@ class _FakePM:
         self,
         source_decl: _FakeSourceDecl | None,
         distfile_name: str = "qemu-11.0.0.tar.xz",
+        *,
+        fetch_restricted: bool = False,
     ) -> None:
         self.source_metadata = source_decl
-        distfile = _FakeDistfileDecl(distfile_name)
+        distfile = _FakeDistfileDecl(distfile_name, fetch_restricted=fetch_restricted)
         self.distfiles: dict[str, _FakeDistfileDecl] = {distfile_name: distfile}
         self.repo = _FakeRepo()
 
@@ -368,6 +374,32 @@ def test_source_atom_form_returns_source_input(
     assert src.checksums == {"sha256": "ab" * 32, "sha512": "cd" * 64}
     assert src.size == 999
     assert src.path == tmp_path / "df" / "qemu-11.0.0.tar.xz"
+    assert src.fetch_restricted is False
+
+
+def test_source_atom_form_carries_fetch_restriction(
+    tmp_path: pathlib.Path, ruyi_logger: RuyiLogger, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_repo = _FakeSourceRepo()
+    fake_pm = _FakePM(_FakeSourceDecl(["qemu-11.0.0.tar.xz"]), fetch_restricted=True)
+
+    def fake_parse(atom_str: str) -> object:
+        class _A:
+            def match_in_repo(
+                self, repo: object, include_prerelease_vers: bool
+            ) -> object:
+                return fake_pm
+
+        return _A()
+
+    import ruyi.ruyipkg.atom as atom_mod
+
+    monkeypatch.setattr(atom_mod.Atom, "parse", staticmethod(fake_parse))
+
+    ctx = _make_ctx_with_repo(tmp_path, source_repo=fake_repo)
+    src = ctx.source("source/qemu(==11.0.0)")
+
+    assert src.fetch_restricted is True
 
 
 def test_source_atom_form_no_match_raises(
