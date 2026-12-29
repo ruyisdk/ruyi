@@ -248,14 +248,29 @@ def test_repos_invalid_id(tmp_path: pathlib.Path) -> None:
         discover_recipe_project(recipe)
 
 
-def test_repos_no_remote_or_local(tmp_path: pathlib.Path) -> None:
+def test_repos_requires_local(tmp_path: pathlib.Path) -> None:
     _write_marker(
         tmp_path,
         'format = "v1"\n[[repos]]\nid = "pinned-index"\n',
     )
     recipe = tmp_path / "x.star"
     recipe.write_text("")
-    with pytest.raises(RecipeProjectError, match="repos\\[0\\]"):
+    with pytest.raises(RecipeProjectError, match="must specify 'local'"):
+        discover_recipe_project(recipe)
+
+
+def test_repos_rejects_remote(tmp_path: pathlib.Path) -> None:
+    _write_marker(
+        tmp_path,
+        'format = "v1"\n'
+        "[[repos]]\n"
+        'id = "pinned-index"\n'
+        'remote = "https://example.com/index.git"\n'
+        'local = "packages-index"\n',
+    )
+    recipe = tmp_path / "x.star"
+    recipe.write_text("")
+    with pytest.raises(RecipeProjectError, match="remote"):
         discover_recipe_project(recipe)
 
 
