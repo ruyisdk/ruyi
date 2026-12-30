@@ -313,10 +313,6 @@ def test_lang_set_ordered_comparison(
             phctx.get_from_plugin("set_ordered_comparison", "val")
 
 
-@pytest.mark.xfail(
-    reason="unsandboxed backend does not reject top-level control flow",
-    strict=True,
-)
 def test_lang_top_level_control_flow(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,
