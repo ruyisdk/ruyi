@@ -1,5 +1,3 @@
-"""CLI integration tests for `ruyi admin check-abi`."""
-
 import pathlib
 import shutil
 

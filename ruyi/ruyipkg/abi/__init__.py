@@ -1,5 +1,3 @@
-"""ELF ABI compatibility scanning."""
-
 from .model import (
     DEFAULT_MAX_MEMBER_BYTES,
     DEFAULT_MAX_RAW_ATTR_BYTES,

@@ -1,5 +1,3 @@
-"""Tests for the shared test-environment helpers."""
-
 import builtins
 import platform
 

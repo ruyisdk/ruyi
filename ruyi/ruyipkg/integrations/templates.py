@@ -1,5 +1,3 @@
-"""Sandboxed Jinja2 template rendering for package integrations."""
-
 from collections.abc import Callable, Mapping
 from pathlib import Path
 

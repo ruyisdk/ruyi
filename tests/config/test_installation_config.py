@@ -1,5 +1,3 @@
-"""Tests for [installation] config section parsing and protection."""
-
 from typing import TYPE_CHECKING
 
 from ruyi.config import GlobalConfig

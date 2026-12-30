@@ -1,5 +1,3 @@
-"""Tests for managed integration file synchronization."""
-
 import hashlib
 import os
 import pathlib

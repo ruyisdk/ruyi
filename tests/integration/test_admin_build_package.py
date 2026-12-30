@@ -1,5 +1,3 @@
-"""CLI integration tests for `ruyi admin build-package` (B8)."""
-
 import pathlib
 
 from tests.fixtures import IntegrationTestHarness

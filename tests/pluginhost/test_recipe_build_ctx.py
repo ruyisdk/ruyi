@@ -1,5 +1,3 @@
-"""Tests for RecipeBuildCtx and plan records (B6)."""
-
 import pathlib
 
 import pytest

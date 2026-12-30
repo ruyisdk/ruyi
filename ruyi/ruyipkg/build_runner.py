@@ -29,10 +29,14 @@ from ..pluginhost.build_api import (
     Invocation,
     RecipeBuildCtx,
     ScheduledBuild,
+    SourceInput,
 )
 from .recipe_project import RecipeProject, discover_recipe_project
+from .recipe_repo import build_recipe_composite_repo
+from .recipe_source import materialize_source
 
 if TYPE_CHECKING:
+    from ..config import GlobalConfig
     from ..pluginhost.ctx import PluginHostContext
 
 
@@ -52,6 +56,7 @@ class BuildReport:
     invocations: tuple[Invocation, ...]
     artifacts: tuple[ArtifactReport, ...]
     exit_code: int
+    sources: tuple[SourceInput, ...] = ()
 
 
 class BuildFailure(RuntimeError):
@@ -72,6 +77,7 @@ def run_recipe(
     dry_run: bool = False,
     output_dir_override: pathlib.Path | None = None,
     skip_abi_scan: bool = False,
+    cfg: "GlobalConfig | None" = None,
 ) -> list[BuildReport]:
     """Load the recipe and execute (or plan, if ``dry_run``) each selected
     scheduled build.
@@ -109,6 +115,7 @@ def run_recipe(
                 user_vars=user_vars or {},
                 dry_run=dry_run,
                 skip_abi_scan=skip_abi_scan,
+                cfg=cfg,
             )
         )
     return reports
@@ -123,6 +130,7 @@ def _with_output_dir(
         name=project.name,
         output_dir=resolved,
         extra_artifact_roots=project.extra_artifact_roots,
+        repos=project.repos,
     )
 
 
@@ -173,6 +181,42 @@ def _invalidate_stale_sidecars(invocations: Sequence[Invocation]) -> None:
                     pass
 
 
+def _dedup_sources(invocations: "list[Invocation]") -> list[SourceInput]:
+    """Collect every invocation's sources into cache-path-unique order.
+
+    Two declarations resolving to the same cache path must carry identical
+    content metadata, since the shared distfiles cache holds one file per
+    path. Conflicting declarations that share a path raise, so a build can
+    never silently materialize one archive and feed it to a command that
+    declared different content.
+    """
+
+    def _identity(src: SourceInput) -> tuple[object, ...]:
+        return (
+            src.name,
+            tuple(src.urls),
+            tuple(sorted(src.checksums.items())),
+            src.size,
+            src.fetch_restricted,
+        )
+
+    seen: dict[pathlib.Path, SourceInput] = {}
+    ordered: list[SourceInput] = []
+    for inv in invocations:
+        for src in inv.sources:
+            prev = seen.get(src.path)
+            if prev is None:
+                seen[src.path] = src
+                ordered.append(src)
+            elif _identity(prev) != _identity(src):
+                raise RuntimeError(
+                    f"conflicting source declarations map to the same cache "
+                    f"path {src.path}: {prev.name!r} and {src.name!r} differ in "
+                    f"their declared urls, checksums, or size"
+                )
+    return ordered
+
+
 def _execute_one_build(
     logger: RuyiLogger,
     phctx: "PluginHostContext[Any, Any]",
@@ -182,18 +226,26 @@ def _execute_one_build(
     user_vars: Mapping[str, str],
     dry_run: bool,
     skip_abi_scan: bool,
+    cfg: "GlobalConfig | None" = None,
 ) -> BuildReport:
+    distfiles_dir = cfg.ensure_distfiles_dir() if cfg is not None else None
+    source_repo = build_recipe_composite_repo(cfg, project) if cfg is not None else None
     ctx = RecipeBuildCtx(
         project=project,
         name=sb.name,
         recipe_file=sb.recipe_file,
         user_vars=user_vars,
+        distfiles_dir=distfiles_dir,
+        source_repo=source_repo,
     )
     ev = phctx.make_evaluator()
     result = ev.eval_function(sb.fn, ctx)
     invocations = _normalize_invocations(sb.name, result)
 
     if dry_run:
+        deduped_sources = _dedup_sources(invocations)
+        for src in deduped_sources:
+            logger.I(f"[dry-run] would fetch {src.name} from {', '.join(src.urls)}")
         for inv in invocations:
             logger.I(f"[dry-run] would run: {' '.join(inv.argv)} (cwd={inv.cwd})")
         return BuildReport(
@@ -203,9 +255,17 @@ def _execute_one_build(
             invocations=tuple(invocations),
             artifacts=(),
             exit_code=0,
+            sources=tuple(deduped_sources),
         )
 
     last_exit = 0
+    deduped_sources = _dedup_sources(invocations)
+    if deduped_sources:
+        # Sources imply distfiles_dir, which implies cfg; ctx.source would have
+        # raised otherwise.
+        assert cfg is not None
+        for src in deduped_sources:
+            materialize_source(cfg, src)
     if not skip_abi_scan:
         # Artifacts are produced by external commands, so there is no way to
         # publish them and their sidecars together. Drop old sidecars before
@@ -228,6 +288,7 @@ def _execute_one_build(
         invocations=tuple(invocations),
         artifacts=tuple(artifact_reports),
         exit_code=last_exit,
+        sources=tuple(deduped_sources),
     )
 
 
@@ -376,4 +437,12 @@ def format_build_report(report: BuildReport) -> str:
             lines.append(f'{kind} = "{art.checksums[kind]}"')
         if art.abi_sidecar is not None:
             lines.append(f'abi_sidecar = "{art.abi_sidecar}"')
+    for src in report.sources:
+        lines.append("")
+        lines.append("[[sources]]")
+        lines.append(f'name = "{src.name}"')
+        lines.append(f'path = "{src.path}"')
+        lines.append(f"size = {src.size}")
+        for kind in sorted(src.checksums):
+            lines.append(f'{kind} = "{src.checksums[kind]}"')
     return "\n".join(lines) + "\n"

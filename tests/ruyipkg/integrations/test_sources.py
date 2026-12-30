@@ -1,5 +1,3 @@
-"""Tests for integration source lookup."""
-
 from pathlib import Path, PurePosixPath
 
 import pytest

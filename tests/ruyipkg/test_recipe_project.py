@@ -10,6 +10,7 @@ from ruyi.ruyipkg.recipe_project import (
     discover_recipe_project,
     safe_join,
 )
+from ruyi.ruyipkg.repo import DEFAULT_REPO_PRIORITY
 
 
 def _write_marker(root: pathlib.Path, body: str) -> None:
@@ -213,4 +214,108 @@ def test_discover_invalid_extra_artifact_roots_non_string_item(
     recipe = tmp_path / "x.star"
     recipe.write_text("")
     with pytest.raises(RecipeProjectError, match="extra_artifact_roots"):
+        discover_recipe_project(recipe)
+
+
+def test_repos_marker_relative_local(tmp_path: pathlib.Path) -> None:
+    _write_marker(
+        tmp_path,
+        'format = "v1"\n[[repos]]\nid = "pinned-index"\nlocal = "packages-index"\n',
+    )
+    recipe = tmp_path / "x.star"
+    recipe.write_text("")
+
+    rp = discover_recipe_project(recipe)
+    assert len(rp.repos) == 1
+    repo = rp.repos[0]
+    assert repo.local_path == str((tmp_path / "packages-index").resolve())
+    assert repo.remote is None
+    assert repo.priority == DEFAULT_REPO_PRIORITY
+    assert repo.active is True
+    assert repo.name == "pinned-index"
+    assert repo.branch == "main"
+    assert repo.is_system is False
+
+
+def test_repos_invalid_id(tmp_path: pathlib.Path) -> None:
+    _write_marker(
+        tmp_path,
+        'format = "v1"\n[[repos]]\nid = "Bad Id"\nlocal = "packages-index"\n',
+    )
+    recipe = tmp_path / "x.star"
+    recipe.write_text("")
+    with pytest.raises(RecipeProjectError, match="repos\\[0\\].id"):
+        discover_recipe_project(recipe)
+
+
+def test_repos_requires_local(tmp_path: pathlib.Path) -> None:
+    _write_marker(
+        tmp_path,
+        'format = "v1"\n[[repos]]\nid = "pinned-index"\n',
+    )
+    recipe = tmp_path / "x.star"
+    recipe.write_text("")
+    with pytest.raises(RecipeProjectError, match="must specify 'local'"):
+        discover_recipe_project(recipe)
+
+
+def test_repos_rejects_remote(tmp_path: pathlib.Path) -> None:
+    _write_marker(
+        tmp_path,
+        'format = "v1"\n'
+        "[[repos]]\n"
+        'id = "pinned-index"\n'
+        'remote = "https://example.com/index.git"\n'
+        'local = "packages-index"\n',
+    )
+    recipe = tmp_path / "x.star"
+    recipe.write_text("")
+    with pytest.raises(RecipeProjectError, match="remote"):
+        discover_recipe_project(recipe)
+
+
+def test_repos_duplicate_id(tmp_path: pathlib.Path) -> None:
+    _write_marker(
+        tmp_path,
+        'format = "v1"\n'
+        "[[repos]]\n"
+        'id = "pinned-index"\n'
+        'local = "a"\n'
+        "[[repos]]\n"
+        'id = "pinned-index"\n'
+        'local = "b"\n',
+    )
+    recipe = tmp_path / "x.star"
+    recipe.write_text("")
+    with pytest.raises(RecipeProjectError, match="duplicate repo id"):
+        discover_recipe_project(recipe)
+
+
+def test_repos_non_boolean_active(tmp_path: pathlib.Path) -> None:
+    _write_marker(
+        tmp_path,
+        'format = "v1"\n'
+        "[[repos]]\n"
+        'id = "pinned-index"\n'
+        'local = "packages-index"\n'
+        'active = "false"\n',
+    )
+    recipe = tmp_path / "x.star"
+    recipe.write_text("")
+    with pytest.raises(RecipeProjectError, match="active must be a boolean"):
+        discover_recipe_project(recipe)
+
+
+def test_repos_non_integer_priority(tmp_path: pathlib.Path) -> None:
+    _write_marker(
+        tmp_path,
+        'format = "v1"\n'
+        "[[repos]]\n"
+        'id = "pinned-index"\n'
+        'local = "packages-index"\n'
+        'priority = "high"\n',
+    )
+    recipe = tmp_path / "x.star"
+    recipe.write_text("")
+    with pytest.raises(RecipeProjectError, match="priority must be an integer"):
         discover_recipe_project(recipe)

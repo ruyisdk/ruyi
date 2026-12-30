@@ -1,5 +1,3 @@
-"""Tests for porcelain download progress reporting."""
-
 from contextlib import AbstractContextManager
 import json
 import os

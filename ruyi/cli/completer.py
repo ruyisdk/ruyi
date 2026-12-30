@@ -1,7 +1,3 @@
-"""
-helper functions for CLI completions
-"""
-
 import argparse
 from typing import TYPE_CHECKING, Any, Protocol
 

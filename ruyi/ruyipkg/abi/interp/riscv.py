@@ -1,5 +1,3 @@
-"""RISC-V ABI attribute interpreter."""
-
 from collections.abc import Mapping, Sequence
 import re
 import struct

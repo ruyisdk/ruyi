@@ -1,5 +1,3 @@
-"""On-demand loading of integration plugin entrypoints."""
-
 from collections.abc import Callable, Mapping, Sequence
 from typing import cast
 

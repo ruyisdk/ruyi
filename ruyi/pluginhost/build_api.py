@@ -12,12 +12,15 @@ callable is invoked with a :class:`RecipeBuildCtx` that returns plans
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+import os
 import pathlib
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, NamedTuple, overload
 
+from ..ruyipkg.checksum import SUPPORTED_CHECKSUM_KINDS
 from ..ruyipkg.recipe_project import RecipeProject, safe_join
 
 if TYPE_CHECKING:
+    from ..ruyipkg.composite_repo import CompositeRepo
     from .ctx import PluginHostContext
     from .traits import SupportsEvalFunction, SupportsGetOption
 
@@ -34,7 +37,7 @@ class ScheduledBuild(NamedTuple):
 class Invocation:
     """A declarative plan for a single subprocess invocation.
 
-    Produced by ``ctx.subprocess(...)``. The executor (B7) is responsible
+    Produced by ``ctx.subprocess(...)``. The executor is responsible
     for actually running it and, after a zero-exit, resolving the
     :class:`Artifact` globs in :attr:`produces`.
     """
@@ -43,6 +46,19 @@ class Invocation:
     cwd: pathlib.Path
     env: Mapping[str, str] = field(default_factory=dict)
     produces: tuple["Artifact", ...] = ()
+    sources: tuple["SourceInput", ...] = ()
+
+
+@dataclass(frozen=True)
+class SourceInput:
+    """A declared source archive to be fetched and cached before building."""
+
+    name: str
+    urls: tuple[str, ...]
+    checksums: Mapping[str, str]
+    size: int
+    path: pathlib.Path
+    fetch_restricted: bool = False
 
 
 @dataclass(frozen=True)
@@ -105,6 +121,23 @@ class RuyiBuildRecipeAPI:
         )
 
 
+def _validate_size(value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise RuntimeError("ctx.source: size must be a non-negative integer")
+    return value
+
+
+def _validate_checksums(checksums: "Mapping[str, str]") -> None:
+    if not checksums:
+        raise RuntimeError("ctx.source: checksums must be a non-empty mapping")
+    for kind in checksums:
+        if kind not in SUPPORTED_CHECKSUM_KINDS:
+            raise RuntimeError(
+                f"ctx.source: unsupported checksum kind {kind!r}; "
+                f"supported: {sorted(SUPPORTED_CHECKSUM_KINDS)}"
+            )
+
+
 def _validate_strip_components(value: object) -> int:
     if not isinstance(value, int) or isinstance(value, bool) or value < 0:
         raise RuntimeError(
@@ -129,11 +162,15 @@ class RecipeBuildCtx:
         name: str,
         recipe_file: pathlib.Path,
         user_vars: Mapping[str, str],
+        distfiles_dir: str | None = None,
+        source_repo: "CompositeRepo | None" = None,
     ) -> None:
         self._project = project
         self._name = name
         self._recipe_file = recipe_file
         self._user_vars = dict(user_vars)
+        self._distfiles_dir = distfiles_dir
+        self._source_repo = source_repo
 
     @property
     def name(self) -> str:
@@ -164,12 +201,119 @@ class RecipeBuildCtx:
             )
         return default
 
+    @overload
+    def source(self, atom: str, /) -> "SourceInput": ...
+
+    @overload
+    def source(
+        self,
+        name: str,
+        urls: "list[str] | tuple[str, ...]",
+        checksums: "Mapping[str, str]",
+        size: int,
+    ) -> "SourceInput": ...
+
+    def source(
+        self,
+        name: str,
+        urls: "list[str] | tuple[str, ...] | object" = _MISSING,
+        checksums: "Mapping[str, str] | object" = _MISSING,
+        size: "int | object" = _MISSING,
+    ) -> "SourceInput":
+        if urls is _MISSING:
+            return self._source_from_atom(name)
+        return self._source_explicit(
+            name,
+            urls,  # type: ignore[arg-type]
+            checksums,  # type: ignore[arg-type]
+            size,  # type: ignore[arg-type]
+        )
+
+    def _source_from_atom(self, atom_str: str) -> "SourceInput":
+        if self._source_repo is None:
+            raise RuntimeError(
+                "ctx.source: atom resolution needs a configured source set "
+                "(the marker declared no [[repos]])"
+            )
+        if self._distfiles_dir is None:
+            raise RuntimeError(
+                "ctx.source requires the build-package distfiles directory, "
+                "which is not available here"
+            )
+        from ..ruyipkg.atom import Atom
+
+        atom = Atom.parse(atom_str)
+        pm = atom.match_in_repo(self._source_repo, include_prerelease_vers=True)
+        if pm is None:
+            raise RuntimeError(
+                f"ctx.source: no package matches atom {atom_str!r} in the recipe source set"
+            )
+        src_meta = pm.source_metadata
+        if src_meta is None:
+            raise RuntimeError(f"ctx.source: atom {atom_str!r} is not a source package")
+        names = src_meta.get_distfile_names_for_host("")
+        if not names or len(names) != 1:
+            n = len(names) if names else 0
+            raise RuntimeError(
+                f"ctx.source: resolves a single archive, but atom {atom_str!r} "
+                f"declares {n} distfiles"
+            )
+        name = names[0]
+        if not name or os.path.basename(name) != name or name in {".", ".."}:
+            raise RuntimeError(
+                f"ctx.source: name must be a bare filename with no path separators, "
+                f"got {name!r}"
+            )
+        decl = pm.distfiles[name]
+        urls = pm.repo.get_distfile_urls(decl)
+        checksums = decl.checksums
+        size = decl.size
+        _validate_checksums(checksums)
+        return SourceInput(
+            name=name,
+            urls=tuple(urls),
+            checksums=dict(checksums),
+            size=_validate_size(size),
+            path=pathlib.Path(self._distfiles_dir) / name,
+            fetch_restricted=decl.is_restricted("fetch"),
+        )
+
+    def _source_explicit(
+        self,
+        name: str,
+        urls: "list[str] | tuple[str, ...]",
+        checksums: "Mapping[str, str]",
+        size: int,
+    ) -> "SourceInput":
+        if self._distfiles_dir is None:
+            raise RuntimeError(
+                "ctx.source requires the build-package distfiles directory, "
+                "which is not available here"
+            )
+        if not name or os.path.basename(name) != name or name in {".", ".."}:
+            raise RuntimeError(
+                f"ctx.source: name must be a bare filename with no path separators, "
+                f"got {name!r}"
+            )
+        urls_tuple = tuple(urls)
+        if not urls_tuple:
+            raise RuntimeError("ctx.source: urls must be a non-empty sequence")
+        _validate_checksums(checksums)
+        return SourceInput(
+            name=name,
+            urls=urls_tuple,
+            checksums=dict(checksums),
+            size=_validate_size(size),
+            path=pathlib.Path(self._distfiles_dir) / name,
+        )
+
     def subprocess(
         self,
         argv: list[str] | tuple[str, ...],
         cwd: str | None = None,
         env: Mapping[str, str] | None = None,
         produces: list["Artifact"] | tuple["Artifact", ...] = (),
+        sources: "list[SourceInput] | tuple[SourceInput, ...]" = (),
     ) -> Invocation:
         if not argv:
             raise RuntimeError("ctx.subprocess: argv must be non-empty")
@@ -185,11 +329,19 @@ class RecipeBuildCtx:
                     "ctx.subprocess: produces entries must be Artifact values "
                     "(returned by ctx.artifact(...))"
                 )
+        sources_tuple = tuple(sources)
+        for s in sources_tuple:
+            if not isinstance(s, SourceInput):
+                raise RuntimeError(
+                    "ctx.subprocess: sources entries must be SourceInput values "
+                    "(returned by ctx.source(...))"
+                )
         return Invocation(
             argv=tuple(argv),
             cwd=resolved_cwd,
             env=env_map,
             produces=produces_tuple,
+            sources=sources_tuple,
         )
 
     def artifact(

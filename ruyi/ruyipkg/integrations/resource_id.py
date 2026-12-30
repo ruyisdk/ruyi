@@ -1,5 +1,3 @@
-"""Deterministic resource identifiers for package integrations."""
-
 _LOWER_ALNUM = frozenset(b"abcdefghijklmnopqrstuvwxyz0123456789")
 
 
