@@ -75,6 +75,7 @@ import ast
 import builtins
 from collections.abc import Callable, Iterable, MutableMapping
 import inspect
+import io
 import os
 import pathlib
 from types import CodeType
@@ -162,52 +163,124 @@ _STARLARK_STRING_ESCAPES: Final = {
 }
 
 
-def _starlark_string_literal(s: str) -> str:
-    parts = ['"']
-    for ch in s:
-        if (escaped := _STARLARK_STRING_ESCAPES.get(ch)) is not None:
-            parts.append(escaped)
-        elif ord(ch) < 0x20 or ord(ch) == 0x7F:
-            parts.append(f"\\x{ord(ch):02x}")
-        else:
-            parts.append(ch)
-    parts.append('"')
-    return "".join(parts)
+class _StarlarkReprBuilder:
+    """StringIO-backed builder for Starlark repr output.
+
+    Writing fragments directly into the buffer avoids retaining an
+    unbounded list of fragment strings until the final join; the buffer
+    grows amortized while fragments can be released immediately.
+    """
+
+    __slots__ = ("_buffer",)
+
+    def __init__(self) -> None:
+        self._buffer = io.StringIO()
+
+    def append(self, text: str) -> None:
+        self._buffer.write(text)
+
+    def build(self) -> str:
+        return self._buffer.getvalue()
 
 
-def _starlark_bytes_literal(b: bytes) -> str:
-    parts = ['b"']
-    for byte in b:
+def _append_starlark_string_literal(
+    builder: _StarlarkReprBuilder,
+    s: str,
+) -> None:
+    builder.append('"')
+    chunk_start = 0
+    for i, ch in enumerate(s):
+        escaped = _STARLARK_STRING_ESCAPES.get(ch)
+        code = ord(ch)
+        if escaped is None and code >= 0x20 and code != 0x7F:
+            continue
+        if chunk_start < i:
+            builder.append(s[chunk_start:i])
+        builder.append(escaped if escaped is not None else f"\\x{code:02x}")
+        chunk_start = i + 1
+    if chunk_start < len(s):
+        builder.append(s[chunk_start:])
+    builder.append('"')
+
+
+def _append_starlark_bytes_literal(
+    builder: _StarlarkReprBuilder,
+    b: bytes,
+) -> None:
+    builder.append('b"')
+    chunk_start = 0
+    for i, byte in enumerate(b):
         ch = chr(byte)
-        if (escaped := _STARLARK_STRING_ESCAPES.get(ch)) is not None:
-            parts.append(escaped)
-        elif byte < 0x20 or byte >= 0x7F:
-            parts.append(f"\\x{byte:02x}")
-        else:
-            parts.append(ch)
-    parts.append('"')
-    return "".join(parts)
+        escaped = _STARLARK_STRING_ESCAPES.get(ch)
+        if escaped is None and 0x20 <= byte < 0x7F:
+            continue
+        if chunk_start < i:
+            builder.append(b[chunk_start:i].decode("ascii"))
+        builder.append(escaped if escaped is not None else f"\\x{byte:02x}")
+        chunk_start = i + 1
+    if chunk_start < len(b):
+        builder.append(b[chunk_start:].decode("ascii"))
+    builder.append('"')
+
+
+def _append_starlark_repr(
+    builder: _StarlarkReprBuilder,
+    x: object,
+) -> None:
+    if isinstance(x, str):
+        _append_starlark_string_literal(builder, x)
+        return
+    if isinstance(x, bytes):
+        _append_starlark_bytes_literal(builder, x)
+        return
+    if isinstance(x, list):
+        builder.append("[")
+        for i, v in enumerate(x):
+            if i:
+                builder.append(", ")
+            _append_starlark_repr(builder, v)
+        builder.append("]")
+        return
+    if isinstance(x, tuple):
+        if not x:
+            builder.append("()")
+            return
+        builder.append("(")
+        if len(x) == 1:
+            _append_starlark_repr(builder, x[0])
+            builder.append(",)")
+            return
+        for i, v in enumerate(x):
+            if i:
+                builder.append(", ")
+            _append_starlark_repr(builder, v)
+        builder.append(")")
+        return
+    if isinstance(x, dict):
+        builder.append("{")
+        for i, (k, v) in enumerate(x.items()):
+            if i:
+                builder.append(", ")
+            _append_starlark_repr(builder, k)
+            builder.append(": ")
+            _append_starlark_repr(builder, v)
+        builder.append("}")
+        return
+    if isinstance(x, set):
+        builder.append("set([")
+        for i, v in enumerate(x):
+            if i:
+                builder.append(", ")
+            _append_starlark_repr(builder, v)
+        builder.append("])")
+        return
+    builder.append(builtins.repr(x))
 
 
 def _starlark_repr(x: object) -> str:
-    if isinstance(x, str):
-        return _starlark_string_literal(x)
-    if isinstance(x, bytes):
-        return _starlark_bytes_literal(x)
-    if isinstance(x, list):
-        return "[" + ", ".join(_starlark_repr(v) for v in x) + "]"
-    if isinstance(x, tuple):
-        if not x:
-            return "()"
-        if len(x) == 1:
-            return f"({_starlark_repr(x[0])},)"
-        return "(" + ", ".join(_starlark_repr(v) for v in x) + ")"
-    if isinstance(x, dict):
-        items = (f"{_starlark_repr(k)}: {_starlark_repr(v)}" for k, v in x.items())
-        return "{" + ", ".join(items) + "}"
-    if isinstance(x, set):
-        return "set([" + ", ".join(_starlark_repr(v) for v in x) + "])"
-    return builtins.repr(x)
+    builder = _StarlarkReprBuilder()
+    _append_starlark_repr(builder, x)
+    return builder.build()
 
 
 def _starlark_str(x: object) -> str:

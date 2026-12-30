@@ -160,6 +160,20 @@ def test_lang_repr_string_quoting(
         )
 
 
+def test_lang_repr_escaping(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        assert phctx.get_from_plugin("repr_escaping", "val") == (
+            '"a\\"b"',
+            'b"\\xff"',
+            "(1,)",
+            '{"k": ["x"]}',
+        )
+
+
 def test_lang_str_formatting(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,
