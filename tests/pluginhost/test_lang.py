@@ -160,10 +160,6 @@ def test_lang_repr_string_quoting(
         )
 
 
-@pytest.mark.xfail(
-    reason="unsandboxed backend does not reject global reassignment",
-    strict=True,
-)
 def test_lang_global_reassignment(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,
