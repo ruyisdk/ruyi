@@ -149,10 +149,19 @@ def test_local_reassignment_passes() -> None:
     _lint("def f():\n    x = 1\n    x = 2\n    return x\n")
 
 
+def test_predeclared_name_shadowing_passes() -> None:
+    # Starlark permits shadowing a predeclared name once per binding.
+    _lint("len = 1\nval = len\n")
+    _lint("def len():\n    pass\n")
+    _lint("def f(len):\n    return len\n")
+    _lint('load("mod.star", "len")\nval = len\n')
+
+
 @pytest.mark.parametrize(
     ("src", "expected_line"),
     [
         ("x = 1\nx = 2\n", 2),
+        ("len = 1\nlen = 2\n", 2),
         ("x = 1\ndef f():\n    return x\nx = 2\n", 4),
         ("x = 1\nx, y = 2, 3\n", 2),
         ("def f():\n    pass\ndef f():\n    pass\n", 3),
