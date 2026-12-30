@@ -1,3 +1,11 @@
+"""Starlark semantic tests for the plugin host.
+
+Assertions are to be authored to test Starlark semantics, even though the
+current backend is an unsandboxed Python runtime. Any deviations from
+Starlark are to be marked as ``xfail``, and must not be read as Python
+behavior to preserve when refactoring.
+"""
+
 import pytest
 
 from ruyi.log import RuyiLogger
