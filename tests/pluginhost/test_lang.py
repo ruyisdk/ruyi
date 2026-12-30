@@ -118,10 +118,6 @@ def test_lang_recursion_forbidden(
             phctx.get_from_plugin("recursion_forbidden", "val")
 
 
-@pytest.mark.xfail(
-    reason="unsandboxed backend returns Python iterators from enumerate/zip/reversed",
-    strict=True,
-)
 def test_lang_eager_builtins(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,
