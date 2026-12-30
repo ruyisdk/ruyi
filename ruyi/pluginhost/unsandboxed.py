@@ -753,10 +753,26 @@ class TopLevelControlFlowPass(ast.NodeVisitor):
 
 
 class LoadPlacementPass(ast.NodeVisitor):
-    """Reject ``load()`` calls inside functions or lambdas."""
+    """Reject ``load()`` calls except standalone top-level statements."""
 
     def __init__(self) -> None:
         self._function_depth = 0
+        self._allowed_load_call: ast.Call | None = None
+
+    def visit_Module(self, node: ast.Module) -> None:
+        for stmt in node.body:
+            if (
+                isinstance(stmt, ast.Expr)
+                and (load_call := _is_load_call(stmt.value)) is not None
+            ):
+                previous = self._allowed_load_call
+                self._allowed_load_call = load_call
+                try:
+                    self.visit(stmt)
+                finally:
+                    self._allowed_load_call = previous
+            else:
+                self.visit(stmt)
 
     def _visit_function(self, node: ast.AST) -> None:
         self._function_depth += 1
@@ -775,10 +791,15 @@ class LoadPlacementPass(ast.NodeVisitor):
         self._visit_function(node)
 
     def visit_Call(self, node: ast.Call) -> None:
-        if self._function_depth and _is_load_call(node) is not None:
+        if _is_load_call(node) is not None and node is not self._allowed_load_call:
+            if self._function_depth:
+                raise _StaticSemanticError(
+                    node,
+                    "`load()` statement inside function is not allowed",
+                )
             raise _StaticSemanticError(
                 node,
-                "`load()` statement inside function is not allowed",
+                "`load()` call must be a standalone top-level statement",
             )
         self.generic_visit(node)
 
