@@ -139,6 +139,25 @@ def test_lang_eager_builtins(
         )
 
 
+@pytest.mark.parametrize(
+    "plugin_id",
+    [
+        "eager_enumerate_non_iterable",
+        "eager_reversed_non_iterable",
+        "eager_zip_non_iterable",
+    ],
+)
+def test_lang_eager_builtins_reject_non_iterables(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+    plugin_id: str,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin(plugin_id, "val")
+
+
 def test_lang_type_returns_string(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,

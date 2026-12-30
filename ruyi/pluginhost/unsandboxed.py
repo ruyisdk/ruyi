@@ -120,14 +120,18 @@ def _starlark_enumerate(
     x: Iterable[object],
     start: int = 0,
 ) -> list[tuple[int, object]]:
+    _reject_starlark_non_iterable(x, "enumerate")
     return list(enumerate(x, start))
 
 
 def _starlark_reversed(x: Iterable[object]) -> list[object]:
+    _reject_starlark_non_iterable(x, "reversed")
     return list(x)[::-1]
 
 
 def _starlark_zip(*iterables: Iterable[object]) -> list[tuple[object, ...]]:
+    for iterable in iterables:
+        _reject_starlark_non_iterable(iterable, "zip")
     return list(zip(*iterables))
 
 
@@ -159,6 +163,11 @@ def _starlark_type(x: object) -> str:
     if inspect.isbuiltin(x) or inspect.ismethod(x):
         return "builtin_function_or_method"
     return builtins.type(x).__name__
+
+
+def _reject_starlark_non_iterable(value: object, func_name: str) -> None:
+    if isinstance(value, (str, bytes)):
+        raise RuntimeError(f"{func_name}: {_starlark_type(value)} is not iterable")
 
 
 _STARLARK_STRING_ESCAPES: Final = {

@@ -1,0 +1,1 @@
+val = enumerate("ab")

@@ -1,0 +1,1 @@
+val = reversed(b"ab")
