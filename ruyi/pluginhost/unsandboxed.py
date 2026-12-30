@@ -384,6 +384,10 @@ def lint_module(mod: ast.Module) -> None:
         raise RuntimeError(
             f"line {e.node.lineno}: {e.feature} is not allowed in plugin code"
         ) from e
+    try:
+        GlobalReassignmentPass().visit(mod)
+    except _StaticSemanticError as e:
+        raise RuntimeError(f"line {e.node.lineno}: {e.message}") from e
 
 
 class _GatedFeatureError(Exception):
@@ -398,6 +402,126 @@ class _GatedFeatureError(Exception):
         super().__init__(feature)
         self.node = node
         self.feature = feature
+
+
+class _StaticSemanticError(Exception):
+    """Internal signal raised by the Starlark static-semantics passes."""
+
+    def __init__(self, node: ast.AST, message: str) -> None:
+        super().__init__(message)
+        self.node = node
+        self.message = message
+
+
+def _bind_target_names(target: ast.expr) -> list[ast.Name]:
+    """Return the ``Name`` nodes bound by an assignment/loop target."""
+    if isinstance(target, ast.Name) and isinstance(target.ctx, ast.Store):
+        return [target]
+    if isinstance(target, (ast.Tuple, ast.List)):
+        names: list[ast.Name] = []
+        for elt in target.elts:
+            names.extend(_bind_target_names(elt))
+        return names
+    if isinstance(target, ast.Starred):
+        return _bind_target_names(target.value)
+    return []
+
+
+def _load_stmt_binding_names(call: ast.Call) -> list[str]:
+    """Return the local names bound by a ``load(...)`` call."""
+    names: list[str] = []
+    for arg in call.args[1:]:
+        if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+            names.append(arg.value)
+    for kw in call.keywords:
+        if kw.arg is not None:
+            names.append(kw.arg)
+    return names
+
+
+def _is_load_call(node: ast.AST) -> ast.Call | None:
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "load"
+    ):
+        return node
+    return None
+
+
+class GlobalReassignmentPass(ast.NodeVisitor):
+    """Reject multiple top-level bindings of the same name.
+
+    Starlark checks module-scope name bindings statically and forbids
+    rebinding a global; augmented assignment to a global is likewise
+    rejected because it binds the name again.
+    """
+
+    def __init__(self) -> None:
+        self._module_bindings: dict[str, int] = {}
+        self._load_bindings: dict[str, int] = {}
+
+    def visit_Module(self, node: ast.Module) -> None:
+        for stmt in node.body:
+            self._visit_module_stmt(stmt)
+
+    def _record_module_binding(self, name: str, node: ast.AST) -> None:
+        if name in self._module_bindings:
+            raise _StaticSemanticError(
+                node,
+                f"cannot reassign global `{name}` (first bound on line "
+                f"{self._module_bindings[name]})",
+            )
+        if name in self._load_bindings:
+            raise _StaticSemanticError(
+                node,
+                f"global `{name}` conflicts with name bound by load",
+            )
+        self._module_bindings[name] = node.lineno
+
+    def _record_load_binding(self, name: str, node: ast.AST) -> None:
+        if name in self._load_bindings:
+            raise _StaticSemanticError(
+                node,
+                f"cannot bind `{name}` more than once by load",
+            )
+        if name in self._module_bindings:
+            raise _StaticSemanticError(
+                node,
+                f"load binding `{name}` conflicts with global",
+            )
+        self._load_bindings[name] = node.lineno
+
+    def _visit_module_stmt(self, stmt: ast.stmt) -> None:
+        if isinstance(stmt, ast.FunctionDef):
+            self._record_module_binding(stmt.name, stmt)
+            return
+        if isinstance(stmt, ast.Assign):
+            for target in stmt.targets:
+                for name_node in _bind_target_names(target):
+                    self._record_module_binding(name_node.id, name_node)
+            return
+        if isinstance(stmt, ast.AugAssign):
+            if isinstance(stmt.target, ast.Name):
+                raise _StaticSemanticError(
+                    stmt.target,
+                    f"augmented assignment to global `{stmt.target.id}` is not allowed",
+                )
+            return
+        if isinstance(stmt, ast.Expr):
+            if (load_call := _is_load_call(stmt.value)) is not None:
+                for name in _load_stmt_binding_names(load_call):
+                    self._record_load_binding(name, load_call)
+            return
+        if isinstance(stmt, ast.If):
+            for child in (*stmt.body, *stmt.orelse):
+                self._visit_module_stmt(child)
+            return
+        if isinstance(stmt, ast.For):
+            for name_node in _bind_target_names(stmt.target):
+                self._record_module_binding(name_node.id, name_node)
+            for child in (*stmt.body, *stmt.orelse):
+                self._visit_module_stmt(child)
 
 
 def _reject_annotated_args(args: ast.arguments) -> None:

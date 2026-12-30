@@ -117,3 +117,40 @@ def test_gated_feature_reports_correct_line(
     msg = str(excinfo.value)
     assert f"line {expected_line}:" in msg
     assert expected_feature in msg
+
+
+def test_local_reassignment_passes() -> None:
+    _lint("def f():\n    x = 1\n    x = 2\n    return x\n")
+
+
+@pytest.mark.parametrize(
+    ("src", "expected_line"),
+    [
+        ("x = 1\nx = 2\n", 2),
+        ("x = 1\ndef f():\n    return x\nx = 2\n", 4),
+        ("x = 1\nx, y = 2, 3\n", 2),
+        ("def f():\n    pass\ndef f():\n    pass\n", 3),
+    ],
+)
+def test_global_reassignment_is_rejected(src: str, expected_line: int) -> None:
+    with pytest.raises(RuntimeError) as excinfo:
+        _lint(src)
+    msg = str(excinfo.value)
+    assert f"line {expected_line}:" in msg
+    assert "cannot reassign global" in msg
+
+
+def test_global_augmented_assignment_is_rejected() -> None:
+    with pytest.raises(RuntimeError) as excinfo:
+        _lint("x = 1\nx += 1\n")
+    msg = str(excinfo.value)
+    assert "line 2:" in msg
+    assert "augmented assignment to global" in msg
+
+
+def test_load_binding_conflicting_with_global_is_rejected() -> None:
+    with pytest.raises(RuntimeError) as excinfo:
+        _lint('x = 1\nload("mod.star", "x")\n')
+    msg = str(excinfo.value)
+    assert "line 2:" in msg
+    assert "conflicts with global" in msg
