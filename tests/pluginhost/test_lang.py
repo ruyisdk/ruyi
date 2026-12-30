@@ -148,10 +148,6 @@ def test_lang_type_returns_string(
         )
 
 
-@pytest.mark.xfail(
-    reason="unsandboxed backend uses Python's repr quoting",
-    strict=True,
-)
 def test_lang_repr_string_quoting(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,

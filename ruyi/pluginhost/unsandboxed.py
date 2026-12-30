@@ -149,6 +149,67 @@ def _starlark_type(x: object) -> str:
     return builtins.type(x).__name__
 
 
+_STARLARK_STRING_ESCAPES: Final = {
+    "\\": "\\\\",
+    '"': '\\"',
+    "\a": "\\a",
+    "\b": "\\b",
+    "\f": "\\f",
+    "\n": "\\n",
+    "\r": "\\r",
+    "\t": "\\t",
+    "\v": "\\v",
+}
+
+
+def _starlark_string_literal(s: str) -> str:
+    parts = ['"']
+    for ch in s:
+        if (escaped := _STARLARK_STRING_ESCAPES.get(ch)) is not None:
+            parts.append(escaped)
+        elif ord(ch) < 0x20 or ord(ch) == 0x7F:
+            parts.append(f"\\x{ord(ch):02x}")
+        else:
+            parts.append(ch)
+    parts.append('"')
+    return "".join(parts)
+
+
+def _starlark_bytes_literal(b: bytes) -> str:
+    parts = ['b"']
+    for byte in b:
+        ch = chr(byte)
+        if (escaped := _STARLARK_STRING_ESCAPES.get(ch)) is not None:
+            parts.append(escaped)
+        elif byte < 0x20 or byte >= 0x7F:
+            parts.append(f"\\x{byte:02x}")
+        else:
+            parts.append(ch)
+    parts.append('"')
+    return "".join(parts)
+
+
+def _starlark_repr(x: object) -> str:
+    if isinstance(x, str):
+        return _starlark_string_literal(x)
+    if isinstance(x, bytes):
+        return _starlark_bytes_literal(x)
+    if isinstance(x, list):
+        return "[" + ", ".join(_starlark_repr(v) for v in x) + "]"
+    if isinstance(x, tuple):
+        if not x:
+            return "()"
+        if len(x) == 1:
+            return f"({_starlark_repr(x[0])},)"
+        return "(" + ", ".join(_starlark_repr(v) for v in x) + ")"
+    if isinstance(x, dict):
+        items = (f"{_starlark_repr(k)}: {_starlark_repr(v)}" for k, v in x.items())
+        return "{" + ", ".join(items) + "}"
+    if isinstance(x, set):
+        return "set([" + ", ".join(_starlark_repr(v) for v in x) + "])"
+    return builtins.repr(x)
+
+
 # The set of Python builtins exposed to plugin code in place of the real
 # ``builtins`` module. Membership criterion: the name must either exist in
 # Starlark or map cleanly onto a Starlark equivalent, so that keeping a
@@ -179,13 +240,13 @@ BUILTINS_TO_EXPOSE: Final = {
         "min",
         "print",
         "range",
-        "repr",
         "sorted",
         "str",
         "tuple",
     ]
 } | {
     "enumerate": _starlark_enumerate,
+    "repr": _starlark_repr,
     "reversed": _starlark_reversed,
     "type": _starlark_type,
     "zip": _starlark_zip,
