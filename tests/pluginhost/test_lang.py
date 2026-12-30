@@ -205,3 +205,12 @@ def test_lang_undefined_name_static(
         phctx = PluginHostContext.new(ruyi_logger, plugin_root)
         with pytest.raises(RuntimeError):
             phctx.get_from_plugin("undefined_name_static", "val")
+
+
+def test_lang_set_builtin(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        assert phctx.get_from_plugin("set_basic", "val") == 2

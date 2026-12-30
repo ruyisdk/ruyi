@@ -250,6 +250,7 @@ BUILTINS_TO_EXPOSE: Final = {
         "min",
         "print",
         "range",
+        "set",
         "sorted",
         "tuple",
     ]
