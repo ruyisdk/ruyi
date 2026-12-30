@@ -210,6 +210,16 @@ def _starlark_repr(x: object) -> str:
     return builtins.repr(x)
 
 
+def _starlark_str(x: object) -> str:
+    if isinstance(x, str):
+        return x
+    if isinstance(x, bytes):
+        return x.decode("utf-8", errors="replace")
+    if isinstance(x, (list, tuple, dict, set)):
+        return _starlark_repr(x)
+    return builtins.str(x)
+
+
 # The set of Python builtins exposed to plugin code in place of the real
 # ``builtins`` module. Membership criterion: the name must either exist in
 # Starlark or map cleanly onto a Starlark equivalent, so that keeping a
@@ -241,13 +251,13 @@ BUILTINS_TO_EXPOSE: Final = {
         "print",
         "range",
         "sorted",
-        "str",
         "tuple",
     ]
 } | {
     "enumerate": _starlark_enumerate,
     "repr": _starlark_repr,
     "reversed": _starlark_reversed,
+    "str": _starlark_str,
     "type": _starlark_type,
     "zip": _starlark_zip,
 }

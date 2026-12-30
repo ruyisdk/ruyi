@@ -160,10 +160,6 @@ def test_lang_repr_string_quoting(
         )
 
 
-@pytest.mark.xfail(
-    reason="unsandboxed backend uses Python's str formatting",
-    strict=True,
-)
 def test_lang_str_formatting(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,
