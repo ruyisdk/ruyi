@@ -252,6 +252,23 @@ def test_load_inside_function_is_rejected() -> None:
     assert "inside function" in msg
 
 
+@pytest.mark.parametrize(
+    "src",
+    [
+        'x = load("mod.star", "a")\n',
+        'x = 1 + load("mod.star", "a")\n',
+        'print(load("mod.star", "a"))\n',
+    ],
+)
+def test_load_expression_is_rejected(src: str) -> None:
+    with pytest.raises(RuntimeError) as excinfo:
+        _lint(src)
+    msg = str(excinfo.value)
+    assert "line 1:" in msg
+    assert "load" in msg
+    assert "standalone top-level statement" in msg
+
+
 @pytest.mark.skipif(
     sys.version_info < (3, 12),
     reason="requires Python 3.12+ type syntax",
