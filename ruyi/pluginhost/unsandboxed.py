@@ -1,5 +1,16 @@
 """Unsandboxed Python plugin host.
 
+Plugin code is still Starlark, not Python
+-----------------------------------------
+
+For all practical purposes, treat plugin sources as Starlark, not
+Python. This backend merely happens to parse, lint, and execute them
+with CPython today; the Python runtime is an implementation detail and
+may be replaced or sandboxed later. Syntax and semantics specific to
+Python are unreliable for plugin usage, and may be actively linted or
+checked against without precaution. Do not treat Python behavior as the
+intended contract when changing this backend.
+
 Rationale
 ---------
 
