@@ -457,6 +457,7 @@ def lint_module(mod: ast.Module) -> None:
             f"line {e.node.lineno}: {e.feature} is not allowed in plugin code"
         ) from e
     try:
+        TopLevelControlFlowPass().visit(mod)
         GlobalReassignmentPass().visit(mod)
         NameResolutionPass().visit(mod)
     except _StaticSemanticError as e:
@@ -607,6 +608,23 @@ class GlobalReassignmentPass(ast.NodeVisitor):
                 self._record_module_binding(name_node.id, name_node)
             for child in (*stmt.body, *stmt.orelse):
                 self._visit_module_stmt(child)
+
+
+class TopLevelControlFlowPass(ast.NodeVisitor):
+    """Reject ``if`` and ``for`` statements at module top level."""
+
+    def visit_Module(self, node: ast.Module) -> None:
+        for stmt in node.body:
+            if isinstance(stmt, ast.If):
+                raise _StaticSemanticError(
+                    stmt,
+                    "`if` statement at top level is not allowed",
+                )
+            if isinstance(stmt, ast.For):
+                raise _StaticSemanticError(
+                    stmt,
+                    "`for` statement at top level is not allowed",
+                )
 
 
 def _arg_names(args: ast.arguments) -> set[str]:

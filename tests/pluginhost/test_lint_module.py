@@ -185,3 +185,33 @@ def test_undefined_name_is_rejected(src: str, expected_line: int) -> None:
     msg = str(excinfo.value)
     assert f"line {expected_line}:" in msg
     assert "undefined name" in msg
+
+
+def test_control_flow_inside_function_passes() -> None:
+    _lint(
+        "def f():\n"
+        "    if True:\n"
+        "        x = 1\n"
+        "    for i in range(1):\n"
+        "        x = i\n"
+        "    return x\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("src", "expected_line", "expected_feature"),
+    [
+        ("if True:\n    x = 1\n", 1, "`if` statement at top level"),
+        ("for i in range(1):\n    x = i\n", 1, "`for` statement at top level"),
+    ],
+)
+def test_top_level_control_flow_is_rejected(
+    src: str,
+    expected_line: int,
+    expected_feature: str,
+) -> None:
+    with pytest.raises(RuntimeError) as excinfo:
+        _lint(src)
+    msg = str(excinfo.value)
+    assert f"line {expected_line}:" in msg
+    assert expected_feature in msg
