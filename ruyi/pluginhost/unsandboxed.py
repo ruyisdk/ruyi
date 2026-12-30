@@ -854,6 +854,24 @@ def _reject_annotated_args(args: ast.arguments) -> None:
             raise _GatedFeatureError(arg.annotation, "parameter type annotation")
 
 
+def _reject_duplicate_params(args: ast.arguments) -> None:
+    """Raise ``_GatedFeatureError`` on duplicate parameter names."""
+    all_args: list[ast.arg] = [
+        *args.posonlyargs,
+        *args.args,
+        *args.kwonlyargs,
+    ]
+    if args.vararg is not None:
+        all_args.append(args.vararg)
+    if args.kwarg is not None:
+        all_args.append(args.kwarg)
+    seen: set[str] = set()
+    for arg in all_args:
+        if arg.arg in seen:
+            raise _GatedFeatureError(arg, "duplicate parameter name")
+        seen.add(arg.arg)
+
+
 def _find_slice_assign_target(target: ast.expr) -> ast.Subscript | None:
     """Return the offending ``Subscript`` node if ``target`` is, or
     directly contains within a top-level tuple/list unpacking, a
@@ -909,14 +927,14 @@ class GatedLanguageFeaturesPass(ast.NodeVisitor):
       positional-only parameters on ``FunctionDef`` -- none of these
       have a production in Starlark's ``DefStmt`` or Parameter grammar.
     * ``AnnAssign`` (variable type annotations) -- no analogue.
-    * ``JoinedStr`` (f-strings) -- Starlark has only plain string and
-      bytes literals.
+    * ``JoinedStr`` (f-strings) and ``TemplateStr`` (t-strings) --
+      Starlark has only plain string and bytes literals.
     * ``Set`` / ``SetComp`` -- Starlark has no set type or set
       comprehensions.
     * ``GeneratorExp`` -- Starlark has no generators.
     * ``Delete`` (``del`` statement) -- not in Starlark.
-    * ``BinOp`` / ``AugAssign`` with ``MatMult`` (``@``, ``@=``) --
-      not in Starlark's operator list.
+    * ``BinOp`` / ``AugAssign`` with ``MatMult`` (``@``, ``@=``) or
+      ``Pow`` (``**``, ``**=``) -- not in Starlark's operator list.
     * ``Compare`` with more than one operator (chained comparisons) --
       Starlark's comparison operators are non-associative.
     * ``While`` -- not in Starlark's Statement grammar.
@@ -931,8 +949,15 @@ class GatedLanguageFeaturesPass(ast.NodeVisitor):
     * ``Yield`` / ``YieldFrom`` -- Starlark has no generators.
     * ``Global`` / ``Nonlocal`` -- Starlark's scoping rules differ.
     * ``ClassDef`` -- Starlark has no user-defined classes.
+    * ``TypeAlias`` and function type parameters -- no type syntax in
+      Starlark.
     * ``AsyncFunctionDef`` / ``Await`` / ``AsyncFor`` / ``AsyncWith``
       -- Starlark has no async model.
+    * Ellipsis, complex literals, and ``u``-prefixed strings -- no
+      Starlark literals.
+    * Call argument forms disallowed by Starlark: multiple ``*args``,
+      positional/keyword arguments after ``*args``, and duplicate
+      keyword arguments.
 
     The gate is necessarily best-effort: CPython's grammar is larger
     than Starlark's and evolves between releases. When a new language
@@ -953,6 +978,8 @@ class GatedLanguageFeaturesPass(ast.NodeVisitor):
         # gated constructs inside the function are still reported.
         if node.decorator_list:
             raise _GatedFeatureError(node.decorator_list[0], "decorator")
+        if getattr(node, "type_params", ()):
+            raise _GatedFeatureError(node, "type parameter")
         # Starlark's parameter grammar has no annotation syntax, and its
         # function headers have no return-type annotation. Reject both.
         if node.returns is not None:
@@ -964,15 +991,64 @@ class GatedLanguageFeaturesPass(ast.NodeVisitor):
             raise _GatedFeatureError(
                 node.args.posonlyargs[0], "positional-only parameter (`/`)"
             )
+        _reject_duplicate_params(node.args)
+        self.generic_visit(node)
+
+    def visit_Lambda(self, node: ast.Lambda) -> None:
+        if node.args.posonlyargs:
+            raise _GatedFeatureError(
+                node.args.posonlyargs[0], "positional-only parameter (`/`)"
+            )
+        _reject_duplicate_params(node.args)
+        self.generic_visit(node)
+
+    def visit_Call(self, node: ast.Call) -> None:
+        star_args = [arg for arg in node.args if isinstance(arg, ast.Starred)]
+        if len(star_args) > 1:
+            raise _GatedFeatureError(star_args[1], "multiple `*args` arguments in call")
+        if star_args:
+            star = star_args[0]
+            star_index = node.args.index(star)
+            for arg in node.args[star_index + 1 :]:
+                if not isinstance(arg, ast.Starred):
+                    raise _GatedFeatureError(arg, "positional argument after `*args`")
+            star_pos = (star.lineno, star.col_offset)
+            for kw in node.keywords:
+                if (
+                    kw.arg is not None
+                    and (kw.value.lineno, kw.value.col_offset) > star_pos
+                ):
+                    raise _GatedFeatureError(kw.value, "keyword argument after `*args`")
+        seen_keywords: set[str] = set()
+        for kw in node.keywords:
+            if kw.arg is None:
+                continue
+            if kw.arg in seen_keywords:
+                raise _GatedFeatureError(kw.value, "duplicate keyword argument")
+            seen_keywords.add(kw.arg)
         self.generic_visit(node)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         raise _GatedFeatureError(node, "variable type annotation")
 
+    def visit_TypeAlias(self, node: ast.stmt) -> None:
+        raise _GatedFeatureError(node, "`type` statement")
+
     def visit_JoinedStr(self, node: ast.JoinedStr) -> None:
         # Starlark's lexical grammar offers only plain string and bytes
         # literals. Reject f-strings so that plugin sources stay portable.
         raise _GatedFeatureError(node, "f-string")
+
+    def visit_TemplateStr(self, node: ast.expr) -> None:
+        raise _GatedFeatureError(node, "template string (t-string)")
+
+    def visit_Constant(self, node: ast.Constant) -> None:
+        if node.value is Ellipsis:
+            raise _GatedFeatureError(node, "ellipsis literal (`...`)")
+        if isinstance(node.value, complex):
+            raise _GatedFeatureError(node, "complex literal")
+        if node.kind == "u":
+            raise _GatedFeatureError(node, "unicode string prefix (`u`)")
 
     def visit_Set(self, node: ast.Set) -> None:
         # Starlark has no set type and therefore no set-display syntax.
@@ -1001,16 +1077,20 @@ class GatedLanguageFeaturesPass(ast.NodeVisitor):
         raise _GatedFeatureError(node, "`while` loop")
 
     def visit_BinOp(self, node: ast.BinOp) -> None:
-        # ``@`` (matrix multiplication) is not in Starlark's binary
-        # operator list. Other binary operators are fine.
+        # ``@`` (matrix multiplication) and ``**`` (power) are not in
+        # Starlark's binary operator list. Other binary operators are fine.
         if isinstance(node.op, ast.MatMult):
             raise _GatedFeatureError(node, "matrix-multiplication operator (`@`)")
+        if isinstance(node.op, ast.Pow):
+            raise _GatedFeatureError(node, "power operator (`**`)")
         self.generic_visit(node)
 
     def visit_AugAssign(self, node: ast.AugAssign) -> None:
-        # Same reasoning for the in-place form ``@=``.
+        # Same reasoning for the in-place forms ``@=`` and ``**=``.
         if isinstance(node.op, ast.MatMult):
             raise _GatedFeatureError(node, "matrix-multiplication assignment (`@=`)")
+        if isinstance(node.op, ast.Pow):
+            raise _GatedFeatureError(node, "power assignment (`**=`)")
         # Starlark forbids a slice expression on the LHS of an assignment.
         if (bad := _find_slice_assign_target(node.target)) is not None:
             raise _GatedFeatureError(bad, "slice as assignment target")
@@ -1029,6 +1109,8 @@ class GatedLanguageFeaturesPass(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_For(self, node: ast.For) -> None:
+        if (bad := _find_slice_assign_target(node.target)) is not None:
+            raise _GatedFeatureError(bad, "slice as assignment target")
         # Starlark's LoopVariables grammar permits no ``*x`` unpacking.
         if (starred := _find_starred_in_target(node.target)) is not None:
             raise _GatedFeatureError(starred, "starred loop variable")
@@ -1036,12 +1118,16 @@ class GatedLanguageFeaturesPass(ast.NodeVisitor):
 
     def visit_ListComp(self, node: ast.ListComp) -> None:
         for gen in node.generators:
+            if (bad := _find_slice_assign_target(gen.target)) is not None:
+                raise _GatedFeatureError(bad, "slice as assignment target")
             if (starred := _find_starred_in_target(gen.target)) is not None:
                 raise _GatedFeatureError(starred, "starred loop variable")
         self.generic_visit(node)
 
     def visit_DictComp(self, node: ast.DictComp) -> None:
         for gen in node.generators:
+            if (bad := _find_slice_assign_target(gen.target)) is not None:
+                raise _GatedFeatureError(bad, "slice as assignment target")
             if (starred := _find_starred_in_target(gen.target)) is not None:
                 raise _GatedFeatureError(starred, "starred loop variable")
         self.generic_visit(node)

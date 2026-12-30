@@ -1,4 +1,5 @@
 import ast
+import sys
 
 import pytest
 
@@ -24,6 +25,7 @@ def test_starred_in_call_and_rhs_passes() -> None:
     # ``*args`` / ``**kwargs`` in call arguments and starred elements on
     # the RHS of an assignment are valid Starlark and must not be gated.
     _lint("f = None\nargs = []\nkwargs = {}\nf(*args, **kwargs)\n")
+    _lint("f = None\nargs = []\nf(x=1, *args)\n")
     _lint("a = [1]\nb = [2]\nxs = [*a, *b]\n")
 
 
@@ -67,6 +69,18 @@ def test_starred_in_call_and_rhs_passes() -> None:
         ("x = [1]\ndel x\n", "del"),
         ("x = a @ b\n", "matrix-multiplication operator"),
         ("a @= b\n", "matrix-multiplication assignment"),
+        ("x = a ** b\n", "power operator"),
+        ("def f(a):\n    a **= 2\n    return a\n", "power assignment"),
+        ("x = ...\n", "ellipsis literal"),
+        ("x = 1j\n", "complex literal"),
+        ("x = u'abc'\n", "unicode string prefix"),
+        ("f = lambda x, /: x\n", "positional-only parameter"),
+        ("f(*a, *b)\n", "multiple `*args` arguments in call"),
+        ("f(*a, 1)\n", "positional argument after `*args`"),
+        ("f(*a, x=1)\n", "keyword argument after `*args`"),
+        ("f(x=1, x=2)\n", "duplicate keyword argument"),
+        ("def f(x, x):\n    return x\n", "duplicate parameter name"),
+        ("f = lambda x, x: x\n", "duplicate parameter name"),
         ("ok = 0 <= i < n\n", "chained comparison"),
         ("ok = a is b\n", "`is` operator"),
         ("ok = a is not b\n", "`is not` operator"),
@@ -76,6 +90,18 @@ def test_starred_in_call_and_rhs_passes() -> None:
         ("xs[1:3] += [0]\n", "slice as assignment target"),
         ("(xs[1:3], y[0]) = (0, 1)\n", "slice as assignment target"),
         ("[xs[1:3], y[0]] = [0, 1]\n", "slice as assignment target"),
+        (
+            "def f(xs, ys):\n    for xs[1:3] in ys:\n        pass\n",
+            "slice as assignment target",
+        ),
+        (
+            "def f(xs, ys):\n    return [1 for xs[1:3] in ys]\n",
+            "slice as assignment target",
+        ),
+        (
+            "def f(xs, ys):\n    return {1: 1 for xs[1:3] in ys}\n",
+            "slice as assignment target",
+        ),
         ("a, *rest = xs\n", "starred assignment target"),
         ("for *a, b in xs:\n    pass\n", "starred loop variable"),
         ("y = [x for *a, b in xs]\n", "starred loop variable"),
@@ -224,3 +250,48 @@ def test_load_inside_function_is_rejected() -> None:
     assert "line 2:" in msg
     assert "load" in msg
     assert "inside function" in msg
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 12),
+    reason="requires Python 3.12+ type syntax",
+)
+@pytest.mark.parametrize(
+    ("src", "expected_feature"),
+    [
+        ("type Alias = tuple[int, str]\n", "`type` statement"),
+        ("def f[T](x):\n    return x\n", "type parameter"),
+    ],
+)
+def test_new_type_syntax_is_rejected(src: str, expected_feature: str) -> None:
+    with pytest.raises(RuntimeError) as excinfo:
+        _lint(src)
+    msg = str(excinfo.value)
+    assert "is not allowed in plugin code" in msg
+    assert expected_feature in msg
+    assert "line 1:" in msg
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 14),
+    reason="requires Python 3.14+ template string syntax",
+)
+def test_template_string_is_rejected() -> None:
+    with pytest.raises(RuntimeError) as excinfo:
+        _lint('name = "x"\nx = t"hello {name}"\n')
+    msg = str(excinfo.value)
+    assert "line 2:" in msg
+    assert "t-string" in msg
+    assert "is not allowed in plugin code" in msg
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 15),
+    reason="requires Python 3.15+ lazy import syntax",
+)
+def test_lazy_import_is_rejected() -> None:
+    with pytest.raises(RuntimeError) as excinfo:
+        _lint("lazy import os\n")
+    msg = str(excinfo.value)
+    assert "line 1:" in msg
+    assert "import" in msg
