@@ -1,5 +1,3 @@
-"""Tests for the integration domain model."""
-
 from collections.abc import Mapping
 from dataclasses import FrozenInstanceError, asdict, fields
 from typing import Any, Literal

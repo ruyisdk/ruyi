@@ -12,7 +12,10 @@ helper used by loaders and the build runner.
 from dataclasses import dataclass, field
 import pathlib
 import tomllib
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .repo import RepoEntry
 
 MARKER_FILENAME = "ruyi-build-recipes.toml"
 SUPPORTED_FORMATS = frozenset({"v1"})
@@ -40,6 +43,7 @@ class RecipeProject:
     name: str
     output_dir: pathlib.Path
     extra_artifact_roots: tuple[pathlib.Path, ...] = field(default_factory=tuple)
+    repos: "tuple[RepoEntry, ...]" = field(default_factory=tuple)
 
     @property
     def marker_path(self) -> pathlib.Path:
@@ -138,7 +142,73 @@ def _parse_marker(root: pathlib.Path, marker: pathlib.Path) -> RecipeProject:
         name=name,
         output_dir=output_dir,
         extra_artifact_roots=tuple(extras),
+        repos=_parse_repos(root, marker, data),
     )
+
+
+def _parse_repos(
+    root: pathlib.Path, marker: pathlib.Path, data: dict[str, Any]
+) -> "tuple[RepoEntry, ...]":
+    from .repo import DEFAULT_REPO_PRIORITY, REPO_ID_PATTERN, RepoEntry
+
+    raw = data.get("repos", [])
+    if not isinstance(raw, list):
+        raise RecipeProjectError(f"{marker}: [[repos]] must be an array of tables")
+    entries: list[RepoEntry] = []
+    seen_ids: set[str] = set()
+    for idx, item in enumerate(raw):
+        if not isinstance(item, dict):
+            raise RecipeProjectError(f"{marker}: repos[{idx}] must be a table")
+        repo_id = item.get("id")
+        if not isinstance(repo_id, str) or not REPO_ID_PATTERN.match(repo_id):
+            raise RecipeProjectError(
+                f"{marker}: repos[{idx}].id must match [a-z0-9][a-z0-9_-]* "
+                f"(got {repo_id!r})"
+            )
+        if repo_id in seen_ids:
+            raise RecipeProjectError(
+                f"{marker}: duplicate repo id {repo_id!r}; each declared source "
+                f"must have a distinct id"
+            )
+        seen_ids.add(repo_id)
+        if item.get("remote") is not None:
+            raise RecipeProjectError(
+                f"{marker}: repos[{idx}] declares 'remote'; recipe source repos "
+                f"must be local (e.g. a pinned submodule), as remote sources are "
+                f"not yet supported"
+            )
+        local_raw = item.get("local")
+        if local_raw is None:
+            raise RecipeProjectError(f"{marker}: repos[{idx}] must specify 'local'")
+        local_p = pathlib.Path(str(local_raw))
+        if local_p.is_absolute():
+            local_path = str(local_p)
+        else:
+            local_path = str((root / local_p).resolve())
+        priority_raw = item.get("priority", DEFAULT_REPO_PRIORITY)
+        if isinstance(priority_raw, bool) or not isinstance(priority_raw, int):
+            raise RecipeProjectError(
+                f"{marker}: repos[{idx}].priority must be an integer "
+                f"(got {priority_raw!r})"
+            )
+        active_raw = item.get("active", True)
+        if not isinstance(active_raw, bool):
+            raise RecipeProjectError(
+                f"{marker}: repos[{idx}].active must be a boolean (got {active_raw!r})"
+            )
+        entries.append(
+            RepoEntry(
+                id=repo_id,
+                name=str(item.get("name", repo_id)),
+                remote=None,
+                branch=str(item.get("branch", "main")),
+                local_path=local_path,
+                priority=priority_raw,
+                active=active_raw,
+                is_system=False,
+            )
+        )
+    return tuple(entries)
 
 
 def safe_join(root: pathlib.Path, rel: str) -> pathlib.Path:

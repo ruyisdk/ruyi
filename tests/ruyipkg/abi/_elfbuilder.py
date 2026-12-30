@@ -1,5 +1,3 @@
-"""Minimal deterministic 64-bit ELF writer for scanner tests."""
-
 from collections.abc import Mapping
 import struct
 

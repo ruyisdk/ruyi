@@ -56,6 +56,8 @@ from .protocols import ProvidesPackageManifests
 if TYPE_CHECKING:
     # for avoiding circular import
     from ..config import GlobalConfig
+    from ..config.news import NewsReadStatusStore
+    from .repo_ops import SupportsRepoOps
 
 
 REPO_ID_PATTERN: Final = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -99,7 +101,7 @@ class RepoEntry:
             active=gc.is_default_repo_active,
         )
 
-    def make_metadata_repo(self, gc: "GlobalConfig") -> "MetadataRepo":
+    def make_metadata_repo(self, gc: "SupportsRepoOps") -> "MetadataRepo":
         """Construct a MetadataRepo from this entry's fields."""
         root = self.resolve_root(str(gc.cache_root))
         return MetadataRepo(
@@ -310,7 +312,7 @@ class ArchProfileStore:
 class MetadataRepo(ProvidesPackageManifests):
     def __init__(
         self,
-        gc: "GlobalConfig",
+        gc: "SupportsRepoOps",
         *,
         root: str,
         remote: str,
@@ -516,7 +518,7 @@ class MetadataRepo(ProvidesPackageManifests):
         self._gc.logger.I(_("package repository is updated"))
 
     @property
-    def global_config(self) -> "GlobalConfig":
+    def global_config(self) -> "SupportsRepoOps":
         return self._gc
 
     @property
@@ -789,6 +791,7 @@ class MetadataRepo(ProvidesPackageManifests):
 
     def _ensure_news_cache(
         self,
+        rs_store: "NewsReadStatusStore",
         ensure_repo: bool = True,
     ) -> None:
         if self._news_cache is not None:
@@ -798,7 +801,6 @@ class MetadataRepo(ProvidesPackageManifests):
             self.ensure_git_repo()
         news_dir = os.path.join(self.root, "news")
 
-        rs_store = self._gc.news_read_status
         rs_store.load()
 
         cache = NewsItemStore(rs_store)
@@ -823,10 +825,11 @@ class MetadataRepo(ProvidesPackageManifests):
 
     def news_store(
         self,
+        rs_store: "NewsReadStatusStore",
         ensure_repo: bool = True,
     ) -> NewsItemStore:
         if self._news_cache is None:
-            self._ensure_news_cache(ensure_repo=ensure_repo)
+            self._ensure_news_cache(rs_store, ensure_repo=ensure_repo)
         assert self._news_cache is not None
         return self._news_cache
 

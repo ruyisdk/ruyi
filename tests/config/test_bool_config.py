@@ -1,5 +1,3 @@
-"""Tests for validation of boolean config values loaded from TOML."""
-
 from typing import TYPE_CHECKING, Any, cast
 
 from ruyi.config import GlobalConfig

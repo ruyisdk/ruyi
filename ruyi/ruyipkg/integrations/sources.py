@@ -1,5 +1,3 @@
-"""Source lookup for package integrations."""
-
 from dataclasses import dataclass
 from pathlib import Path
 

@@ -1,5 +1,3 @@
-"""Data model for ELF ABI compatibility scanning."""
-
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum

@@ -1,5 +1,3 @@
-"""Source abstraction yielding ELF-candidate members from dirs or archives."""
-
 import abc
 from collections.abc import Callable, Iterable, Iterator
 import functools

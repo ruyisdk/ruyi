@@ -1,5 +1,3 @@
-"""CLI integration tests for `ruyi admin rescan-package-abi`."""
-
 import pathlib
 import shutil
 import tarfile
