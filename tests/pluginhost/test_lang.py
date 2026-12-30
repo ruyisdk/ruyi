@@ -207,6 +207,156 @@ def test_lang_undefined_name_static(
             phctx.get_from_plugin("undefined_name_static", "val")
 
 
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python's % formatting",
+    strict=True,
+)
+def test_lang_percent_formatting(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        assert phctx.get_from_plugin("percent_formatting", "val") == (
+            '["x"]',
+            '"x"',
+        )
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend accepts Python's % format extensions",
+    strict=True,
+)
+def test_lang_percent_formatting_extensions(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("percent_formatting_extensions", "val")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend exposes Python's bytes constructor",
+    strict=True,
+)
+def test_lang_bytes_constructor(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        assert phctx.get_from_plugin("bytes_constructor", "val") == (
+            b"abc",
+            b"AB",
+        )
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend exposes Python's bytes constructor",
+    strict=True,
+)
+def test_lang_bytes_rejects_int(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("bytes_rejects_int", "val")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python's hash()",
+    strict=True,
+)
+def test_lang_hash_semantics(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        assert phctx.get_from_plugin("hash_semantics", "val") == (
+            96354,
+            440920331,
+        )
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python's hash()",
+    strict=True,
+)
+def test_lang_hash_rejects_non_string(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("hash_rejects_non_string", "val")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python set iteration order",
+    strict=True,
+)
+def test_lang_set_insertion_order(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        assert phctx.get_from_plugin("set_insertion_order", "val") == [
+            3,
+            1,
+            2,
+            4,
+        ]
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend allows Python set ordering comparisons",
+    strict=True,
+)
+def test_lang_set_ordered_comparison(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("set_ordered_comparison", "val")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend does not reject top-level control flow",
+    strict=True,
+)
+def test_lang_top_level_control_flow(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("top_level_control_flow", "val")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend does not reject load() inside functions",
+    strict=True,
+)
+def test_lang_load_in_function(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("load_in_function", "val")
+
+
 def test_lang_set_builtin(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,
