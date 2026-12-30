@@ -567,10 +567,12 @@ class UnsandboxedRuyiPluginLoader(BasePluginLoader[UnsandboxedModuleDict]):
 def lint_module(mod: ast.Module) -> None:
     """Run best-effort parse-time lints over a plugin module AST.
 
-    Currently this runs only ``GatedLanguageFeaturesPass``; additional
-    best-effort static checks (for example a call-graph pass flagging
-    obvious direct or mutual recursion) may be layered in over time.
-    Anything added here should be understood as a lint, not a soundness
+    Runs ``GatedLanguageFeaturesPass`` followed by static-semantics
+    checks that are cheap enough to be maintained and run, that serves
+    to limit the potential deviation from real Starlark. Additional
+    best-effort checks (for example a call-graph pass flagging obvious
+    direct or mutual recursion) may be layered in over time. Anything
+    added here should be understood as a lint, not a soundness
     guarantee -- see the module docstring for why real enforcement is
     out of scope.
     """
