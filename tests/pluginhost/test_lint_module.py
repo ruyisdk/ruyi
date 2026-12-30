@@ -215,3 +215,12 @@ def test_top_level_control_flow_is_rejected(
     msg = str(excinfo.value)
     assert f"line {expected_line}:" in msg
     assert expected_feature in msg
+
+
+def test_load_inside_function_is_rejected() -> None:
+    with pytest.raises(RuntimeError) as excinfo:
+        _lint('def f():\n    load("mod.star", "x")\n    return x\n')
+    msg = str(excinfo.value)
+    assert "line 2:" in msg
+    assert "load" in msg
+    assert "inside function" in msg
