@@ -212,11 +212,18 @@ def _append_starlark_string_literal(
     for i, ch in enumerate(s):
         escaped = _STARLARK_STRING_ESCAPES.get(ch)
         code = ord(ch)
-        if escaped is None and code >= 0x20 and code != 0x7F:
+        if escaped is None and not (
+            code < 0x20 or code == 0x7F or 0x80 <= code <= 0x9F
+        ):
             continue
         if chunk_start < i:
             builder.append(s[chunk_start:i])
-        builder.append(escaped if escaped is not None else f"\\x{code:02x}")
+        if escaped is not None:
+            builder.append(escaped)
+        elif code <= 0x7F:
+            builder.append(f"\\x{code:02x}")
+        else:
+            builder.append(f"\\u{code:04x}")
         chunk_start = i + 1
     if chunk_start < len(s):
         builder.append(s[chunk_start:])
@@ -246,6 +253,7 @@ def _append_starlark_bytes_literal(
 def _append_starlark_repr(
     builder: _StarlarkReprBuilder,
     x: object,
+    active: set[int],
 ) -> None:
     if isinstance(x, str):
         _append_starlark_string_literal(builder, x)
@@ -255,35 +263,56 @@ def _append_starlark_repr(
         return
     if isinstance(x, list):
         builder.append("[")
-        for i, v in enumerate(x):
-            if i:
-                builder.append(", ")
-            _append_starlark_repr(builder, v)
+        if id(x) in active:
+            builder.append("...")
+        else:
+            active.add(id(x))
+            try:
+                for i, v in enumerate(x):
+                    if i:
+                        builder.append(", ")
+                    _append_starlark_repr(builder, v, active)
+            finally:
+                active.remove(id(x))
         builder.append("]")
         return
     if isinstance(x, tuple):
-        if not x:
-            builder.append("()")
+        if id(x) in active:
+            builder.append("(...)")
             return
-        builder.append("(")
-        if len(x) == 1:
-            _append_starlark_repr(builder, x[0])
-            builder.append(",)")
-            return
-        for i, v in enumerate(x):
-            if i:
-                builder.append(", ")
-            _append_starlark_repr(builder, v)
-        builder.append(")")
+        active.add(id(x))
+        try:
+            if not x:
+                builder.append("()")
+                return
+            builder.append("(")
+            if len(x) == 1:
+                _append_starlark_repr(builder, x[0], active)
+                builder.append(",)")
+                return
+            for i, v in enumerate(x):
+                if i:
+                    builder.append(", ")
+                _append_starlark_repr(builder, v, active)
+            builder.append(")")
+        finally:
+            active.remove(id(x))
         return
     if isinstance(x, dict):
         builder.append("{")
-        for i, (k, v) in enumerate(x.items()):
-            if i:
-                builder.append(", ")
-            _append_starlark_repr(builder, k)
-            builder.append(": ")
-            _append_starlark_repr(builder, v)
+        if id(x) in active:
+            builder.append("...")
+        else:
+            active.add(id(x))
+            try:
+                for i, (k, v) in enumerate(x.items()):
+                    if i:
+                        builder.append(", ")
+                    _append_starlark_repr(builder, k, active)
+                    builder.append(": ")
+                    _append_starlark_repr(builder, v, active)
+            finally:
+                active.remove(id(x))
         builder.append("}")
         return
     if isinstance(x, set):
@@ -291,7 +320,7 @@ def _append_starlark_repr(
         for i, v in enumerate(x):
             if i:
                 builder.append(", ")
-            _append_starlark_repr(builder, v)
+            _append_starlark_repr(builder, v, active)
         builder.append("])")
         return
     builder.append(builtins.repr(x))
@@ -299,7 +328,7 @@ def _append_starlark_repr(
 
 def _starlark_repr(x: object) -> str:
     builder = _StarlarkReprBuilder()
-    _append_starlark_repr(builder, x)
+    _append_starlark_repr(builder, x, set())
     return builder.build()
 
 

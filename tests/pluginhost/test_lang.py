@@ -198,6 +198,21 @@ def test_lang_repr_escaping(
             'b"\\xff"',
             "(1,)",
             '{"k": ["x"]}',
+            '"\\u0085"',
+        )
+
+
+def test_lang_repr_cycles(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        assert phctx.get_from_plugin("repr_cycles", "val") == (
+            "[[...]]",
+            '{"self": {...}}',
+            "[[...]]",
+            "([(...)],)",
         )
 
 
