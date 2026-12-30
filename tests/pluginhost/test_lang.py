@@ -34,3 +34,181 @@ def test_lang_trivial_sandbox_escape(
         phctx = PluginHostContext.new(ruyi_logger, plugin_root)
         with pytest.raises(RuntimeError):
             phctx.get_from_plugin("trivial_sandbox_escape", "real_builtins")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python's bool/int semantics",
+    strict=True,
+)
+def test_lang_bool_not_int(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        assert phctx.get_from_plugin("bool_not_int", "val") == (False, 2)
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python's NaN comparison semantics",
+    strict=True,
+)
+def test_lang_nan_comparison(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        assert phctx.get_from_plugin("nan_comparison", "val") == (True, True)
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python's iterable strings",
+    strict=True,
+)
+def test_lang_string_not_iterable(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("string_not_iterable", "val")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python's iterable bytes",
+    strict=True,
+)
+def test_lang_bytes_not_iterable(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("bytes_not_iterable", "val")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend does not detect mutation during iteration",
+    strict=True,
+)
+def test_lang_mutation_during_iteration(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("mutation_during_iteration", "val")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend does not reject recursion",
+    strict=True,
+)
+def test_lang_recursion_forbidden(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("recursion_forbidden", "val")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend returns Python iterators from enumerate/zip/reversed",
+    strict=True,
+)
+def test_lang_eager_builtins(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        assert phctx.get_from_plugin("eager_builtins", "val") == (
+            True,
+            True,
+            True,
+        )
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend exposes Python type objects from type()",
+    strict=True,
+)
+def test_lang_type_returns_string(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        assert phctx.get_from_plugin("type_returns_string", "val") == (
+            "NoneType",
+            "bool",
+            "int",
+            "float",
+            "string",
+            "list",
+            "dict",
+        )
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python's repr quoting",
+    strict=True,
+)
+def test_lang_repr_string_quoting(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        assert phctx.get_from_plugin("repr_string_quoting", "val") == (
+            '"x"',
+            '["x"]',
+        )
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend does not reject global reassignment",
+    strict=True,
+)
+def test_lang_global_reassignment(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("global_reassignment", "x")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend does not implement freezing yet",
+    strict=True,
+)
+def test_lang_frozen_module_globals(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("frozen_module_globals", "val")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend does not perform Starlark name resolution",
+    strict=True,
+)
+def test_lang_undefined_name_static(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("undefined_name_static", "val")
