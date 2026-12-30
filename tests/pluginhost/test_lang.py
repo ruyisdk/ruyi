@@ -160,6 +160,23 @@ def test_lang_repr_string_quoting(
         )
 
 
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python's str formatting",
+    strict=True,
+)
+def test_lang_str_formatting(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        assert phctx.get_from_plugin("str_formatting", "val") == (
+            '["x"]',
+            '{"k": "v"}',
+            "abc",
+        )
+
+
 def test_lang_global_reassignment(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,
