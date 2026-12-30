@@ -340,3 +340,59 @@ def test_lang_set_builtin(
     with ruyi_file.plugin_suite("lang_tests") as plugin_root:
         phctx = PluginHostContext.new(ruyi_logger, plugin_root)
         assert phctx.get_from_plugin("set_basic", "val") == 2
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python's lexer for plugin source",
+    strict=True,
+)
+def test_lang_lexical_tab_indentation(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("lexical_tab_indentation", "val")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python's lexer for plugin source",
+    strict=True,
+)
+def test_lang_lexical_numeric_underscores(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("lexical_numeric_underscores", "val")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python's lexer for plugin source",
+    strict=True,
+)
+def test_lang_lexical_trailing_comma(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("lexical_trailing_comma", "val")
+
+
+@pytest.mark.xfail(
+    reason="unsandboxed backend uses Python's lexer for plugin source",
+    strict=True,
+)
+def test_lang_lexical_string_escapes(
+    ruyi_file: RuyiFileFixtureFactory,
+    ruyi_logger: RuyiLogger,
+) -> None:
+    with ruyi_file.plugin_suite("lang_tests") as plugin_root:
+        phctx = PluginHostContext.new(ruyi_logger, plugin_root)
+        with pytest.raises(RuntimeError):
+            phctx.get_from_plugin("lexical_string_escapes", "val")
