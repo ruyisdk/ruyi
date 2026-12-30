@@ -387,6 +387,8 @@ def _starlark_hash(x: object) -> int:
         for i in range(0, len(data), 2):
             unit = (data[i] << 8) | data[i + 1]
             h = (h * 31 + unit) & 0xFFFFFFFF
+        if h & 0x80000000:
+            h -= 0x100000000
         return h
     if isinstance(x, bytes):
         h = 2166136261

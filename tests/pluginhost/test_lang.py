@@ -324,6 +324,7 @@ def test_lang_hash_semantics(
         assert phctx.get_from_plugin("hash_semantics", "val") == (
             96354,
             440920331,
+            -2147483648,
         )
 
 
