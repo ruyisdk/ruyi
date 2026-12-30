@@ -252,6 +252,12 @@ BUILTINS_TO_EXPOSE: Final = {
     "zip": _starlark_zip,
 }
 
+_PREDECLARED_NAMES: Final = frozenset(BUILTINS_TO_EXPOSE) | {
+    "fail",
+    "load",
+    "ruyi_plugin_rev",
+}
+
 
 def _fail_helper(*args: object) -> NoReturn:
     raise RuntimeError(f"fail: {''.join(str(x) for x in args)}")
@@ -386,6 +392,7 @@ def lint_module(mod: ast.Module) -> None:
         ) from e
     try:
         GlobalReassignmentPass().visit(mod)
+        NameResolutionPass().visit(mod)
     except _StaticSemanticError as e:
         raise RuntimeError(f"line {e.node.lineno}: {e.message}") from e
 
@@ -407,7 +414,11 @@ class _GatedFeatureError(Exception):
 class _StaticSemanticError(Exception):
     """Internal signal raised by the Starlark static-semantics passes."""
 
-    def __init__(self, node: ast.AST, message: str) -> None:
+    def __init__(
+        self,
+        node: ast.stmt | ast.expr | ast.arg,
+        message: str,
+    ) -> None:
         super().__init__(message)
         self.node = node
         self.message = message
@@ -465,7 +476,11 @@ class GlobalReassignmentPass(ast.NodeVisitor):
         for stmt in node.body:
             self._visit_module_stmt(stmt)
 
-    def _record_module_binding(self, name: str, node: ast.AST) -> None:
+    def _record_module_binding(
+        self,
+        name: str,
+        node: ast.stmt | ast.expr | ast.arg,
+    ) -> None:
         if name in self._module_bindings:
             raise _StaticSemanticError(
                 node,
@@ -479,7 +494,11 @@ class GlobalReassignmentPass(ast.NodeVisitor):
             )
         self._module_bindings[name] = node.lineno
 
-    def _record_load_binding(self, name: str, node: ast.AST) -> None:
+    def _record_load_binding(
+        self,
+        name: str,
+        node: ast.stmt | ast.expr | ast.arg,
+    ) -> None:
         if name in self._load_bindings:
             raise _StaticSemanticError(
                 node,
@@ -522,6 +541,183 @@ class GlobalReassignmentPass(ast.NodeVisitor):
                 self._record_module_binding(name_node.id, name_node)
             for child in (*stmt.body, *stmt.orelse):
                 self._visit_module_stmt(child)
+
+
+def _arg_names(args: ast.arguments) -> set[str]:
+    names = {arg.arg for arg in args.posonlyargs}
+    names.update(arg.arg for arg in args.args)
+    names.update(arg.arg for arg in args.kwonlyargs)
+    if args.vararg is not None:
+        names.add(args.vararg.arg)
+    if args.kwarg is not None:
+        names.add(args.kwarg.arg)
+    return names
+
+
+def _collect_scope_bindings(stmts: Iterable[ast.stmt]) -> set[str]:
+    names: set[str] = set()
+
+    def visit_stmt(stmt: ast.stmt) -> None:
+        if isinstance(stmt, ast.FunctionDef):
+            names.add(stmt.name)
+            return
+        if isinstance(stmt, ast.Assign):
+            for target in stmt.targets:
+                names.update(n.id for n in _bind_target_names(target))
+            return
+        if isinstance(stmt, ast.AugAssign):
+            if isinstance(stmt.target, ast.Name):
+                names.add(stmt.target.id)
+            return
+        if isinstance(stmt, ast.For):
+            names.update(n.id for n in _bind_target_names(stmt.target))
+            for child in (*stmt.body, *stmt.orelse):
+                visit_stmt(child)
+            return
+        if isinstance(stmt, ast.If):
+            for child in (*stmt.body, *stmt.orelse):
+                visit_stmt(child)
+            return
+        if isinstance(stmt, ast.Expr):
+            if (load_call := _is_load_call(stmt.value)) is not None:
+                names.update(_load_stmt_binding_names(load_call))
+            return
+        if isinstance(stmt, ast.While):
+            for child in (*stmt.body, *stmt.orelse):
+                visit_stmt(child)
+
+    for stmt in stmts:
+        visit_stmt(stmt)
+    return names
+
+
+class NameResolutionPass:
+    """Reject references to names with no binding in lexical scope.
+
+    Starlark's name resolution is static and purely lexical: all bindings
+    in a block are visible throughout that block, nested scopes see
+    enclosing bindings, and the predeclared set covers builtins and host
+    functions. This pass only checks existence, not dynamic
+    definite-assignment.
+    """
+
+    def visit(self, mod: ast.Module) -> None:
+        module_bindings = _collect_scope_bindings(mod.body)
+        scopes = [module_bindings]
+        for stmt in mod.body:
+            self._check_stmt(stmt, scopes)
+
+    def _check_name(self, name: ast.Name, scopes: list[set[str]]) -> None:
+        if not isinstance(name.ctx, ast.Load):
+            return
+        if name.id in _PREDECLARED_NAMES or any(name.id in scope for scope in scopes):
+            return
+        raise _StaticSemanticError(name, f"undefined name `{name.id}`")
+
+    def _check_defaults(
+        self,
+        args: ast.arguments,
+        scopes: list[set[str]],
+    ) -> None:
+        for default in args.defaults:
+            self._check_expr(default, scopes)
+        for kw_default in args.kw_defaults:
+            if kw_default is not None:
+                self._check_expr(kw_default, scopes)
+
+    def _check_comprehension(
+        self,
+        expr: ast.ListComp | ast.DictComp | ast.SetComp | ast.GeneratorExp,
+        scopes: list[set[str]],
+    ) -> None:
+        bindings: set[str] = set()
+        for gen in expr.generators:
+            bindings.update(n.id for n in _bind_target_names(gen.target))
+        comp_scopes = [*scopes, bindings]
+        for index, gen in enumerate(expr.generators):
+            iter_scopes = scopes if index == 0 else comp_scopes
+            self._check_expr(gen.iter, iter_scopes)
+            self._check_expr(gen.target, comp_scopes)
+            for if_expr in gen.ifs:
+                self._check_expr(if_expr, comp_scopes)
+        if isinstance(expr, ast.DictComp):
+            self._check_expr(expr.key, comp_scopes)
+            if expr.value is not None:
+                self._check_expr(expr.value, comp_scopes)
+        else:
+            self._check_expr(expr.elt, comp_scopes)
+
+    def _check_expr(self, expr: ast.expr, scopes: list[set[str]]) -> None:
+        if isinstance(expr, ast.Name):
+            self._check_name(expr, scopes)
+            return
+        if isinstance(expr, ast.Lambda):
+            self._check_defaults(expr.args, scopes)
+            lambda_bindings = _arg_names(expr.args)
+            self._check_expr(expr.body, [*scopes, lambda_bindings])
+            return
+        if isinstance(
+            expr,
+            (ast.ListComp, ast.DictComp, ast.SetComp, ast.GeneratorExp),
+        ):
+            self._check_comprehension(expr, scopes)
+            return
+        self._check_children(expr, scopes)
+
+    def _check_children(self, node: ast.AST, scopes: list[set[str]]) -> None:
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.expr):
+                self._check_expr(child, scopes)
+            elif isinstance(child, ast.stmt):
+                self._check_stmt(child, scopes)
+            elif isinstance(child, ast.arguments):
+                continue
+            elif isinstance(child, ast.AST):
+                self._check_children(child, scopes)
+
+    def _check_stmt(self, stmt: ast.stmt, scopes: list[set[str]]) -> None:
+        if isinstance(stmt, ast.FunctionDef):
+            self._check_defaults(stmt.args, scopes)
+            func_bindings = _collect_scope_bindings(stmt.body) | _arg_names(stmt.args)
+            func_scopes = [*scopes, func_bindings]
+            for child in stmt.body:
+                self._check_stmt(child, func_scopes)
+            return
+        if isinstance(stmt, ast.If):
+            self._check_expr(stmt.test, scopes)
+            for child in (*stmt.body, *stmt.orelse):
+                self._check_stmt(child, scopes)
+            return
+        if isinstance(stmt, ast.For):
+            self._check_expr(stmt.iter, scopes)
+            self._check_expr(stmt.target, scopes)
+            for child in (*stmt.body, *stmt.orelse):
+                self._check_stmt(child, scopes)
+            return
+        if isinstance(stmt, ast.While):
+            self._check_expr(stmt.test, scopes)
+            for child in (*stmt.body, *stmt.orelse):
+                self._check_stmt(child, scopes)
+            return
+        if isinstance(stmt, ast.Assign):
+            self._check_expr(stmt.value, scopes)
+            for target in stmt.targets:
+                self._check_expr(target, scopes)
+            return
+        if isinstance(stmt, ast.AugAssign):
+            self._check_expr(stmt.target, scopes)
+            self._check_expr(stmt.value, scopes)
+            return
+        if isinstance(stmt, ast.Expr):
+            self._check_expr(stmt.value, scopes)
+            return
+        if isinstance(stmt, ast.Return):
+            if stmt.value is not None:
+                self._check_expr(stmt.value, scopes)
+            return
+        if isinstance(stmt, (ast.Pass, ast.Break, ast.Continue)):
+            return
+        self._check_children(stmt, scopes)
 
 
 def _reject_annotated_args(args: ast.arguments) -> None:

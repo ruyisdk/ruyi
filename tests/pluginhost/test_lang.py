@@ -184,10 +184,6 @@ def test_lang_frozen_module_globals(
             phctx.get_from_plugin("frozen_module_globals", "val")
 
 
-@pytest.mark.xfail(
-    reason="unsandboxed backend does not perform Starlark name resolution",
-    strict=True,
-)
 def test_lang_undefined_name_static(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,
