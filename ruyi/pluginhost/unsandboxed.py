@@ -73,7 +73,7 @@ Starlark runtime -- should the project-level policy above ever shift
 
 import ast
 import builtins
-from collections.abc import Callable, MutableMapping
+from collections.abc import Callable, Iterable, MutableMapping
 import inspect
 import os
 import pathlib
@@ -104,6 +104,21 @@ class UnsandboxedTrivialEvaluator:
         raise RuntimeError(f"the Python value {function!r} is not callable")
 
 
+def _starlark_enumerate(
+    x: Iterable[object],
+    start: int = 0,
+) -> list[tuple[int, object]]:
+    return list(enumerate(x, start))
+
+
+def _starlark_reversed(x: Iterable[object]) -> list[object]:
+    return list(x)[::-1]
+
+
+def _starlark_zip(*iterables: Iterable[object]) -> list[tuple[object, ...]]:
+    return list(zip(*iterables))
+
+
 # The set of Python builtins exposed to plugin code in place of the real
 # ``builtins`` module. Membership criterion: the name must either exist in
 # Starlark or map cleanly onto a Starlark equivalent, so that keeping a
@@ -123,7 +138,6 @@ BUILTINS_TO_EXPOSE: Final = {
         "bytes",
         "dict",
         "dir",
-        "enumerate",
         "float",
         "getattr",
         "hasattr",
@@ -136,13 +150,15 @@ BUILTINS_TO_EXPOSE: Final = {
         "print",
         "range",
         "repr",
-        "reversed",
         "sorted",
         "str",
         "tuple",
         "type",
-        "zip",
     ]
+} | {
+    "enumerate": _starlark_enumerate,
+    "reversed": _starlark_reversed,
+    "zip": _starlark_zip,
 }
 
 
