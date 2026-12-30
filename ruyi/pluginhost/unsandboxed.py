@@ -119,6 +119,36 @@ def _starlark_zip(*iterables: Iterable[object]) -> list[tuple[object, ...]]:
     return list(zip(*iterables))
 
 
+def _starlark_type(x: object) -> str:
+    if x is None:
+        return "NoneType"
+    if isinstance(x, bool):
+        return "bool"
+    if isinstance(x, int):
+        return "int"
+    if isinstance(x, float):
+        return "float"
+    if isinstance(x, str):
+        return "string"
+    if isinstance(x, bytes):
+        return "bytes"
+    if isinstance(x, list):
+        return "list"
+    if isinstance(x, tuple):
+        return "tuple"
+    if isinstance(x, dict):
+        return "dict"
+    if isinstance(x, set):
+        return "set"
+    if isinstance(x, range):
+        return "range"
+    if inspect.isfunction(x):
+        return "function"
+    if inspect.isbuiltin(x) or inspect.ismethod(x):
+        return "builtin_function_or_method"
+    return builtins.type(x).__name__
+
+
 # The set of Python builtins exposed to plugin code in place of the real
 # ``builtins`` module. Membership criterion: the name must either exist in
 # Starlark or map cleanly onto a Starlark equivalent, so that keeping a
@@ -153,11 +183,11 @@ BUILTINS_TO_EXPOSE: Final = {
         "sorted",
         "str",
         "tuple",
-        "type",
     ]
 } | {
     "enumerate": _starlark_enumerate,
     "reversed": _starlark_reversed,
+    "type": _starlark_type,
     "zip": _starlark_zip,
 }
 

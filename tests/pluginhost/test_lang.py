@@ -131,10 +131,6 @@ def test_lang_eager_builtins(
         )
 
 
-@pytest.mark.xfail(
-    reason="unsandboxed backend exposes Python type objects from type()",
-    strict=True,
-)
 def test_lang_type_returns_string(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,
