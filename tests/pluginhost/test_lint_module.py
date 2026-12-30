@@ -16,15 +16,15 @@ def test_plain_module_passes() -> None:
 def test_slice_in_value_position_passes() -> None:
     # Slicing on the RHS of an assignment, and as a subexpression on the
     # LHS but not as the outermost Subscript's slice, is legal Starlark.
-    _lint("a = xs[1:3]\n")
-    _lint("xs[ys[1:3]] = 0\n")
+    _lint("xs = [1, 2, 3]\na = xs[1:3]\n")
+    _lint("xs = [0]\nys = [0, 1, 2]\nxs[ys[1:3]] = 0\n")
 
 
 def test_starred_in_call_and_rhs_passes() -> None:
     # ``*args`` / ``**kwargs`` in call arguments and starred elements on
     # the RHS of an assignment are valid Starlark and must not be gated.
-    _lint("f(*args, **kwargs)\n")
-    _lint("xs = [*a, *b]\n")
+    _lint("f = None\nargs = []\nkwargs = {}\nf(*args, **kwargs)\n")
+    _lint("a = [1]\nb = [2]\nxs = [*a, *b]\n")
 
 
 @pytest.mark.parametrize(
@@ -154,3 +154,34 @@ def test_load_binding_conflicting_with_global_is_rejected() -> None:
     msg = str(excinfo.value)
     assert "line 2:" in msg
     assert "conflicts with global" in msg
+
+
+def test_statically_valid_scopes_pass() -> None:
+    _lint(
+        "x = 1\n"
+        "def f(a):\n"
+        "    b = a + x\n"
+        "    def g(c):\n"
+        "        return b + c\n"
+        "    return g\n"
+        "y = [i * x for i in range(3)]\n"
+    )
+    _lint('load("mod.star", "x", y="z")\nval = x + y\n')
+
+
+@pytest.mark.parametrize(
+    ("src", "expected_line"),
+    [
+        ("y = missing\n", 1),
+        ("def f():\n    if False:\n        return missing\n    return 0\n", 3),
+        ("def f(x=missing):\n    return x\n", 1),
+        ("xs = [missing for i in range(3)]\n", 1),
+        ("xs = [i for i in range(3)]\ny = i\n", 2),
+    ],
+)
+def test_undefined_name_is_rejected(src: str, expected_line: int) -> None:
+    with pytest.raises(RuntimeError) as excinfo:
+        _lint(src)
+    msg = str(excinfo.value)
+    assert f"line {expected_line}:" in msg
+    assert "undefined name" in msg
