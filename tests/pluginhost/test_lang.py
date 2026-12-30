@@ -323,10 +323,6 @@ def test_lang_top_level_control_flow(
             phctx.get_from_plugin("top_level_control_flow", "val")
 
 
-@pytest.mark.xfail(
-    reason="unsandboxed backend does not reject load() inside functions",
-    strict=True,
-)
 def test_lang_load_in_function(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,

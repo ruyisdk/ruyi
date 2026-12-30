@@ -458,6 +458,7 @@ def lint_module(mod: ast.Module) -> None:
         ) from e
     try:
         TopLevelControlFlowPass().visit(mod)
+        LoadPlacementPass().visit(mod)
         GlobalReassignmentPass().visit(mod)
         NameResolutionPass().visit(mod)
     except _StaticSemanticError as e:
@@ -625,6 +626,37 @@ class TopLevelControlFlowPass(ast.NodeVisitor):
                     stmt,
                     "`for` statement at top level is not allowed",
                 )
+
+
+class LoadPlacementPass(ast.NodeVisitor):
+    """Reject ``load()`` calls inside functions or lambdas."""
+
+    def __init__(self) -> None:
+        self._function_depth = 0
+
+    def _visit_function(self, node: ast.AST) -> None:
+        self._function_depth += 1
+        try:
+            self.generic_visit(node)
+        finally:
+            self._function_depth -= 1
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        self._visit_function(node)
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+        self._visit_function(node)
+
+    def visit_Lambda(self, node: ast.Lambda) -> None:
+        self._visit_function(node)
+
+    def visit_Call(self, node: ast.Call) -> None:
+        if self._function_depth and _is_load_call(node) is not None:
+            raise _StaticSemanticError(
+                node,
+                "`load()` statement inside function is not allowed",
+            )
+        self.generic_visit(node)
 
 
 def _arg_names(args: ast.arguments) -> set[str]:
