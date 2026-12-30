@@ -259,10 +259,6 @@ def test_lang_bytes_rejects_int(
             phctx.get_from_plugin("bytes_rejects_int", "val")
 
 
-@pytest.mark.xfail(
-    reason="unsandboxed backend uses Python's hash()",
-    strict=True,
-)
 def test_lang_hash_semantics(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,
@@ -275,10 +271,6 @@ def test_lang_hash_semantics(
         )
 
 
-@pytest.mark.xfail(
-    reason="unsandboxed backend uses Python's hash()",
-    strict=True,
-)
 def test_lang_hash_rejects_non_string(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,

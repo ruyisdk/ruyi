@@ -258,6 +258,23 @@ def _starlark_bytes(x: object) -> bytes:
     return builtins.bytes(values)
 
 
+def _starlark_hash(x: object) -> int:
+    if isinstance(x, str):
+        data = x.encode("utf-16-be", errors="surrogatepass")
+        h = 0
+        for i in range(0, len(data), 2):
+            unit = (data[i] << 8) | data[i + 1]
+            h = (h * 31 + unit) & 0xFFFFFFFF
+        return h
+    if isinstance(x, bytes):
+        h = 2166136261
+        for byte in x:
+            h ^= byte
+            h = (h * 16777619) & 0xFFFFFFFF
+        return h
+    raise RuntimeError(f"hash: got {_starlark_type(x)}, want string or bytes")
+
+
 # The set of Python builtins exposed to plugin code in place of the real
 # ``builtins`` module. Membership criterion: the name must either exist in
 # Starlark or map cleanly onto a Starlark equivalent, so that keeping a
@@ -279,7 +296,6 @@ BUILTINS_TO_EXPOSE: Final = {
         "float",
         "getattr",
         "hasattr",
-        "hash",
         "int",
         "len",
         "list",
@@ -294,6 +310,7 @@ BUILTINS_TO_EXPOSE: Final = {
 } | {
     "bytes": _starlark_bytes,
     "enumerate": _starlark_enumerate,
+    "hash": _starlark_hash,
     "repr": _starlark_repr,
     "reversed": _starlark_reversed,
     "str": _starlark_str,
