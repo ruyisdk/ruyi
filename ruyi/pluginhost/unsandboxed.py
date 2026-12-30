@@ -220,6 +220,44 @@ def _starlark_str(x: object) -> str:
     return builtins.str(x)
 
 
+def _encode_starlark_utf8(s: str) -> bytes:
+    try:
+        return s.encode("utf-8")
+    except UnicodeEncodeError:
+        parts: list[bytes] = []
+        for ch in s:
+            try:
+                parts.append(ch.encode("utf-8"))
+            except UnicodeEncodeError:
+                parts.append("\ufffd".encode("utf-8"))
+        return b"".join(parts)
+
+
+def _starlark_bytes(x: object) -> bytes:
+    if isinstance(x, bytes):
+        return x
+    if isinstance(x, str):
+        return _encode_starlark_utf8(x)
+    if isinstance(x, (int, bool)):
+        raise RuntimeError(
+            f"bytes: got {_starlark_type(x)}, want string, bytes, or iterable of int"
+        )
+    try:
+        values = list(x)  # type: ignore[call-overload]
+    except TypeError as e:
+        raise RuntimeError(
+            f"bytes: got {_starlark_type(x)}, want string, bytes, or iterable of int"
+        ) from e
+    for value in values:
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or not 0 <= value <= 255
+        ):
+            raise RuntimeError("bytes: expected iterable of integers in range(0, 256)")
+    return builtins.bytes(values)
+
+
 # The set of Python builtins exposed to plugin code in place of the real
 # ``builtins`` module. Membership criterion: the name must either exist in
 # Starlark or map cleanly onto a Starlark equivalent, so that keeping a
@@ -236,7 +274,6 @@ BUILTINS_TO_EXPOSE: Final = {
         "any",
         "all",
         "bool",
-        "bytes",
         "dict",
         "dir",
         "float",
@@ -255,6 +292,7 @@ BUILTINS_TO_EXPOSE: Final = {
         "tuple",
     ]
 } | {
+    "bytes": _starlark_bytes,
     "enumerate": _starlark_enumerate,
     "repr": _starlark_repr,
     "reversed": _starlark_reversed,

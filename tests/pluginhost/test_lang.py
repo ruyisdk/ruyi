@@ -237,10 +237,6 @@ def test_lang_percent_formatting_extensions(
             phctx.get_from_plugin("percent_formatting_extensions", "val")
 
 
-@pytest.mark.xfail(
-    reason="unsandboxed backend exposes Python's bytes constructor",
-    strict=True,
-)
 def test_lang_bytes_constructor(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,
@@ -253,10 +249,6 @@ def test_lang_bytes_constructor(
         )
 
 
-@pytest.mark.xfail(
-    reason="unsandboxed backend exposes Python's bytes constructor",
-    strict=True,
-)
 def test_lang_bytes_rejects_int(
     ruyi_file: RuyiFileFixtureFactory,
     ruyi_logger: RuyiLogger,
